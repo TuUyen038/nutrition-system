@@ -14,8 +14,8 @@ connectDB();
 const app = express();
 
 app.use(cors({
-origin: ["http://localhost:3000", "http://localhost:3001"],
-methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+  origin: ["http://localhost:3000", "http://localhost:3001"],
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -27,10 +27,5 @@ app.get('/api/ping', (req, res) => {
 
 app.use("/api", indexRoutes);
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpecs));
-
-// app.listen để cuối file
-app.listen(3000, '0.0.0.0', () => {
-  console.log('Server running on port 3000');
-});
 
 module.exports = app;
