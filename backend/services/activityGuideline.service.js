@@ -10,6 +10,7 @@
  *   5. trích dẫn: /rag/retrieve với truy vấn cố định + lọc doc_ids (WHO / HHS / ACSM) cho từng chỉ tiêu
  * ai-service tắt -> vẫn trả so sánh + khuyến nghị, chỉ thiếu trích dẫn (citationsAvailable = false).
  */
+const { displayName } = require("../utils/exerciseTranslations");
 const dayjs = require("dayjs");
 const User = require("../models/User");
 const Exercise = require("../models/Exercise");
@@ -86,7 +87,7 @@ async function pickExercises(rec, { userId, user, state, group }) {
   });
   return ranked.slice(0, CFG.plan.exercisesPerRecommendation).map(({ exercise }) => ({
     exerciseId: exercise.exerciseId,
-    name: exercise.name,
+    name: displayName(exercise),
     activityType: exercise.activityType,
     difficulty: exercise.difficulty || null,
     impactLevel: exercise.impactLevel || null,

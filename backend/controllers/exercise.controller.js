@@ -1,5 +1,6 @@
 const exerciseService = require("../services/exercise.service");
 const exerciseMetadataService = require("../services/exerciseMetadata.service");
+const { localizeExercise, resolveLang } = require("../utils/exerciseTranslations");
 
 /**
  * ============================================
@@ -34,9 +35,10 @@ async function importExercises(req, res) {
 
 async function getAllExercises(req, res) {
   try {
+    const lang = resolveLang(req.query);
     const exercises = await exerciseService.getAllExercises();
 
-    return res.status(200).json(exercises);
+    return res.status(200).json(exercises.map((e) => localizeExercise(e, lang)));
   } catch (error) {
     console.error("[Exercise Controller] getAllExercises error", error.message || error);
     return res.status(500).json({ success: false, message: "Failed to fetch exercises", error: error.message || "Unknown error" });
@@ -57,7 +59,7 @@ async function getExerciseById(req, res) {
       return res.status(404).json({ success: false, message: "Exercise not found" });
     }
 
-    return res.status(200).json(exercise);
+    return res.status(200).json(localizeExercise(exercise, resolveLang(req.query)));
   } catch (error) {
     console.error("[Exercise Controller] getExerciseById error", error.message || error);
     return res.status(500).json({ success: false, message: "Failed to fetch exercise", error: error.message || "Unknown error" });
@@ -73,7 +75,7 @@ async function getExercises(req, res) {
     };
 
     const exercises = await exerciseService.findExercises(filters);
-    return res.status(200).json(exercises);
+    return res.status(200).json(exercises.map((e) => localizeExercise(e, resolveLang(req.query))));
   } catch (error) {
     console.error("[Exercise Controller] getExercises error:", error.message || error);
     return res.status(500).json({ success: false, message: "Failed to fetch exercises", error: error.message || "Unknown error" });
@@ -115,7 +117,7 @@ async function getExercisesBatch(req, res) {
 
     return res.json({
       success: true,
-      data: exercises,
+      data: exercises.map((e) => localizeExercise(e, resolveLang(req.query))),
       meta: {
         requested: uniqueIds.length,
         returned: exercises.length,

@@ -15,6 +15,7 @@ const NutritionGoal = require("../models/NutritionGoal");
 const mealRecommendationService = require("./mealRecommendation.service");
 const Ingredient = require("../models/Ingredient");
 const { findExercises, getExerciseById } = require("./exercise.service");
+const { localizeExercise } = require("../utils/exerciseTranslations");
 const favoriteService = require("./favorite.service");
 const ingredientService = require("./ingredient.service");
 const { CHAT_TOOLS } = require("./chatTools.definition");
@@ -870,11 +871,14 @@ async function _getIngredientDetail(args) {
 async function _searchExercises(args) {
   const { category_id, muscle_ids, equipment_ids } = args;
 
-  const exercises = await findExercises({
-    categoryId: category_id,
-    muscleIds: muscle_ids,
-    equipmentIds: equipment_ids,
-  });
+  // Tên bài tập, nhóm cơ, dụng cụ trả về bằng tiếng Việt cho chatbot
+  const exercises = (
+    await findExercises({
+      categoryId: category_id,
+      muscleIds: muscle_ids,
+      equipmentIds: equipment_ids,
+    })
+  ).map((e) => localizeExercise(e, "vi"));
 
   // Giới hạn 6 kết quả để tránh token quá lớn
   const limited = exercises.slice(0, 6);
@@ -891,7 +895,7 @@ async function _searchExercises(args) {
     exerciseId: e.exerciseId,
     name: e.name,
     category: e.category,
-    muscles: e.muscles?.map((m) => m.name_en || m.name).slice(0, 3),
+    muscles: e.muscles?.map((m) => m.name).slice(0, 3),
     equipment: e.equipment?.map((eq) => eq.name).slice(0, 2),
     defaultIntensity: e.defaultIntensity,
   }));
@@ -936,7 +940,7 @@ async function _searchExercises(args) {
 
 async function _getExerciseDetail(args) {
   const { exercise_id } = args;
-  const exercise = await getExerciseById(exercise_id);
+  const exercise = localizeExercise(await getExerciseById(exercise_id), "vi");
 
   if (!exercise) {
     return {

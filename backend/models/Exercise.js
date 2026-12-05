@@ -16,6 +16,17 @@ const ExerciseSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    // Vietnamese text (scripts/translate_exercises_vi.js). `name` stays
+    // English on purpose: exerciseMetadata classifies by English keywords,
+    // and a re-import from wger only touches the English fields.
+    name_vi: {
+      type: String,
+      default: "",
+    },
+    description_vi: {
+      type: String,
+      default: "",
+    },
     categoryId: {
       type: Number,
       default: null,

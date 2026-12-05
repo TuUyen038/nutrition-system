@@ -3,6 +3,8 @@ const dayjs = require("dayjs");
 const WorkoutSession = require("../models/WorkoutSession");
 const WorkoutPlan = require("../models/WorkoutPlan");
 const { toVNDateString } = require("../utils/date");
+const Exercise = require("../models/Exercise");
+const { MUSCLE_BY_NAME_VI, FOCUS_VI, INTENSITY_VI, STATUS_VI } = require("../utils/exerciseTranslations");
 
 const TZ = "Asia/Ho_Chi_Minh";
 const ALLOWED_RANGES = [7, 30, 90, 180, 365];
@@ -95,35 +97,96 @@ function compare(current, previous, { higherIsBetter = true } = {}) {
   return { value: current, previous: prev, change, changePercent, trend, higherIsBetter };
 }
 
-function calcStreaks(dateStrings, now = new Date()) {
-  const days = [...new Set(dateStrings)].sort();
-  if (!days.length) return { current: 0, longest: 0 };
-
-  let longest = 1;
-  let run = 1;
-
-  for (let i = 1; i < days.length; i++) {
-    const diff = dayjs(days[i]).diff(dayjs(days[i - 1]), "day");
-    run = diff === 1 ? run + 1 : 1;
-    longest = Math.max(longest, run);
-  }
-
-  // Current streak still counts if the last workout was yesterday
-  // (today is not over yet).
+/**
+ * Day streak where planned rest days are valid.
+ *
+ * Walk the days backwards:
+ *  - a day with a completed session counts +1
+ *  - a planned rest day (no session) is neutral: it neither counts nor breaks
+ *  - a planned workout day that was skipped/missed, or a day outside any plan,
+ *    breaks the streak
+ *  - today with no session yet is neutral (the day is not over)
+ *
+ * trainedDates: VN date strings with a completed session
+ * planDays: [{ date: "YYYY-MM-DD", type: "workout" | "rest" }]
+ */
+function calcDayStreak(trainedDates, planDays, now = new Date()) {
+  const trained = new Set(trainedDates);
+  const planType = new Map(planDays.map((d) => [d.date, d.type]));
   const today = toVNDateString(now);
-  const last = days[days.length - 1];
-  const gap = dayjs(today).diff(dayjs(last), "day");
 
-  let current = 0;
-  if (gap <= 1) {
-    current = 1;
-    for (let i = days.length - 1; i > 0; i--) {
-      if (dayjs(days[i]).diff(dayjs(days[i - 1]), "day") === 1) current++;
-      else break;
+  const dayState = (date) => {
+    if (trained.has(date)) return "trained";
+    if (date === today) return "neutral";
+    return planType.get(date) === "rest" ? "neutral" : "break";
+  };
+
+  const dates = [...trained].sort();
+  if (!dates.length) return { current: 0, longest: 0 };
+
+  // longest: forward scan from the first training day to today
+  let longest = 0;
+  let run = 0;
+  for (let d = dayjs(dates[0]); !d.isAfter(dayjs(today)); d = d.add(1, "day")) {
+    const state = dayState(d.format("YYYY-MM-DD"));
+    if (state === "trained") {
+      run++;
+      longest = Math.max(longest, run);
+    } else if (state === "break") {
+      run = 0;
     }
   }
 
+  // current: backward scan from today
+  let current = 0;
+  for (let d = dayjs(today); !d.isBefore(dayjs(dates[0])); d = d.subtract(1, "day")) {
+    const state = dayState(d.format("YYYY-MM-DD"));
+    if (state === "trained") current++;
+    else if (state === "break") break;
+  }
+
   return { current, longest };
+}
+
+const WEEK_STREAK_MIN_RATE = 80; // % of workout days completed
+
+/**
+ * Weekly streak: consecutive weekly plans with completion >= 80%.
+ * The week still in progress is neutral unless it already reached the
+ * threshold (so a Monday does not reset the streak).
+ *
+ * plans: [{ weekStartDate, weekEndDate, days: [{ type, completed }] }]
+ */
+function calcWeeklyStreak(plans, now = new Date(), minRate = WEEK_STREAK_MIN_RATE) {
+  const weeks = [...plans]
+    .filter((p) => p.weekStartDate)
+    .sort((a, b) => new Date(a.weekStartDate) - new Date(b.weekStartDate))
+    .map((p) => {
+      const workout = (p.days || []).filter((d) => d.type === "workout");
+      const done = workout.filter((d) => d.completed).length;
+      const rate = workout.length ? (done / workout.length) * 100 : 0;
+      const inProgress = now < new Date(p.weekEndDate || new Date(p.weekStartDate).getTime() + 7 * 86400000);
+      return { rate, inProgress, ok: workout.length > 0 && rate >= minRate };
+    });
+
+  let longest = 0;
+  let run = 0;
+  weeks.forEach((w) => {
+    if (w.ok) {
+      run++;
+      longest = Math.max(longest, run);
+    } else if (!w.inProgress) {
+      run = 0;
+    }
+  });
+
+  let current = 0;
+  for (let i = weeks.length - 1; i >= 0; i--) {
+    if (weeks[i].ok) current++;
+    else if (!weeks[i].inProgress) break;
+  }
+
+  return { current, longest, minRate };
 }
 
 function weekStartVN(date) {
@@ -139,7 +202,7 @@ function weekStartVN(date) {
 async function getOverview(userId, range) {
   const win = buildWindow(parseRange(range));
 
-  const [current, previous, yearSessions] = await Promise.all([
+  const [current, previous, yearSessions, plans] = await Promise.all([
     fetchSessions(userId, win.from, win.to),
     fetchSessions(userId, win.prevFrom, win.prevTo),
     WorkoutSession.find({
@@ -148,6 +211,9 @@ async function getOverview(userId, range) {
       endTime: { $ne: null, $gte: dayjs().subtract(365, "day").toDate() },
     })
       .select("endTime")
+      .lean(),
+    WorkoutPlan.find({ userId })
+      .select("weekStartDate weekEndDate days.date days.type days.completed")
       .lean(),
   ]);
 
@@ -177,7 +243,13 @@ async function getOverview(userId, range) {
       avgDifficulty: compare(cur.avgDifficulty, prev.avgDifficulty, { higherIsBetter: false }),
       avgPerformance: compare(cur.avgPerformance, prev.avgPerformance),
     },
-    streak: calcStreaks(yearSessions.map((s) => toVNDateString(s.endTime))),
+    // day streak: planned rest days do not break it
+    streak: calcDayStreak(
+      yearSessions.map((s) => toVNDateString(s.endTime)),
+      plans.flatMap((p) => p.days.map((d) => ({ date: toVNDateString(d.date), type: d.type })))
+    ),
+    // consecutive weeks with >= 80% of the plan completed
+    weeklyStreak: calcWeeklyStreak(plans),
     bestDay: best ? { date: best[0], calories: Math.round(best[1]) } : null,
   };
 }
@@ -227,10 +299,13 @@ async function getTrend(userId, range, groupBy) {
 // 3. BREAKDOWN (donut / bar charts)
 // =====================================
 
-function distribution(map, total) {
+// `key` is the raw value (stable, for the app to map); `name` is the
+// Vietnamese label to display. Unknown keys fall back to the raw value.
+function distribution(map, total, labels = {}) {
   return [...map.entries()]
     .map(([name, v]) => ({
-      name,
+      key: name,
+      name: labels[name] || name,
       count: v.count,
       minutes: Math.round(v.minutes),
       percent: total ? Math.round((v.count / total) * 100) : 0,
@@ -245,6 +320,15 @@ function bump(map, key, minutes) {
   map.set(key, cur);
 }
 
+// exerciseId -> Vietnamese name (sessions may hold an older English name)
+async function viNames(ids) {
+  if (!ids.length) return new Map();
+  const docs = await Exercise.find({ exerciseId: { $in: ids }, name_vi: { $ne: "" } })
+    .select("exerciseId name_vi")
+    .lean();
+  return new Map(docs.map((d) => [d.exerciseId, d.name_vi]));
+}
+
 async function getBreakdown(userId, range) {
   const win = buildWindow(parseRange(range));
   const sessions = await fetchSessions(userId, win.from, win.to);
@@ -255,7 +339,7 @@ async function getBreakdown(userId, range) {
   const exercises = new Map();
 
   sessions.forEach((s) => {
-    (s.muscleGroups || []).forEach((m) => bump(muscles, m, s.durationMinutes));
+    (s.muscleGroups || []).filter(Boolean).forEach((m) => bump(muscles, m, s.durationMinutes));
     bump(intensity, s.intensity || "unknown", s.durationMinutes);
     if (s.focus) bump(focus, s.focus, s.durationMinutes);
 
@@ -272,18 +356,20 @@ async function getBreakdown(userId, range) {
     exercises.set(s.exerciseId, ex);
   });
 
+  const nameVi = await viNames([...exercises.keys()]);
+
   return {
     range: win.days,
     totalSessions: sessions.length,
-    muscleGroups: distribution(muscles, sum([...muscles.values()].map((v) => v.count))),
-    intensity: distribution(intensity, sessions.length),
-    focus: distribution(focus, sessions.length),
+    muscleGroups: distribution(muscles, sum([...muscles.values()].map((v) => v.count)), MUSCLE_BY_NAME_VI),
+    intensity: distribution(intensity, sessions.length, INTENSITY_VI),
+    focus: distribution(focus, sessions.length, FOCUS_VI),
     topExercises: [...exercises.values()]
       .sort((a, b) => b.count - a.count)
       .slice(0, 5)
       .map((e) => ({
         exerciseId: e.exerciseId,
-        name: e.name,
+        name: nameVi.get(e.exerciseId) || e.name,
         count: e.count,
         calories: Math.round(e.calories),
         avgPerformance: avg(e.performance),
@@ -308,7 +394,11 @@ async function getExerciseProgress(userId, { exerciseId, range } = {}) {
       e.count += 1;
       map.set(s.exerciseId, e);
     });
-    return { range: win.days, exercises: [...map.values()].sort((a, b) => b.count - a.count) };
+    const nameVi = await viNames([...map.keys()]);
+    const exercises = [...map.values()]
+      .map((e) => ({ ...e, name: nameVi.get(e.exerciseId) || e.name }))
+      .sort((a, b) => b.count - a.count);
+    return { range: win.days, exercises };
   }
 
   const list = sessions.filter((s) => s.exerciseId === Number(exerciseId));
@@ -337,7 +427,7 @@ async function getExerciseProgress(userId, { exerciseId, range } = {}) {
   return {
     range: win.days,
     exerciseId: Number(exerciseId),
-    name: list[0]?.exerciseName || "",
+    name: (await viNames([Number(exerciseId)])).get(Number(exerciseId)) || list[0]?.exerciseName || "",
     points,
     change, // first session vs latest session in the range
   };
@@ -427,6 +517,7 @@ async function getStateHistory(userId, range) {
       fatigue: a.fatigueScore ?? null,
       recovery: a.recoveryScore ?? null,
       status: a.status || null,
+      statusLabel: STATUS_VI[a.status] || a.status || null,
       action: a.action || null,
     }));
 
@@ -442,5 +533,6 @@ module.exports = {
   getStateHistory,
   // exported for tests
   compare,
-  calcStreaks,
+  calcDayStreak,
+  calcWeeklyStreak,
 };
