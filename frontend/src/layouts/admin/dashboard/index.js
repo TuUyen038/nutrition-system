@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Grid from "@mui/material/Grid";
-import { Card, Divider, CircularProgress, Box, FormControl, InputLabel, MenuItem, Select, LinearProgress } from "@mui/material";
+import { Card, Divider, CircularProgress, Box, MenuItem, TextField, LinearProgress } from "@mui/material";
 
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import DashboardNavbar from "examples/Navbars/DashboardNavbar";
@@ -24,6 +24,7 @@ function AdminDashboard() {
   const [donutData, setDonutData] = useState(null);
   const [userLineData, setUserLineData] = useState(null);
   const [topRecipes, setTopRecipes] = useState([]);
+  const overviewStatsLoaded = useRef(false);
   const now = new Date();
   const firstYear = 2025;
   const availableYears = Array.from(
@@ -43,7 +44,12 @@ function AdminDashboard() {
           year: period === "month" || period === "year" ? selectedYear : undefined,
           month: period === "month" ? selectedMonth : undefined,
         });
-        setStats(data.stats);
+        // 4 stat tổng quan không phụ thuộc khoảng thời gian đã chọn.
+        // Chỉ lấy một lần để đổi bộ lọc không làm chúng bị cập nhật lại.
+        if (!overviewStatsLoaded.current && data.stats) {
+          setStats(data.stats);
+          overviewStatsLoaded.current = true;
+        }
         
         // Format data cho donut chart
         setDonutData({
@@ -107,6 +113,14 @@ const lineChartComponent = useMemo(() => {
       />
     );
   }, [donutData]);
+
+  const reportSelectSx = {
+    label: { pb: 1 },
+    ".css-12n1zae-MuiInputBase-root-MuiOutlinedInput-root": {
+      lineHeight: "3.12",
+    },
+  };
+
   if (loading && isInitialLoad) {
     return (
       <DashboardLayout>
@@ -124,52 +138,54 @@ const lineChartComponent = useMemo(() => {
     <DashboardLayout>
       <DashboardNavbar />
       <MDBox py={3}>
-        <Card sx={{ p: 2, mb: 3 }}>
+        {/* Các stat tổng quan không phụ thuộc bộ lọc thời gian. */}
+        <AdminStatsCards stats={stats} />
+
+        {/* Container chung cho các báo cáo có bộ lọc thời gian. */}
+        <Box
+          sx={{
+            mt: 3,
+            p: 3,
+            border: "1px solid",
+            borderColor: "divider",
+            borderRadius: 2,
+            bgcolor: "transparent",
+          }}
+        >
           <Box display="flex" gap={2} alignItems="center" flexWrap="wrap">
-            <FormControl size="small" sx={{ minWidth: 210 }}>
-              <InputLabel>Khoảng thời gian</InputLabel>
-              <Select
-                value={period}
-                label="Khoảng thời gian"
-                onChange={(event) => setPeriod(event.target.value)}
-              >
+            <Box sx={{ width: 210 }}>
+              <TextField fullWidth select size="small" label="Khoảng thời gian" value={period} onChange={(event) => setPeriod(event.target.value)} sx={reportSelectSx}>
                 <MenuItem value="sixMonths">6 tháng gần đây</MenuItem>
                 <MenuItem value="month">Theo tháng</MenuItem>
                 <MenuItem value="year">Theo năm</MenuItem>
                 <MenuItem value="all">Tất cả thời gian</MenuItem>
-              </Select>
-            </FormControl>
+              </TextField>
+            </Box>
             {period === "month" && (
               <>
-                <FormControl size="small" sx={{ minWidth: 150 }}>
-                  <InputLabel>Năm</InputLabel>
-                  <Select value={selectedYear} label="Năm" onChange={(event) => setSelectedYear(Number(event.target.value))}>
+                <Box sx={{ width: 150 }}>
+                  <TextField fullWidth select size="small" label="Năm" value={selectedYear} onChange={(event) => setSelectedYear(Number(event.target.value))} sx={reportSelectSx}>
                     {availableYears.map((year) => <MenuItem key={year} value={year}>{year}</MenuItem>)}
-                  </Select>
-                </FormControl>
-                <FormControl size="small" sx={{ minWidth: 150 }}>
-                  <InputLabel>Tháng</InputLabel>
-                  <Select value={selectedMonth} label="Tháng" onChange={(event) => setSelectedMonth(Number(event.target.value))}>
+                  </TextField>
+                </Box>
+                <Box sx={{ width: 150 }}>
+                  <TextField fullWidth select size="small" label="Tháng" value={selectedMonth} onChange={(event) => setSelectedMonth(Number(event.target.value))} sx={reportSelectSx}>
                     {Array.from({ length: 12 }, (_, index) => index + 1).map((month) => (
                       <MenuItem key={month} value={month}>Tháng {month}</MenuItem>
                     ))}
-                  </Select>
-                </FormControl>
+                  </TextField>
+                </Box>
               </>
             )}
             {period === "year" && (
-              <FormControl size="small" sx={{ minWidth: 150 }}>
-                <InputLabel>Năm</InputLabel>
-                <Select value={selectedYear} label="Năm" onChange={(event) => setSelectedYear(Number(event.target.value))}>
+              <Box sx={{ width: 150 }}>
+                <TextField fullWidth select size="small" label="Năm" value={selectedYear} onChange={(event) => setSelectedYear(Number(event.target.value))} sx={reportSelectSx}>
                   {availableYears.map((year) => <MenuItem key={year} value={year}>{year}</MenuItem>)}
-                </Select>
-              </FormControl>
+                </TextField>
+              </Box>
             )}
             {loading && !isInitialLoad && <LinearProgress sx={{ flex: 1, minWidth: 120 }} />}
           </Box>
-        </Card>
-        {/* Hàng card thống kê tổng quan */}
-        <AdminStatsCards stats={stats} />
 
         {/* Hàng biểu đồ chính: tăng trưởng user + phân bố món ăn */}
         <MDBox mt={3}>
@@ -194,12 +210,13 @@ const lineChartComponent = useMemo(() => {
         <MDBox mt={3}>
           <Card sx={{ p: 3 }}>
             <MDTypography variant="h6" color="dark" mb={2}>
-              Top món ăn được sử dụng nhiều nhất
+              Món ăn được sử dụng nhiều nhất
             </MDTypography>
             <Divider sx={{ mb: 2 }} />
             <TopRecipesTable topRecipes={topRecipes} />
           </Card>
         </MDBox>
+        </Box>
       </MDBox>
     </DashboardLayout>
   );

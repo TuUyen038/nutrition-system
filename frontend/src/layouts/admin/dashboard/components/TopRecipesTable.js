@@ -66,7 +66,7 @@ function TopRecipesTable({ topRecipes = [] }) {
           {topRecipes.map((row, idx) => (
             <TableRow key={row._id || row.id || idx}>
               <TableCell align="center" sx={cellStyle}>
-                <MDTypography variant="caption" color="text" fontWeight="medium">
+                <MDTypography variant="caption" color="dark" fontWeight="medium">
                   {idx + 1}
                 </MDTypography>
               </TableCell>
@@ -76,17 +76,17 @@ function TopRecipesTable({ topRecipes = [] }) {
                 </MDTypography>
               </TableCell>
               <TableCell align="left" sx={cellStyle}>
-                <MDTypography variant="caption" color="text">
+                <MDTypography variant="caption" color="dark">
                   {row.author || "Hệ thống"}
                 </MDTypography>
               </TableCell>
               <TableCell align="center" sx={cellStyle}>
-                <MDTypography variant="caption" color="text" fontWeight="medium">
+                <MDTypography variant="caption" color="dark" fontWeight="medium">
                   {row.usageCount?.toLocaleString("vi-VN") || 0}
                 </MDTypography>
               </TableCell>
               <TableCell align="right" sx={cellStyle}>
-                <MDTypography variant="caption" color="text" fontWeight="medium">
+                <MDTypography variant="caption" color="dark" fontWeight="medium">
                   {row.avgCalories ? `${row.avgCalories} kcal` : "---"}
                 </MDTypography>
               </TableCell>

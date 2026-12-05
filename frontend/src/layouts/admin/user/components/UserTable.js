@@ -1,5 +1,5 @@
 import React from "react";
-import { Box, Chip, IconButton, LinearProgress, Tooltip } from "@mui/material";
+import { Box, IconButton, LinearProgress, Tooltip } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import MDTypography from "components/MDTypography";
@@ -12,22 +12,10 @@ const GENDER_LABELS = {
   other: "Khác",
 };
 
-const GENDER_COLORS = {
-  male: "primary",
-  female: "secondary",
-  other: "default",
-};
-
 const GOAL_LABELS = {
   lose_weight: "Giảm cân",
   maintain_weight: "Duy trì",
   gain_weight: "Tăng cân",
-};
-
-const GOAL_COLORS = {
-  lose_weight: "error",
-  maintain_weight: "success",
-  gain_weight: "warning",
 };
 
 function UserTable({ loading, users, onEdit, onDelete }) {
@@ -135,7 +123,7 @@ function UserTable({ loading, users, onEdit, onDelete }) {
                           borderRight: "1px solid #eee",
                         }}
                       >
-                        <EllipsisText text={user.name || "-"} variant="button" fontWeight="medium" />
+                        <EllipsisText text={user.name || "-"} variant="button" fontWeight="medium" color="dark" />
                       </td>
 
                       {/* Email */}
@@ -159,17 +147,14 @@ function UserTable({ loading, users, onEdit, onDelete }) {
                           borderRight: "1px solid #eee",
                         }}
                       >
-                        <Chip
-                          label={GENDER_LABELS[gender] || "Khác"}
-                          color={GENDER_COLORS[gender] || "default"}
-                          size="small"
-                          variant="outlined"
-                        />
+                        <MDTypography variant="caption" color="dark">
+                          {GENDER_LABELS[gender] || "Khác"}
+                        </MDTypography>
                       </td>
 
                       {/* Tuổi */}
                       <td style={{ padding: "10px 12px", borderRight: "1px solid #eee", textAlign: "right" }}>
-                        <MDTypography variant="caption" color="text">
+                        <MDTypography variant="caption" color="dark">
                           {user.age ?? "-"}
                         </MDTypography>
                       </td>
@@ -186,18 +171,9 @@ function UserTable({ loading, users, onEdit, onDelete }) {
                           borderRight: "1px solid #eee",
                         }}
                       >
-                        {goal ? (
-                          <Chip
-                            label={GOAL_LABELS[goal] || goal}
-                            color={GOAL_COLORS[goal] || "default"}
-                            size="small"
-                            variant="outlined"
-                          />
-                        ) : (
-                          <MDTypography variant="caption" color="text">
-                            -
-                          </MDTypography>
-                        )}
+                        <MDTypography variant="caption" color="dark">
+                          {goal ? GOAL_LABELS[goal] || goal : "-"}
+                        </MDTypography>
                       </td>
 
                       {/* Dị ứng */}
@@ -211,12 +187,12 @@ function UserTable({ loading, users, onEdit, onDelete }) {
                       >
                         {allergies.length > 0 ? (
                           <Tooltip title={allergies.join(", ")}>
-                            <MDTypography variant="caption" color="text">
+                            <MDTypography variant="caption" color="dark">
                               {allergies.length} dị ứng
                             </MDTypography>
                           </Tooltip>
                         ) : (
-                          <MDTypography variant="caption" color="text">
+                          <MDTypography variant="caption" color="dark">
                             -
                           </MDTypography>
                         )}

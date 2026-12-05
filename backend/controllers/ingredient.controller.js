@@ -9,6 +9,7 @@ exports.getAllIngredients = async (req, res) => {
   try {
     const {
       search,
+      source,
       category,
       page = 1,
       limit = 20,
@@ -24,6 +25,10 @@ exports.getAllIngredients = async (req, res) => {
         { name: { $regex: search.trim(), $options: "i" } },
         { name_en: { $regex: search.trim(), $options: "i" } },
       ];
+    }
+
+    if (source && source !== "all") {
+      query["external_refs.provider"] = source;
     }
     
     if (category && category !== "all") {

@@ -97,23 +97,61 @@ const analyzeWithFallback = async (
 //Nhận diện ảnh
 const identifyFoodName = async (imageFile) => {
   const prompt = `
-    Hãy nhận diện tất cả món ăn xuất hiện trong ảnh.
+    Bạn là hệ thống nhận dạng món ăn từ hình ảnh. Hãy nhận diện TẤT CẢ món ăn nhìn thấy trong ảnh.
 
-    - Chỉ trả về tên món ăn bằng tiếng Việt, món nào không biết thì bỏ qua không nêu.
-    - Không giải thích.
-    - Nếu không có món ăn thì trả về:
-    {
-      "foods": []
-    }
+    Mục tiêu: trả về tên món, công thức nấu ăn dự kiến và dinh dưỡng dự kiến cho TỪNG món.
 
-    Chỉ trả về JSON:
+    Quy tắc bắt buộc:
+    - Tên món và hướng dẫn viết bằng tiếng Việt.
+    - Nếu ảnh có nhiều món, tạo một phần tử riêng trong "foods" cho mỗi món.
+    - Chỉ suy luận những gì có thể nhìn thấy hoặc thường phù hợp với món; dinh dưỡng là ước tính, không khẳng định tuyệt đối.
+    - "nutrition" tính theo MỘT KHẨU PHẦN, đơn vị năng lượng là kcal, protein/carbs/fat/fiber/sugar là gram, sodium là mg.
+    - Tất cả số trong JSON phải là number hoặc null, không được trả về chuỗi có đơn vị.
+    - Nếu không chắc một giá trị dinh dưỡng, dùng null. Luôn đặt "isEstimated": true.
+    - "ingredients[].quantity.amount" là số gram ước tính; nếu không ước tính được dùng null.
+    - "confidence" là số từ 0 đến 1.
+    - Không trả về markdown, không thêm lời giải thích ngoài JSON.
 
+    JSON SCHEMA BẮT BUỘC:
     {
       "foods": [
-        "Cơm trắng",
-        "Thịt kho trứng",
-        "Canh cải"
-      ]
+        {
+          "name": "Tên món ăn bằng tiếng Việt",
+          "confidence": 0.0,
+          "servings": 1,
+          "ingredients": [
+            {
+              "name": "Tên nguyên liệu",
+              "quantity": {
+                "amount": 100,
+                "unit": "g"
+              }
+            }
+          ],
+          "instructions": [
+            "Bước nấu ăn thứ nhất",
+            "Bước nấu ăn thứ hai"
+          ],
+          "nutrition": {
+            "calories": 0,
+            "protein": 0,
+            "carbs": 0,
+            "fat": 0,
+            "fiber": 0,
+            "sugar": 0,
+            "sodium": 0,
+            "isEstimated": true,
+            "basis": "per_serving"
+          }
+        }
+      ],
+      "error": null
+    }
+
+    Nếu không có món ăn hoặc không nhận diện được, trả về đúng:
+    {
+      "foods": [],
+      "error": "Không nhận diện được món ăn"
     }
     `;
   const { result, provider, model } = await analyzeWithFallback(

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Box, Chip, IconButton, LinearProgress, Tooltip } from "@mui/material";
+import DeleteIcon from "@mui/icons-material/Delete";
+import EditIcon from "@mui/icons-material/Edit";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import Dialog from "@mui/material/Dialog";
 import DialogContent from "@mui/material/DialogContent";
@@ -18,13 +20,13 @@ const descriptionHtml = (text) => ({
   __html: text,
 });
 
-function ExerciseTable({ loading, exercises, pagination, onPageChange }) {
+function ExerciseTable({ loading, exercises, pagination, onPageChange, onEdit, onDelete }) {
   const [selected, setSelected] = useState(null);
   return <Box width="100%">
     {loading && <LinearProgress sx={{ mb: 1 }} />}
     <Box sx={{ border: "1px solid", borderColor: "grey.300", borderRadius: 2, overflow: "hidden", bgcolor: "background.paper" }}>
       <Box sx={{ overflowX: "auto" }}><table style={{ width: "100%", minWidth: 950, borderCollapse: "collapse", tableLayout: "fixed" }}>
-        <colgroup><col style={{ width: 240 }} /><col style={{ width: 180 }} /><col style={{ width: 150 }} /><col style={{ width: 125 }} /><col style={{ width: 100 }} /><col style={{ width: 85 }} /><col style={{ width: 70 }} /></colgroup>
+        <colgroup><col style={{ width: 240 }} /><col style={{ width: 130 }} /><col style={{ width: 150 }} /><col style={{ width: 125 }} /><col style={{ width: 100 }} /><col style={{ width: 85 }} /><col style={{ width: 120 }} /></colgroup>
         <thead style={{ display: "table-header-group" }}><tr style={{ background: "#f5f5f5" }}>{["Tên bài tập", "Nhóm cơ", "Hoạt động", "Loại bài tập", "Độ khó", "Video", "Thao tác"].map((header) => <th key={header} style={{ padding: "10px 12px", borderBottom: "1px solid #d9d9d9", fontWeight: 600, textAlign: header === "Thao tác" ? "center" : "left", whiteSpace: "nowrap" }}><MDTypography variant="button" fontWeight="medium">{header}</MDTypography></th>)}</tr></thead>
         <tbody>{!loading && exercises.length === 0 ? <tr><td colSpan={7} style={{ padding: 18, textAlign: "center" }}><MDTypography variant="button" color="text">Chưa có bài tập nào phù hợp.</MDTypography></td></tr> : exercises.map((exercise, index) => <tr key={exercise.exerciseId} style={{ borderBottom: "1px solid #eee", background: index % 2 === 1 ? "rgba(0,0,0,0.01)" : "transparent" }}>
           <td style={{ ...cellStyle, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={displayName(exercise)}><MDTypography variant="button" fontWeight="medium">{displayName(exercise)}</MDTypography></td>
@@ -32,8 +34,12 @@ function ExerciseTable({ loading, exercises, pagination, onPageChange }) {
           <td style={{ ...cellStyle, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={exercise.activityType}><MDTypography variant="caption">{exercise.activityType || "-"}</MDTypography></td>
           <td style={cellStyle}><MDTypography variant="caption">{exercise.exerciseType || "-"}</MDTypography></td>
           <td style={cellStyle}><MDTypography variant="caption">{exercise.difficulty || "-"}</MDTypography></td>
-          <td style={cellStyle}><Chip size="small" color={hasVideos(exercise) ? "success" : "default"} sx={{ fontSize: "0.75rem" }} label={hasVideos(exercise) ? "Có" : "Không"} /></td>
-          <td style={{ ...cellStyle, textAlign: "center", whiteSpace: "nowrap" }}><Tooltip title="Xem chi tiết"><IconButton size="small" onClick={() => setSelected(exercise)}><VisibilityIcon fontSize="small" /></IconButton></Tooltip></td>
+          <td style={cellStyle}><Chip size="small" variant="outlined" color={hasVideos(exercise) ? "success" : "default"} sx={{ fontSize: "0.75rem" }} label={hasVideos(exercise) ? "Có" : "Không"} /></td>
+          <td style={{ ...cellStyle, textAlign: "center", whiteSpace: "nowrap" }}>
+            <Tooltip title="Xem chi tiết"><IconButton size="small" onClick={() => setSelected(exercise)}><VisibilityIcon fontSize="small" /></IconButton></Tooltip>
+            <Tooltip title="Chỉnh sửa"><IconButton size="small" onClick={() => onEdit(exercise)}><EditIcon fontSize="small" /></IconButton></Tooltip>
+            <Tooltip title="Xóa"><IconButton size="small" color="error" onClick={() => onDelete(exercise)}><DeleteIcon fontSize="small" /></IconButton></Tooltip>
+          </td>
         </tr>)}</tbody>
       </table></Box>
     </Box>
@@ -66,6 +72,7 @@ function ExerciseTable({ loading, exercises, pagination, onPageChange }) {
           variant="body2"
           mb={2}
           sx={{
+            "& p": { my: 1 },
             "& ol": { pl: 3, my: 1 },
             "& ul": { pl: 3, my: 1 },
             "& li": { mb: 0.5 },
@@ -89,6 +96,7 @@ function ExerciseTable({ loading, exercises, pagination, onPageChange }) {
               variant="body2"
               mb={2}
               sx={{
+                "& p": { my: 1 },
                 "& ol": { pl: 3, my: 1 },
                 "& ul": { pl: 3, my: 1 },
                 "& li": { mb: 0.5 },
@@ -118,5 +126,12 @@ function ExerciseTable({ loading, exercises, pagination, onPageChange }) {
   </Box>;
 }
 
-ExerciseTable.propTypes = { loading: PropTypes.bool, exercises: PropTypes.array.isRequired, pagination: PropTypes.shape({ page: PropTypes.number, total: PropTypes.number, totalPages: PropTypes.number }), onPageChange: PropTypes.func.isRequired };
+ExerciseTable.propTypes = {
+  loading: PropTypes.bool,
+  exercises: PropTypes.array.isRequired,
+  pagination: PropTypes.shape({ page: PropTypes.number, total: PropTypes.number, totalPages: PropTypes.number }),
+  onPageChange: PropTypes.func.isRequired,
+  onEdit: PropTypes.func.isRequired,
+  onDelete: PropTypes.func.isRequired,
+};
 export default ExerciseTable;

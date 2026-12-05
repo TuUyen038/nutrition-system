@@ -20,6 +20,56 @@ const {
 const Analysis = require("../models/Analysis");
 const recipeService = require("../services/recipe.service");
 
+const normalizeDetectedFoods = (payload) => {
+  const foods = Array.isArray(payload?.foods) ? payload.foods : [];
+
+  return foods
+    .map((food) => {
+      if (typeof food === "string") {
+        return {
+          name: food.trim(),
+          confidence: null,
+          servings: 1,
+          ingredients: [],
+          instructions: [],
+          nutrition: {
+            calories: null,
+            protein: null,
+            carbs: null,
+            fat: null,
+            fiber: null,
+            sugar: null,
+            sodium: null,
+            isEstimated: true,
+            basis: "per_serving",
+          },
+        };
+      }
+
+      if (!food || typeof food !== "object" || typeof food.name !== "string") return null;
+
+      return {
+        name: food.name.trim(),
+        confidence: typeof food.confidence === "number" ? food.confidence : null,
+        servings: Number.isFinite(Number(food.servings)) ? Number(food.servings) : 1,
+        ingredients: Array.isArray(food.ingredients) ? food.ingredients : [],
+        instructions: Array.isArray(food.instructions) ? food.instructions : [],
+        nutrition: {
+          calories: food.nutrition?.calories ?? null,
+          protein: food.nutrition?.protein ?? null,
+          carbs: food.nutrition?.carbs ?? null,
+          fat: food.nutrition?.fat ?? null,
+          fiber: food.nutrition?.fiber ?? null,
+          sugar: food.nutrition?.sugar ?? null,
+          sodium: food.nutrition?.sodium ?? null,
+          isEstimated: food.nutrition?.isEstimated !== false,
+          basis: food.nutrition?.basis || "per_serving",
+        },
+      };
+    })
+    .filter((food) => food?.name);
+};
+
 const searchByIngredientName = async (req, res) => {
   try {
     const { keyword, page, limit } = req.query;
@@ -135,9 +185,10 @@ const detectImage = async (req, res, next) => {
     const detectionJsonString = await identifyFoodName(imageFile);
     const parsedDetection = safeParse(detectionJsonString);
 console.log(">>>>Kết quả multi-dish: ",parsedDetection);
-    // Trích xuất Tên món ăn
-    foodName = parsedDetection.foods || "Không xác định";
-    if (foodName === "Không xác định" || parsedDetection.error) {
+    const foods = normalizeDetectedFoods(parsedDetection);
+    const foodNames = foods.map((food) => food.name);
+    foodName = foodNames;
+    if (foods.length === 0 || parsedDetection.error) {
       return res.status(400).json({
         message: "Không thể nhận diện món ăn trong hình ảnh.",
         rawDetection: parsedDetection,
@@ -145,7 +196,10 @@ console.log(">>>>Kết quả multi-dish: ",parsedDetection);
     }
 
     res.status(200).json({
-      foodName: foodName,
+      success: true,
+      data: { foods },
+      // Giữ field cũ để frontend hiện tại không bị vỡ.
+      foodName,
     });
   } catch (error) {
     console.error("Global Error:", error);
@@ -192,10 +246,8 @@ const searchByImage = async (req, res, next) => {
     // Bước 1: Detect tên món từ ảnh
     const detectionJsonString = await identifyFoodName(imageFile);
     const parsedDetection = safeParse(detectionJsonString);
-    // The detection prompt returns {"foods": [...]}; older prompts used foodName.
-    const detectedFoods = Array.isArray(parsedDetection.foods)
-      ? parsedDetection.foods.filter(Boolean)
-      : [];
+    const detectedFoodDetails = normalizeDetectedFoods(parsedDetection);
+    const detectedFoods = detectedFoodDetails.map((food) => food.name);
     const foodName = detectedFoods[0] || parsedDetection.foodName || null;
 
     if (!foodName || foodName === "Không xác định" || parsedDetection.error) {
@@ -221,6 +273,7 @@ const searchByImage = async (req, res, next) => {
       success: true,
       detectedFoodName: foodName,
       detectedFoods: detectedFoods.length ? detectedFoods : [foodName],
+      foods: detectedFoodDetails,
       data: searchResult.recipes,
       pagination: {
         page: searchResult.page,

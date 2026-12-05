@@ -14,6 +14,7 @@ exports.getAuditLogs = async (req, res) => {
       userEmail,
       startDate,
       endDate,
+      success,
       page = 1,
       limit = 50 
     } = req.query;
@@ -36,6 +37,7 @@ exports.getAuditLogs = async (req, res) => {
       const escapedEmail = String(userEmail).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       query.userEmail = { $regex: escapedEmail, $options: "i" };
     }
+    if (success === "true" || success === "false") query.success = success === "true";
     
     if (startDate || endDate) {
       query.createdAt = {};

@@ -126,7 +126,7 @@ async function findExercises(filters = {}) {
   if (filters.impactLevel) query.impactLevel = filters.impactLevel;
 
   if (filters.video === "yes") {
-    query["videos.0"] = { $exists: true };
+    query.videos = { $elemMatch: { $nin: ["", null] } };
   } else if (filters.video === "no") {
     query.$and = [{ $nor: [{ videos: { $elemMatch: { $nin: ["", null] } } }] }];
   }
@@ -164,6 +164,23 @@ async function getExerciseById(exerciseId) {
   return Exercise.findOne({ exerciseId }).lean();
 }
 
+async function createExercise(exerciseData) {
+  const exercise = await Exercise.create(exerciseData);
+  return exercise.toObject();
+}
+
+async function updateExercise(exerciseId, exerciseData) {
+  return Exercise.findOneAndUpdate(
+    { exerciseId },
+    { $set: exerciseData },
+    { new: true, runValidators: true },
+  ).lean();
+}
+
+async function deleteExercise(exerciseId) {
+  return Exercise.findOneAndDelete({ exerciseId }).lean();
+}
+
 /**
  * Batch fetch exercises by IDs
  * Optimized: single DB query with $in operator
@@ -183,5 +200,8 @@ module.exports = {
   findExercises,
   getAllExercises,
   getExerciseById,
+  createExercise,
+  updateExercise,
+  deleteExercise,
   getExercisesByIds,
 };

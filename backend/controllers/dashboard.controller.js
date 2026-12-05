@@ -1,5 +1,6 @@
 const User = require("../models/User");
 const Recipe = require("../models/Recipe");
+const Ingredient = require("../models/Ingredient");
 const MealPlan = require("../models/MealPlan");
 const DailyMenu = require("../models/DailyMenu");
 
@@ -61,9 +62,10 @@ exports.getDashboardStats = async (req, res) => {
   try {
     const selectedPeriod = buildPeriod(req.query);
     // 1. Stats cards: tổng users, recipes, meal plans
-    const [totalUsers, totalRecipes, totalMealPlans] = await Promise.all([
+    const [totalUsers, totalRecipes, totalIngredients, totalMealPlans] = await Promise.all([
       User.countDocuments({ role: "USER" }), // Chỉ đếm user, không đếm admin
       Recipe.countDocuments({ deleted: { $ne: true } }),
+      Ingredient.countDocuments(),
       MealPlan.countDocuments(),
     ]);
 
@@ -81,9 +83,10 @@ exports.getDashboardStats = async (req, res) => {
           usageCount: { $sum: 1 },
           avgCalories: {
             $avg: {
-              $ifNull: [
-                "$recipes.recipeSnapshot.totalNutrition.calories",
-                { $literal: 0 },
+              $cond: [
+                { $gt: [{ $ifNull: ["$recipes.nutrition.calories", 0] }, 0] },
+                "$recipes.nutrition.calories",
+                "$recipes.totalNutritionPerServing.calories",
               ],
             },
           },
@@ -161,7 +164,12 @@ exports.getDashboardStats = async (req, res) => {
           name: recipe?.name || "Unknown",
           author: recipe?.createdBy === "admin" ? "admin" : "user",
           usageCount: item.usageCount,
-          avgCalories: Math.round(item.avgCalories || recipe?.totalNutrition?.calories || 0),
+          avgCalories: Math.round(
+            item.avgCalories
+              ?? recipe?.nutrition?.calories
+              ?? recipe?.totalNutritionPerServing?.calories
+              ?? 0,
+          ),
         };
       })
     );
@@ -170,6 +178,7 @@ exports.getDashboardStats = async (req, res) => {
       stats: {
         totalUsers,
         totalRecipes,
+        totalIngredients,
         totalMealPlans,
         mostPopularRecipe,
       },

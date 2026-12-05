@@ -60,6 +60,7 @@ function IngredientManagement() {
 
   // Filters và pagination
   const [search, setSearch] = useState("");
+  const [sourceFilter, setSourceFilter] = useState("all");
   const [page, setPage] = useState(1);
   const [limit] = useState(20);
   const [sortBy, setSortBy] = useState("name");
@@ -85,6 +86,7 @@ function IngredientManagement() {
       setLoading(true);
       const result = await getIngredients({
         search,
+        source: sourceFilter,
         page,
         limit,
         sortBy,
@@ -110,12 +112,12 @@ function IngredientManagement() {
 
   useEffect(() => {
     fetchData();
-  }, [search, page, sortBy, sortOrder]);
+  }, [search, sourceFilter, page, sortBy, sortOrder]);
 
   // Reset page khi filter thay đổi
   useEffect(() => {
     setPage(1);
-  }, [search, sortBy, sortOrder]);
+  }, [search, sourceFilter, sortBy, sortOrder]);
 
   const handleAddClick = () => {
     setEditingIngredient(null);
@@ -252,7 +254,12 @@ function IngredientManagement() {
         <Grid container spacing={3}>
           <Grid item xs={12}>
             <Card sx={{ p: 3 }}>
-              <IngredientFilters search={search} onSearchChange={setSearch} />
+              <IngredientFilters
+                search={search}
+                onSearchChange={setSearch}
+                source={sourceFilter}
+                onSourceChange={setSourceFilter}
+              />
 
               <Grid item xs={12} sx={{ textAlign: "right", mb: 1 }}>
                 <MDTypography variant="caption" color="text">

@@ -2,7 +2,29 @@ const express = require("express");
 const router = express.Router();
 const exerciseController = require("../controllers/exercise.controller");
 const { authenticate, authorize } = require("../middlewares/auth");
-const { auditRequest } = require("../middlewares/auditLog");
+const { auditRequest, requireAuditReason } = require("../middlewares/auditLog");
+
+router.post(
+  "/",
+  authenticate,
+  authorize("ADMIN"),
+  auditRequest("CREATE", "Exercise"),
+  exerciseController.createExercise,
+);
+router.put(
+  "/:id",
+  authenticate,
+  authorize("ADMIN"),
+  auditRequest("UPDATE", "Exercise"),
+  exerciseController.updateExercise,
+);
+router.delete(
+  "/:id",
+  authenticate,
+  authorize("ADMIN"),
+  requireAuditReason(),
+  exerciseController.deleteExercise,
+);
 
 router.post(
   "/import",

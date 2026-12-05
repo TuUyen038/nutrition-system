@@ -12,10 +12,6 @@ const ExerciseSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
-    name_vi: {
-      type: String,
-      default: "",
-    },
     description: {
       type: String,
       default: "",

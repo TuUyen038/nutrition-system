@@ -6,6 +6,7 @@ import { getToken } from "./authApi";
  */
 export const getIngredients = async ({
   search,
+  source,
   category,
   page = 1,
   limit = 20,
@@ -16,6 +17,7 @@ export const getIngredients = async ({
     const params = new URLSearchParams();
 
     if (search && search.trim()) params.append("search", search.trim());
+    if (source && source !== "all") params.append("source", source);
     if (category && category !== "all") params.append("category", category);
     if (page != null) params.append("page", page);
     if (limit != null) params.append("limit", limit);
