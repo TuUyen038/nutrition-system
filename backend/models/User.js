@@ -64,6 +64,7 @@ userSchema.index(
   { email: 1 },
   { unique: true, partialFilterExpression: { deletedAt: null } },
 );
+userSchema.index({ role: 1, createdAt: 1 });
 
 // 2. Query Middleware: Tự động lọc bỏ các user đã bị xóa khi dùng find, findOne, v.v...
 userSchema.pre(/^find/, function (next) {

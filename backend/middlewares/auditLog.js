@@ -1,5 +1,12 @@
 const AuditLog = require("../models/AuditLog");
 
+const ACTION_BY_METHOD = {
+  POST: "CREATE",
+  PUT: "UPDATE",
+  PATCH: "UPDATE",
+  DELETE: "DELETE",
+};
+
 /**
  * Hàm để ghi audit log
  * @param {Object} req - Express request object
@@ -13,7 +20,7 @@ const AuditLog = require("../models/AuditLog");
  * @param {String} userEmailOverride - User email override (dùng khi req.user chưa có)
  */
 
-const SENSITIVE_FIELDS = [
+const SENSITIVE_FIELDS = new Set([
   "password",
   "currentPassword",
   "newPassword",
@@ -26,23 +33,35 @@ const SENSITIVE_FIELDS = [
   "resetPasswordOTPExpires",
   "emailVerificationOTP",
   "emailVerificationOTPExpires",
-];
+].map((field) => field.toLowerCase()));
 
 function sanitizeData(data) {
   if (!data) return null;
 
-  const copied = JSON.parse(JSON.stringify(data));
+  if (Array.isArray(data)) return data.map(sanitizeData);
+  if (typeof data !== "object") return data;
 
-  for (const field of SENSITIVE_FIELDS) {
-    if (field in copied) {
-      copied[field] = "[REDACTED]";
-    }
-  }
-
-  return copied;
+  return Object.fromEntries(
+    Object.entries(data).map(([key, value]) => [
+      key,
+      SENSITIVE_FIELDS.has(key.toLowerCase()) ? "[REDACTED]" : sanitizeData(value),
+    ]),
+  );
 }
 
-async function logAction(req, action, resourceType, resourceId, oldData, newData, reason, userIdOverride = null, userEmailOverride = null) {
+async function logAction(
+  req,
+  action,
+  resourceType,
+  resourceId,
+  oldData,
+  newData,
+  reason,
+  userIdOverride = null,
+  userEmailOverride = null,
+  success = true,
+  errorMessage = null,
+) {
   try {
     // Lấy thông tin user từ request hoặc override
     let userId = userIdOverride || req.user?.id || req.user?._id || null;
@@ -53,14 +72,9 @@ async function logAction(req, action, resourceType, resourceId, oldData, newData
       userId = resourceId;
     }
     
-    // Nếu vẫn không có userId, không thể tạo audit log (required field)
-    if (!userId) {
-      console.warn("Cannot create audit log: userId is required but not available");
-      return;
-    }
-    
     // Lấy thông tin request
-    const ipAddress = req.ip || req.connection?.remoteAddress || req.headers["x-forwarded-for"] || "unknown";
+    const forwardedFor = req.headers["x-forwarded-for"];
+    const ipAddress = req.ip || req.connection?.remoteAddress || (Array.isArray(forwardedFor) ? forwardedFor[0] : forwardedFor?.split(",")[0]?.trim()) || "unknown";
     const userAgent = req?.get?.("user-agent") || "unknown";
     
     // Lấy resource name nếu có
@@ -82,7 +96,9 @@ async function logAction(req, action, resourceType, resourceId, oldData, newData
       ipAddress,
       userAgent,
       reason,
-      success: true,
+      success,
+      errorMessage: errorMessage ? String(errorMessage).slice(0, 1000) : undefined,
+      requestId: req.headers["x-request-id"] || undefined,
     });
   } catch (error) {
     console.error("Failed to log audit:", error);
@@ -90,5 +106,54 @@ async function logAction(req, action, resourceType, resourceId, oldData, newData
   }
 }
 
-module.exports = { logAction };
+/**
+ * Route-level audit coverage for authenticated CRUD endpoints.
+ * It records the request only after the response finishes, so audit failures
+ * can never change the API response. Controllers with richer before/after
+ * snapshots can continue to call logAction directly.
+ */
+function auditRequest(action, resourceType) {
+  return (req, res, next) => {
+    res.once("finish", () => {
+      const statusCode = res.statusCode;
+      const success = statusCode >= 200 && statusCode < 400;
+      const candidateId = req.params?.id || req.params?.planId || req.params?.recipeId;
+      const resourceId = /^[a-f\d]{24}$/i.test(String(candidateId || "")) ? candidateId : null;
+
+      void logAction(
+        req,
+        action || ACTION_BY_METHOD[req.method] || "UPDATE",
+        resourceType,
+        resourceId,
+        null,
+        req.body && Object.keys(req.body).length ? req.body : null,
+        success ? undefined : `HTTP ${statusCode}`,
+        null,
+        null,
+        success,
+        success ? null : `Request returned HTTP ${statusCode}`,
+      );
+    });
+    next();
+  };
+}
+
+function requireAuditReason({ when = () => true, minLength = 5, maxLength = 500 } = {}) {
+  return (req, res, next) => {
+    if (!when(req)) return next();
+
+    const reason = typeof req.body?.reason === "string" ? req.body.reason.trim() : "";
+    if (reason.length < minLength || reason.length > maxLength) {
+      return res.status(400).json({
+        message: `Vui lòng nhập lý do từ ${minLength} đến ${maxLength} ký tự để lưu audit log.`,
+        field: "reason",
+      });
+    }
+
+    req.body.reason = reason;
+    next();
+  };
+}
+
+module.exports = { logAction, auditRequest, requireAuditReason };
 

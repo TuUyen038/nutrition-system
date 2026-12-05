@@ -212,7 +212,7 @@ export const updateIngredient = async (ingredientId, ingredientData) => {
   }
 };
 
-export const deleteIngredient = async (ingredientId) => {
+export const deleteIngredient = async (ingredientId, reason) => {
   try {
     const token = getToken();
     const headers = {
@@ -225,6 +225,7 @@ export const deleteIngredient = async (ingredientId) => {
     const response = await fetch(`${API_BASE_URL}/${ingredientId}`, {
       method: "DELETE",
       headers,
+      body: JSON.stringify({ reason }),
     });
 
     if (!response.ok) {

@@ -214,12 +214,12 @@ function RecipeManagement() {
     setDeleteDialogOpen(true);
   };
 
-  const handleDeleteConfirm = async () => {
+  const handleDeleteConfirm = async (reason) => {
     if (!recipeToDelete) return;
     // TODO: nho la neu item co thay doi thi tu render lai ma, lieu co can phai goi lai fetch khong
     try {
       setDeleting(true);
-      await deleteRecipe(recipeToDelete._id);
+      await deleteRecipe(recipeToDelete._id, reason);
       showSuccess(`Đã xóa món ăn "${recipeToDelete.name}"`);
       await fetchRecipes();
       setDeleteDialogOpen(false);
@@ -422,6 +422,7 @@ function RecipeManagement() {
         onConfirm={handleDeleteConfirm}
         title="Xác nhận xóa món ăn"
         itemName={recipeToDelete?.name}
+        requireReason
         loading={deleting}
       />
     </DashboardLayout>

@@ -22,6 +22,7 @@ const {
 } = require("../controllers/recipe.controller");
 
 const { authenticate, authorize } = require("../middlewares/auth");
+const { auditRequest, requireAuditReason } = require("../middlewares/auditLog");
 
 /* =====================================================
    PUBLIC ROUTES
@@ -65,8 +66,20 @@ router.post("/ingredients/substitutions", getIngredientSubstitutions);
    ADMIN ONLY ROUTES
 ===================================================== */
 
-router.post("/", authorize("ADMIN"), createNewRecipe);
-router.put("/:id", authorize("ADMIN"), updateRecipe);
-router.delete("/:id", authorize("ADMIN"), deleteRecipe);
+router.post("/", authorize("ADMIN"), auditRequest("CREATE", "Recipe"), createNewRecipe);
+router.put(
+  "/:id",
+  authorize("ADMIN"),
+  auditRequest("UPDATE", "Recipe"),
+  requireAuditReason({ when: (req) => req.body?.status !== undefined || req.body?.verified !== undefined }),
+  updateRecipe,
+);
+router.delete(
+  "/:id",
+  authorize("ADMIN"),
+  auditRequest("DELETE", "Recipe"),
+  requireAuditReason(),
+  deleteRecipe,
+);
 
 module.exports = router;

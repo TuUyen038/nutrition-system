@@ -3,6 +3,7 @@ const router = express.Router();
 
 const workoutPlanController = require("../controllers/workoutPlan.controller");
 const { authenticate } = require("../middlewares/auth");
+const { auditRequest } = require("../middlewares/auditLog");
 
 // All routes require authentication
 router.use(authenticate);
@@ -18,16 +19,16 @@ router.use(authenticate);
 router.get("/current", workoutPlanController.getCurrentPlan);
 
 // POST /workout-plan/generate - Manually generate plan
-router.post("/generate", workoutPlanController.generateWeeklyPlan);
+router.post("/generate", auditRequest("CREATE", "WorkoutPlan"), workoutPlanController.generateWeeklyPlan);
 
 // COMPLETE day
-router.patch("/complete-day", workoutPlanController.completeWorkoutDay);
+router.patch("/complete-day", auditRequest("UPDATE", "WorkoutPlan"), workoutPlanController.completeWorkoutDay);
 
 // PATCH /workout-plan/day/:day/skip - Skip day
-router.patch("/skip-day", workoutPlanController.skipWorkoutDay);
+router.patch("/skip-day", auditRequest("UPDATE", "WorkoutPlan"), workoutPlanController.skipWorkoutDay);
 
 // NEXT week
-router.post("/generate-next-week", workoutPlanController.generateNextWeek);
+router.post("/generate-next-week", auditRequest("CREATE", "WorkoutPlan"), workoutPlanController.generateNextWeek);
 
 // GET /workout-plan/stats - Get workout statistics
 router.get("/stats", workoutPlanController.getPlanStats);
@@ -42,7 +43,7 @@ router.get("/training-state", workoutPlanController.getTrainingState);
 router.get("/exercise-ranking", workoutPlanController.getExerciseRanking);
 
 // POST /workout-plan/adapt?sync=true&dryRun=true - Adapt the days not done yet
-router.post("/adapt", workoutPlanController.adaptPlan);
+router.post("/adapt", auditRequest("UPDATE", "WorkoutPlan"), workoutPlanController.adaptPlan);
 
 // Step 7: replace one exercise of a day
 // GET   /workout-plan/day/3/exercises/91/alternatives?limit=5&reason=too_hard
@@ -54,6 +55,7 @@ router.get(
 );
 router.patch(
   "/day/:day/exercises/:exerciseId/replace",
+  auditRequest("UPDATE", "WorkoutPlan"),
   workoutPlanController.replaceExercise
 );
 

@@ -9,9 +9,11 @@ module.exports = {
       userId: {
         type: "string",
         format: "ObjectId",
+        nullable: true,
       },
       userEmail: {
         type: "string",
+        description: "Email snapshot; anonymous for pre-authentication events.",
       },
       action: {
         type: "string",
@@ -29,11 +31,24 @@ module.exports = {
       },
       resourceType: {
         type: "string",
-        enum: ["User", "Ingredient", "Recipe", "DailyMenu", "MealPlan", "Auth"],
+        enum: [
+          "User",
+          "Ingredient",
+          "Recipe",
+          "DailyMenu",
+          "MealPlan",
+          "MealLog",
+          "Favorite",
+          "WorkoutSession",
+          "WorkoutPlan",
+          "Exercise",
+          "Auth",
+        ],
       },
       resourceId: {
         type: "string",
         format: "ObjectId",
+        nullable: true,
       },
       resourceName: {
         type: "string",
@@ -53,6 +68,15 @@ module.exports = {
       timestamp: {
         type: "string",
         format: "date-time",
+      },
+      success: {
+        type: "boolean",
+      },
+      errorMessage: {
+        type: "string",
+      },
+      requestId: {
+        type: "string",
       },
     },
   },

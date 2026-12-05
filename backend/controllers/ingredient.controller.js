@@ -323,7 +323,7 @@ exports.updateIngredient = async (req, res) => {
       ingredient._id,
       oldData,
       ingredient.toObject(),
-      req.body.reason || "Admin updated ingredient"
+      req.body?.reason || "Admin updated ingredient"
     );
 
     res.status(200).json(ingredient);
@@ -359,7 +359,7 @@ exports.deleteIngredient = async (req, res) => {
       req.params.id,
       oldData,
       null,
-      req.body.reason || "Admin deleted ingredient"
+      req.body?.reason || "Admin deleted ingredient"
     );
 
     res.status(200).json({ message: "Ingredient deleted successfully" });

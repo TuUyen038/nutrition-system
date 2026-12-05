@@ -4,8 +4,9 @@ import {
   DialogContent,
   DialogContentText,
   DialogActions,
-  Button,
+  TextField,
 } from "@mui/material";
+import { useEffect, useState } from "react";
 import MDButton from "components/MDButton";
 import MDTypography from "components/MDTypography";
 import PropTypes from "prop-types";
@@ -18,9 +19,16 @@ function DeleteConfirmDialog({
   message,
   itemName,
   loading = false,
+  requireReason = false,
 }) {
+  const [reason, setReason] = useState("");
+  useEffect(() => {
+    if (open) setReason("");
+  }, [open]);
   const handleConfirm = () => {
-    onConfirm();
+    const normalizedReason = reason.trim();
+    if (requireReason && normalizedReason.length < 5) return;
+    onConfirm(normalizedReason);
   };
 
   return (
@@ -47,13 +55,28 @@ function DeleteConfirmDialog({
             </>
           )}
         </DialogContentText>
+        {requireReason && (
+          <TextField
+            fullWidth
+            required
+            multiline
+            minRows={2}
+            margin="normal"
+            label="Lý do xóa"
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            error={reason.length > 0 && reason.trim().length < 5}
+            helperText="Bắt buộc, tối thiểu 5 ký tự."
+            disabled={loading}
+          />
+        )}
       </DialogContent>
       <DialogActions>
         <MDButton
           variant="outlined"
           color="secondary"
           onClick={onClose}
-          disabled={loading}
+          disabled={loading || (requireReason && reason.trim().length < 5)}
         >
           Hủy
         </MDButton>
@@ -78,6 +101,7 @@ DeleteConfirmDialog.propTypes = {
   message: PropTypes.string,
   itemName: PropTypes.string,
   loading: PropTypes.bool,
+  requireReason: PropTypes.bool,
 };
 
 export default DeleteConfirmDialog;

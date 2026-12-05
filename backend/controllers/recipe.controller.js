@@ -69,6 +69,7 @@ const getAllRecipe = async (req, res) => {
       "name",
       "category",
       "servings",
+      "source",
       "createdAt",
       "updatedAt",
     ];

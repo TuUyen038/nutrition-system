@@ -17,6 +17,7 @@ import {
   Typography,
   CircularProgress,
   Alert,
+  Tooltip,
 } from "@mui/material";
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import DashboardNavbar from "examples/Navbars/DashboardNavbar";
@@ -32,6 +33,9 @@ const ACTION_COLORS = {
   LOGIN: "primary",
   PASSWORD_RESET_REQUEST: "warning",
   PASSWORD_RESET: "info",
+  LOGOUT: "secondary",
+  VERIFY: "success",
+  UNVERIFY: "warning",
 };
 
 const RESOURCE_TYPE_COLORS = {
@@ -39,6 +43,48 @@ const RESOURCE_TYPE_COLORS = {
   Recipe: "success",
   Ingredient: "info",
   Auth: "default",
+  DailyMenu: "warning",
+  MealPlan: "secondary",
+  MealLog: "warning",
+  Favorite: "error",
+  WorkoutSession: "primary",
+  WorkoutPlan: "info",
+};
+
+const ACTION_LABELS = {
+  CREATE: "Tạo mới",
+  UPDATE: "Cập nhật",
+  DELETE: "Xóa",
+  LOGIN: "Đăng nhập",
+  LOGOUT: "Đăng xuất",
+  VERIFY: "Xác thực",
+  UNVERIFY: "Hủy xác thực",
+  PASSWORD_RESET_REQUEST: "Yêu cầu đặt lại mật khẩu",
+  PASSWORD_RESET: "Đặt lại mật khẩu",
+};
+
+const RESOURCE_TYPE_LABELS = {
+  User: "Người dùng",
+  Recipe: "Công thức",
+  Ingredient: "Nguyên liệu",
+  Auth: "Xác thực",
+  DailyMenu: "Thực đơn hằng ngày",
+  MealPlan: "Kế hoạch ăn uống",
+  MealLog: "Nhật ký bữa ăn",
+  Favorite: "Món yêu thích",
+  WorkoutSession: "Buổi tập",
+  WorkoutPlan: "Kế hoạch tập luyện",
+};
+
+const TABLE_CELL_STYLE = {
+  display: "table-cell",
+  boxSizing: "border-box",
+  padding: "10px 8px",
+  borderRight: "1px solid #eee",
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  whiteSpace: "nowrap",
+  verticalAlign: "middle",
 };
 
 function AuditLogManagement() {
@@ -56,6 +102,8 @@ function AuditLogManagement() {
   const [filters, setFilters] = useState({
     action: "",
     resourceType: "",
+    resourceId: "",
+    userEmail: "",
     startDate: "",
     endDate: "",
   });
@@ -73,7 +121,7 @@ function AuditLogManagement() {
       });
     } catch (err) {
       console.error("Fetch audit logs error:", err);
-      showError(err.message || "Không thể tải danh sách audit logs");
+      showError(err.message || "Không thể tải lịch sử hoạt động");
     } finally {
       setLoading(false);
     }
@@ -92,6 +140,10 @@ function AuditLogManagement() {
 
   const handlePageChange = (event, newPage) => {
     fetchLogs(newPage);
+  };
+
+  const clearFilters = () => {
+    setFilters({ action: "", resourceType: "", resourceId: "", userEmail: "", startDate: "", endDate: "" });
   };
 
   const formatDate = (dateString) => {
@@ -140,12 +192,9 @@ function AuditLogManagement() {
                 }}
               >
                 <MenuItem value="">Tất cả</MenuItem>
-                <MenuItem value="CREATE">CREATE</MenuItem>
-                <MenuItem value="UPDATE">UPDATE</MenuItem>
-                <MenuItem value="DELETE">DELETE</MenuItem>
-                <MenuItem value="LOGIN">LOGIN</MenuItem>
-                <MenuItem value="PASSWORD_RESET_REQUEST">PASSWORD_RESET_REQUEST</MenuItem>
-                <MenuItem value="PASSWORD_RESET">PASSWORD_RESET</MenuItem>
+                {Object.entries(ACTION_LABELS).map(([value, label]) => (
+                  <MenuItem key={value} value={value}>{label}</MenuItem>
+                ))}
               </TextField>
             </Grid>
             <Grid item xs={12} sm={6} md={2}>
@@ -166,13 +215,30 @@ function AuditLogManagement() {
                 }}
               >
                 <MenuItem value="">Tất cả</MenuItem>
-                <MenuItem value="User">User</MenuItem>
-                <MenuItem value="Recipe">Recipe</MenuItem>
-                <MenuItem value="Ingredient">Ingredient</MenuItem>
-                <MenuItem value="Auth">Auth</MenuItem>
+                {Object.entries(RESOURCE_TYPE_LABELS).map(([value, label]) => (
+                  <MenuItem key={value} value={value}>{label}</MenuItem>
+                ))}
               </TextField>
             </Grid>
-            <Grid item xs={12} sm={6} md={4}>
+            <Grid item xs={12} sm={6} md={2}>
+              <TextField
+                fullWidth
+                size="small"
+                label="Mã tài nguyên"
+                value={filters.resourceId}
+                onChange={(e) => handleFilterChange("resourceId", e.target.value.trim())}
+              />
+            </Grid>
+            <Grid item xs={12} sm={6} md={2}>
+              <TextField
+                fullWidth
+                size="small"
+                label="Email người dùng"
+                value={filters.userEmail}
+                onChange={(e) => handleFilterChange("userEmail", e.target.value)}
+              />
+            </Grid>
+            <Grid item xs={12} sm={6} md={2}>
               <TextField
                 fullWidth
                 size="small"
@@ -183,7 +249,7 @@ function AuditLogManagement() {
                 InputLabelProps={{ shrink: true }}
               />
             </Grid>
-            <Grid item xs={12} sm={6} md={4}>
+            <Grid item xs={12} sm={6} md={2}>
               <TextField
                 fullWidth
                 size="small"
@@ -193,6 +259,15 @@ function AuditLogManagement() {
                 onChange={(e) => handleFilterChange("endDate", e.target.value)}
                 InputLabelProps={{ shrink: true }}
               />
+            </Grid>
+            <Grid item xs={12} md={2} display="flex" alignItems="center">
+              <button
+                type="button"
+                onClick={clearFilters}
+                style={{ width: "100%", minHeight: 40, cursor: "pointer" }}
+              >
+                Xóa bộ lọc
+              </button>
             </Grid>
           </Grid>
         </Card>
@@ -207,23 +282,41 @@ function AuditLogManagement() {
         ) : (
           <>
             <Card>
-              <Box sx={{ overflowX: "auto" }}>
+              <Box
+                sx={{
+                  overflowX: "auto",
+                  "& .audit-log-table td": {
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                    verticalAlign: "middle",
+                  },
+                  "& .audit-log-table .MuiChip-root": { maxWidth: "100%" },
+                  "& .audit-log-table .MuiChip-label": {
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                  },
+                }}
+              >
                 <table
+                  className="audit-log-table"
                   style={{
                     width: "100%",
+                    minWidth: 1180,
                     borderCollapse: "collapse",
-                    tableLayout: "auto",
+                    tableLayout: "fixed",
                   }}
                 >
                   <colgroup>
-                    <col style={{ width: "12%" }} /> {/* Thời gian */}
-                    <col style={{ width: "15%" }} /> {/* Người thực hiện */}
-                    <col style={{ width: "10%" }} /> {/* Hành động */}
-                    <col style={{ width: "13%" }} /> {/* Loại tài nguyên */}
-                    <col style={{ width: "22%" }} /> {/* Tên tài nguyên */}
-                    <col style={{ width: "11%" }} /> {/* IP Address */}
-                    <col style={{ width: "8%" }} /> {/* Kết quả */}
-                    <col style={{ width: "9%" }} /> {/* Lý do */}
+                    <col style={{ width: "12%" }} />
+                    <col style={{ width: "16%" }} />
+                    <col style={{ width: "9%" }} />
+                    <col style={{ width: "11%" }} />
+                    <col style={{ width: "15%" }} />
+                    <col style={{ width: "13%" }} />
+                    <col style={{ width: "9%" }} />
+                    <col style={{ width: "7%" }} />
+                    <col style={{ width: "8%" }} />
                   </colgroup>
 
                   <thead style={{ display: "table-header-group" }}>
@@ -233,8 +326,9 @@ function AuditLogManagement() {
                         "Người thực hiện",
                         "Hành động",
                         "Loại tài nguyên",
+                        "Mã tài nguyên",
                         "Tên tài nguyên",
-                        "IP Address",
+                        "Địa chỉ IP",
                         "Kết quả",
                         "Lý do",
                       ].map((h, i) => (
@@ -246,7 +340,7 @@ function AuditLogManagement() {
                             textAlign: "left",
                             padding: "12px 8px",
                             borderBottom: "2px solid #d9d9d9",
-                            borderRight: i === 7 ? "none" : "1px solid #e6e6e6",
+                            borderRight: i === 8 ? "none" : "1px solid #e6e6e6",
                             fontWeight: 600,
                             whiteSpace: "nowrap",
                             fontSize: "0.8rem",
@@ -298,25 +392,19 @@ function AuditLogManagement() {
                           }}
                         >
                           <Box>
-                            <MDTypography
-                              variant="caption"
-                              fontWeight="medium"
-                              display="block"
-                              fontSize="0.75rem"
-                            >
-                              {log.userId?.name || log.userEmail || "System"}
-                            </MDTypography>
-                            <MDTypography
-                              variant="caption"
-                              color="text.secondary"
-                              display="block"
-                              fontSize="0.7rem"
-                            >
-                              {log.userId?.email || log.userEmail || "-"}
-                            </MDTypography>
+                            <Tooltip title={log.userId?.name || log.userEmail || "Hệ thống"} arrow>
+                              <MDTypography variant="caption" fontWeight="medium" display="block" fontSize="0.75rem">
+                                {log.userId?.name || log.userEmail || "Hệ thống"}
+                              </MDTypography>
+                            </Tooltip>
+                            <Tooltip title={log.userId?.email || log.userEmail || "-"} arrow>
+                              <MDTypography variant="caption" color="text.secondary" display="block" fontSize="0.7rem">
+                                {log.userId?.email || log.userEmail || "-"}
+                              </MDTypography>
+                            </Tooltip>
                             {log.userId?.role && (
                               <Chip
-                                label={log.userId.role}
+                                label={log.userId.role === "ADMIN" ? "Quản trị viên" : "Người dùng"}
                                 size="small"
                                 color={log.userId.role === "ADMIN" ? "error" : "default"}
                                 sx={{ mt: 0.5, height: 18, fontSize: "0.6rem" }}
@@ -334,12 +422,14 @@ function AuditLogManagement() {
                             borderRight: "1px solid #eee",
                           }}
                         >
-                          <Chip
-                            label={log.action}
-                            color={ACTION_COLORS[log.action] || "default"}
-                            size="small"
-                            sx={{ fontWeight: 500, fontSize: "0.7rem", height: 24 }}
-                          />
+                          <Tooltip title={ACTION_LABELS[log.action] || log.action || "Không xác định"} arrow>
+                            <Chip
+                              label={ACTION_LABELS[log.action] || log.action || "Không xác định"}
+                              color={ACTION_COLORS[log.action] || "default"}
+                              size="small"
+                              sx={{ fontWeight: 500, fontSize: "0.7rem", height: 24 }}
+                            />
+                          </Tooltip>
                         </td>
 
                         {/* Loại tài nguyên */}
@@ -351,13 +441,24 @@ function AuditLogManagement() {
                             borderRight: "1px solid #eee",
                           }}
                         >
-                          <Chip
-                            label={log.resourceType}
-                            color={RESOURCE_TYPE_COLORS[log.resourceType] || "default"}
-                            size="small"
-                            variant="outlined"
-                            sx={{ fontSize: "0.7rem", height: 24 }}
-                          />
+                          <Tooltip title={RESOURCE_TYPE_LABELS[log.resourceType] || log.resourceType || "Không xác định"} arrow>
+                            <Chip
+                              label={RESOURCE_TYPE_LABELS[log.resourceType] || log.resourceType || "Không xác định"}
+                              color={RESOURCE_TYPE_COLORS[log.resourceType] || "default"}
+                              size="small"
+                              variant="outlined"
+                              sx={{ fontSize: "0.7rem", height: 24 }}
+                            />
+                          </Tooltip>
+                        </td>
+
+                        {/* Mã tài nguyên */}
+                        <td style={TABLE_CELL_STYLE}>
+                          <Tooltip title={log.resourceId || "-"} arrow>
+                            <MDTypography variant="caption" color="text.secondary" fontSize="0.7rem">
+                              {log.resourceId || "-"}
+                            </MDTypography>
+                          </Tooltip>
                         </td>
 
                         {/* Tên tài nguyên */}
@@ -369,20 +470,15 @@ function AuditLogManagement() {
                             borderRight: "1px solid #eee",
                           }}
                         >
-                          <MDTypography
-                            variant="caption"
-                            color="text"
-                            sx={{
-                              display: "block",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                              whiteSpace: "nowrap",
-                              fontSize: "0.75rem",
-                            }}
-                            title={log.resourceName || "-"}
-                          >
-                            {log.resourceName || "-"}
-                          </MDTypography>
+                          <Tooltip title={log.resourceName || "-"} arrow>
+                            <MDTypography
+                              variant="caption"
+                              color="text"
+                              sx={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "0.75rem" }}
+                            >
+                              {log.resourceName || "-"}
+                            </MDTypography>
+                          </Tooltip>
                         </td>
 
                         {/* IP Address */}
@@ -394,9 +490,11 @@ function AuditLogManagement() {
                             borderRight: "1px solid #eee",
                           }}
                         >
-                          <MDTypography variant="caption" color="text.secondary" fontSize="0.7rem">
-                            {log.ipAddress || "-"}
-                          </MDTypography>
+                          <Tooltip title={log.ipAddress || "-"} arrow>
+                            <MDTypography variant="caption" color="text.secondary" fontSize="0.7rem">
+                              {log.ipAddress || "-"}
+                            </MDTypography>
+                          </Tooltip>
                         </td>
 
                         {/* Kết quả */}
@@ -409,7 +507,7 @@ function AuditLogManagement() {
                           }}
                         >
                           <Chip
-                            label={log.success ? "OK" : "Lỗi"}
+                            label={log.success ? "Thành công" : "Thất bại"}
                             color={log.success ? "success" : "error"}
                             size="small"
                             sx={{ fontWeight: 500, fontSize: "0.7rem", height: 24 }}
@@ -424,20 +522,15 @@ function AuditLogManagement() {
                             padding: "12px 8px",
                           }}
                         >
-                          <MDTypography
-                            variant="caption"
-                            color="text.secondary"
-                            sx={{
-                              display: "block",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                              whiteSpace: "nowrap",
-                              fontSize: "0.7rem",
-                            }}
-                            title={log.reason || "-"}
-                          >
-                            {log.reason || "-"}
-                          </MDTypography>
+                          <Tooltip title={log.errorMessage || log.reason || "-"} arrow>
+                            <MDTypography
+                              variant="caption"
+                              color="text.secondary"
+                              sx={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "0.7rem" }}
+                            >
+                              {log.errorMessage || log.reason || "-"}
+                            </MDTypography>
+                          </Tooltip>
                         </td>
                       </tr>
                     ))}

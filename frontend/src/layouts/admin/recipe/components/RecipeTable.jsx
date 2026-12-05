@@ -21,6 +21,15 @@ const CATEGORY_LABEL = {
   soup_veg: "Canh rau",
 };
 
+const SOURCE_LABEL = {
+  viendinhduong: "Viện Dinh dưỡng",
+  imported: "Dữ liệu nhập",
+  manual: "Nhập thủ công",
+  ai: "Trí tuệ nhân tạo",
+  admin: "Quản trị viên",
+  user: "Người dùng",
+};
+
 function Ellipsis({ text, variant = "caption", fontWeight }) {
   const safe = text ?? "-";
   return (
@@ -162,9 +171,9 @@ export default function RecipeTable({
                     Khẩu phần
                   </MDTypography>
                 </SortableHeader>
-                <SortableHeader field="createdBy">
+                <SortableHeader field="source">
                   <MDTypography variant="button" fontWeight="medium">
-                    Người tạo
+                    Nguồn
                   </MDTypography>
                 </SortableHeader>
                 <th
@@ -228,7 +237,9 @@ export default function RecipeTable({
                     </td>
 
                     <td style={{ padding: "10px 12px", borderRight: "1px solid #eee" }}>
-                      <Ellipsis text={recipe.createdBy || "admin"} />
+                      <Ellipsis
+                        text={SOURCE_LABEL[recipe.source] || recipe.source || SOURCE_LABEL[recipe.createdBy] || "Không xác định"}
+                      />
                     </td>
 
                     <td style={{ padding: "6px 12px", textAlign: "center", whiteSpace: "nowrap" }}>
@@ -285,6 +296,7 @@ RecipeTable.propTypes = {
       name: PropTypes.string,
       category: PropTypes.string,
       servings: PropTypes.number,
+      source: PropTypes.string,
       createdBy: PropTypes.string,
     })
   ).isRequired,

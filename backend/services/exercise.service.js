@@ -110,6 +110,27 @@ async function importExercisesFromWger() {
 async function findExercises(filters = {}) {
   const query = {};
 
+  if (filters.search && String(filters.search).trim()) {
+    const search = String(filters.search).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    query.$or = [
+      { name: { $regex: search, $options: "i" } },
+      { name_vi: { $regex: search, $options: "i" } },
+      { description: { $regex: search, $options: "i" } },
+      { description_vi: { $regex: search, $options: "i" } },
+    ];
+  }
+
+  if (filters.activityType) query.activityType = filters.activityType;
+  if (filters.difficulty) query.difficulty = filters.difficulty;
+  if (filters.exerciseType) query.exerciseType = filters.exerciseType;
+  if (filters.impactLevel) query.impactLevel = filters.impactLevel;
+
+  if (filters.video === "yes") {
+    query["videos.0"] = { $exists: true };
+  } else if (filters.video === "no") {
+    query.$and = [{ $nor: [{ videos: { $elemMatch: { $nin: ["", null] } } }] }];
+  }
+
   if (filters.categoryId !== undefined && filters.categoryId !== null && filters.categoryId !== "") {
     query.categoryId = Number(filters.categoryId);
   }

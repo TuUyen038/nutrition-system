@@ -133,12 +133,12 @@ function IngredientManagement() {
     setDeleteDialogOpen(true);
   };
 
-  const handleDeleteConfirm = async () => {
+  const handleDeleteConfirm = async (reason) => {
     if (!ingredientToDelete) return;
 
     try {
       setDeleting(true);
-      await deleteIngredient(ingredientToDelete._id);
+      await deleteIngredient(ingredientToDelete._id, reason);
       showSuccess(`Đã xóa nguyên liệu "${ingredientToDelete.name}"`);
       await fetchData();
       setDeleteDialogOpen(false);
@@ -292,6 +292,7 @@ function IngredientManagement() {
         onConfirm={handleDeleteConfirm}
         title="Xác nhận xóa nguyên liệu"
         itemName={ingredientToDelete?.name}
+        requireReason
         loading={deleting}
       />
     </DashboardLayout>

@@ -72,6 +72,12 @@ async function getExercises(req, res) {
       categoryId: req.query.categoryId,
       muscleIds: req.query.muscleIds,
       equipmentIds: req.query.equipmentIds,
+      search: req.query.search,
+      activityType: req.query.activityType,
+      difficulty: req.query.difficulty,
+      exerciseType: req.query.exerciseType,
+      impactLevel: req.query.impactLevel,
+      video: req.query.video,
     };
 
     const exercises = await exerciseService.findExercises(filters);
