@@ -30,10 +30,10 @@ function AdminStatsCards({ stats }) {
       color: "warning",
     },
     {
-      title: "Món phổ biến",
-      value: stats.mostPopularRecipe || "Chưa có",
-      description: "Món ăn được xuất hiện nhiều nhất",
-      icon: "star",
+      title: "Nguyên liệu",
+      value: stats.totalIngredients?.toLocaleString("vi-VN") || "0",
+      description: "Tổng số nguyên liệu",
+      icon: "inventory_2",
       color: "error",
     },
   ];
@@ -71,8 +71,8 @@ AdminStatsCards.propTypes = {
   stats: PropTypes.shape({
     totalUsers: PropTypes.number,
     totalRecipes: PropTypes.number,
+    totalIngredients: PropTypes.number,
     totalMealPlans: PropTypes.number,
-    mostPopularRecipe: PropTypes.string,
   }),
 };
 

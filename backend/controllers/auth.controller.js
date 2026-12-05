@@ -100,6 +100,19 @@ exports.login = async (req, res) => {
       user: result.user,
     });
   } catch (error) {
+    await logAction(
+      req,
+      "LOGIN",
+      "Auth",
+      null,
+      null,
+      { email: req.body?.email || "unknown" },
+      "Login failed",
+      null,
+      req.body?.email || "anonymous",
+      false,
+      error.message,
+    );
     return handleError(res, error);
   }
 };

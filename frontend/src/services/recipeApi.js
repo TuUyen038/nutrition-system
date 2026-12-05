@@ -144,7 +144,13 @@ export const detectFood = async (imageFile) => {
     }
 
     const data = await response.json();
-    return data.foodName;
+    // New response: { success, data: { foods: [...] } }.
+    // Keep a normalized array for the image-detection screen.
+    if (Array.isArray(data.data?.foods)) return data.data.foods;
+    if (Array.isArray(data.foods)) return data.foods;
+    return (Array.isArray(data.foodName) ? data.foodName : [data.foodName])
+      .filter(Boolean)
+      .map((name) => ({ name }));
   } catch (error) {
     console.error("Lỗi gọi API phân tích món ăn:", error.message);
     throw error;
@@ -492,7 +498,7 @@ export async function updateRecipe(id, data) {
 /**
  * Xóa công thức
  */
-export async function deleteRecipe(id, token) {
+export async function deleteRecipe(id, reason) {
   try {
     const token = getToken();
     if (!token) {
@@ -502,7 +508,9 @@ export async function deleteRecipe(id, token) {
     method: "DELETE",
     headers: {
       ...(token && { Authorization: `Bearer ${token}` }),
+      "Content-Type": "application/json",
     },
+    body: JSON.stringify({ reason }),
   });
 
   if (!res.ok) {

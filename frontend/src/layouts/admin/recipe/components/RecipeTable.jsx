@@ -21,7 +21,18 @@ const CATEGORY_LABEL = {
   soup_veg: "Canh rau",
 };
 
-function Ellipsis({ text, variant = "caption", fontWeight }) {
+function recipeCalories(recipe) {
+  const nutritionCalories = Number(recipe?.nutrition?.calories);
+  if (Number.isFinite(nutritionCalories) && nutritionCalories > 0) return nutritionCalories;
+
+  const perServingCalories = Number(recipe?.totalNutritionPerServing?.calories);
+  if (Number.isFinite(perServingCalories)) return perServingCalories;
+
+  const totalCalories = Number(recipe?.totalNutrition?.calories);
+  return Number.isFinite(totalCalories) ? totalCalories : null;
+}
+
+function Ellipsis({ text, variant = "caption", fontWeight, color = "dark" }) {
   const safe = text ?? "-";
   return (
     <Tooltip title={safe} placement="top" arrow>
@@ -34,7 +45,7 @@ function Ellipsis({ text, variant = "caption", fontWeight }) {
           maxWidth: "100%",
         }}
       >
-        <MDTypography variant={variant} fontWeight={fontWeight} noWrap>
+          <MDTypography variant={variant} fontWeight={fontWeight} color={color} noWrap>
           {safe}
         </MDTypography>
       </span>
@@ -46,6 +57,7 @@ Ellipsis.propTypes = {
   text: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   variant: PropTypes.string,
   fontWeight: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  color: PropTypes.string,
 };
 
 export default function RecipeTable({ 
@@ -104,7 +116,12 @@ export default function RecipeTable({
         }}
         onClick={() => handleSort(field)}
       >
-        <Box display="flex" alignItems="center" gap={0.5}>
+        <Box
+          display="flex"
+          alignItems="center"
+          justifyContent={textAlign === "center" ? "center" : textAlign === "right" ? "flex-end" : "flex-start"}
+          gap={0.5}
+        >
           {children}
           {sortBy === field && (
             <span>{sortOrder === "asc" ? "↑" : "↓"}</span>
@@ -139,10 +156,10 @@ export default function RecipeTable({
           >
             <colgroup>
               <col style={{ width: "35%" }} />
-              <col style={{ width: 140 }} />
-              <col style={{ width: 100 }} />
-              <col style={{ width: 150 }} />
-              <col style={{ width: 120 }} />
+              <col style={{ width: "22%" }} />
+              <col style={{ width: "12%" }} />
+              <col style={{ width: "13%" }} />
+              <col style={{ width: "18%" }} />
             </colgroup>
 
             <thead>
@@ -162,9 +179,9 @@ export default function RecipeTable({
                     Khẩu phần
                   </MDTypography>
                 </SortableHeader>
-                <SortableHeader field="createdBy">
+                <SortableHeader field="calories" textAlign="center">
                   <MDTypography variant="button" fontWeight="medium">
-                    Người tạo
+                    Kcal
                   </MDTypography>
                 </SortableHeader>
                 <th
@@ -202,7 +219,7 @@ export default function RecipeTable({
                     }}
                   >
                     <td style={{ padding: "10px 12px", borderRight: "1px solid #eee" }}>
-                      <Ellipsis text={recipe.name} variant="button" />
+                      <Ellipsis text={recipe.name} variant="button" fontWeight="medium" color="dark" />
                     </td>
 
                     <td style={{ padding: "10px 12px", borderRight: "1px solid #eee" }}>
@@ -218,17 +235,19 @@ export default function RecipeTable({
                       style={{
                         padding: "10px 12px",
                         borderRight: "1px solid #eee",
-                        textAlign: "left",
+                        textAlign: "center",
                         whiteSpace: "nowrap",
                       }}
                     >
-                      <MDTypography variant="caption" color="text">
+                      <MDTypography variant="caption" color="dark">
                         {recipe.servings || "-"}
                       </MDTypography>
                     </td>
 
-                    <td style={{ padding: "10px 12px", borderRight: "1px solid #eee" }}>
-                      <Ellipsis text={recipe.createdBy || "admin"} />
+                    <td style={{ padding: "10px 12px", borderRight: "1px solid #eee", textAlign: "center" }}>
+                      <MDTypography variant="caption" color="dark">
+                        {recipeCalories(recipe) ?? "-"}
+                      </MDTypography>
                     </td>
 
                     <td style={{ padding: "6px 12px", textAlign: "center", whiteSpace: "nowrap" }}>
@@ -285,6 +304,7 @@ RecipeTable.propTypes = {
       name: PropTypes.string,
       category: PropTypes.string,
       servings: PropTypes.number,
+      source: PropTypes.string,
       createdBy: PropTypes.string,
     })
   ).isRequired,

@@ -5,9 +5,11 @@ const auditLogSchema = new mongoose.Schema({
   userId: { 
     type: mongoose.Schema.Types.ObjectId, 
     ref: "User",
-    required: true 
+    // Failed login and other pre-authentication events have no user id.
+    required: false,
+    default: null
   },
-  userEmail: { type: String, required: true },
+  userEmail: { type: String, required: false, default: "anonymous" },
   
   // Hành động gì
   action: { 
@@ -22,9 +24,13 @@ const auditLogSchema = new mongoose.Schema({
   },
   
   // Tài nguyên nào
-  resourceType: { 
+    resourceType: {
     type: String, 
-    enum: ["User", "Ingredient", "Recipe", "DailyMenu", "MealPlan", "Auth"],
+    enum: [
+      "User", "Ingredient", "Recipe", "DailyMenu", "MealPlan", "MealLog",
+      "Favorite", "WorkoutSession", "WorkoutPlan", "Auth",
+      "Exercise",
+    ],
     required: true 
   },
   
@@ -55,6 +61,9 @@ const auditLogSchema = new mongoose.Schema({
   // Kết quả
   success: { type: Boolean, default: true },
   errorMessage: String,
+
+  // Correlates events with the originating request when the client provides one.
+  requestId: { type: String, index: true },
   
 }, { timestamps: true });
 

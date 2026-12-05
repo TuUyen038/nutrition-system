@@ -1,5 +1,7 @@
 // src/layouts/admin/recipes/components/RecipeFilters.jsx
-import { Grid, MenuItem, TextField } from "@mui/material";
+import { Grid, IconButton, InputAdornment, MenuItem, TextField, Tooltip } from "@mui/material";
+import SearchIcon from "@mui/icons-material/Search";
+import ClearIcon from "@mui/icons-material/Clear";
 import MDBox from "components/MDBox";
 import PropTypes from "prop-types";
 
@@ -27,10 +29,27 @@ export default function RecipeFilters({
         <Grid item xs={12} md={6}>
           <TextField
             fullWidth
-            label="Tìm kiếm món ăn"
+            placeholder="Tìm kiếm món ăn…"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             size="small"
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon fontSize="small" />
+                </InputAdornment>
+              ),
+              endAdornment: search ? (
+                <InputAdornment position="end">
+                  <Tooltip title="Xóa">
+                    <IconButton size="small" onClick={() => onSearchChange("")}> 
+                      <ClearIcon fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                </InputAdornment>
+              ) : null,
+            }}
+            sx={{ ".MuiOutlinedInput-root": { borderRadius: 10 } }}
           />
         </Grid>
         <Grid item xs={12} md={3}>

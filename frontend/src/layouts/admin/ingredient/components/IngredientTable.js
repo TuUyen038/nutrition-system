@@ -227,7 +227,7 @@ function IngredientTable({
                           borderRight: "1px solid #eee",
                         }}
                       >
-                        <EllipsisText text={ing.name} variant="button" fontWeight="medium" />
+                        <EllipsisText text={ing.name} variant="button" fontWeight="medium" color="dark" />
                       </td>
 
                       <td
@@ -250,7 +250,7 @@ function IngredientTable({
                         }}
                       >
                         <EllipsisText
-                          text={ing.nutrition?.source || ing.source || "-"}
+                          text={ing.external_refs?.[0]?.provider || ing.source || "-"}
                           variant="caption"
                         />
                       </td>
@@ -262,7 +262,7 @@ function IngredientTable({
                           textAlign: "right",
                         }}
                       >
-                        <MDTypography variant="caption" color="text">
+                        <MDTypography variant="caption" color="dark">
                           {ing.nutrition?.calories ?? "-"}
                         </MDTypography>
                       </td>
@@ -274,7 +274,7 @@ function IngredientTable({
                           textAlign: "right",
                         }}
                       >
-                        <MDTypography variant="caption" color="text">
+                        <MDTypography variant="caption" color="dark">
                           {ing.nutrition?.protein ?? "-"}
                         </MDTypography>
                       </td>
@@ -286,7 +286,7 @@ function IngredientTable({
                           textAlign: "right",
                         }}
                       >
-                        <MDTypography variant="caption" color="text">
+                        <MDTypography variant="caption" color="dark">
                           {ing.nutrition?.carbs ?? "-"}
                         </MDTypography>
                       </td>
@@ -298,7 +298,7 @@ function IngredientTable({
                           textAlign: "right",
                         }}
                       >
-                        <MDTypography variant="caption" color="text">
+                        <MDTypography variant="caption" color="dark">
                           {ing.nutrition?.fat ?? "-"}
                         </MDTypography>
                       </td>
@@ -310,7 +310,7 @@ function IngredientTable({
                           textAlign: "right",
                         }}
                       >
-                        <MDTypography variant="caption" color="text">
+                        <MDTypography variant="caption" color="dark">
                           {ing.nutrition?.fiber ?? "-"}
                         </MDTypography>
                       </td>
@@ -322,7 +322,7 @@ function IngredientTable({
                           textAlign: "right",
                         }}
                       >
-                        <MDTypography variant="caption" color="text">
+                        <MDTypography variant="caption" color="dark">
                           {ing.nutrition?.sugar ?? "-"}
                         </MDTypography>
                       </td>
@@ -334,7 +334,7 @@ function IngredientTable({
                           textAlign: "right",
                         }}
                       >
-                        <MDTypography variant="caption" color="text">
+                        <MDTypography variant="caption" color="dark">
                           {ing.nutrition?.sodium ?? "-"}
                         </MDTypography>
                       </td>

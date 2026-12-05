@@ -9,6 +9,7 @@ exports.getAllIngredients = async (req, res) => {
   try {
     const {
       search,
+      source,
       category,
       page = 1,
       limit = 20,
@@ -24,6 +25,10 @@ exports.getAllIngredients = async (req, res) => {
         { name: { $regex: search.trim(), $options: "i" } },
         { name_en: { $regex: search.trim(), $options: "i" } },
       ];
+    }
+
+    if (source && source !== "all") {
+      query["external_refs.provider"] = source;
     }
     
     if (category && category !== "all") {
@@ -323,7 +328,7 @@ exports.updateIngredient = async (req, res) => {
       ingredient._id,
       oldData,
       ingredient.toObject(),
-      req.body.reason || "Admin updated ingredient"
+      req.body?.reason || "Admin updated ingredient"
     );
 
     res.status(200).json(ingredient);
@@ -359,7 +364,7 @@ exports.deleteIngredient = async (req, res) => {
       req.params.id,
       oldData,
       null,
-      req.body.reason || "Admin deleted ingredient"
+      req.body?.reason || "Admin deleted ingredient"
     );
 
     res.status(200).json({ message: "Ingredient deleted successfully" });

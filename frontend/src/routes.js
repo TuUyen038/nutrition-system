@@ -23,6 +23,7 @@ import RecipeManagement from "layouts/admin/recipe/index.js";
 import AdminRecipeDetail from "layouts/admin/recipe/recipe-detail/index.js";
 import UserManagement from "layouts/admin/user/index.js";
 import AuditLogManagement from "layouts/admin/audit-log/index.js";
+import ExerciseManagement from "layouts/admin/exercise/index.js";
 const routes = [
   {
     type: "collapse",
@@ -73,6 +74,18 @@ const routes = [
     showInSidebar: true,
   },
 
+  {
+    type: "collapse",
+    name: "Bài tập",
+    key: "admin-exercises",
+    icon: <Icon fontSize="small">fitness_center</Icon>,
+    route: "/admin/exercises",
+    component: <ExerciseManagement />,
+    requiresAuth: true,
+    allowedRoles: [ROLES.ADMIN],
+    layout: "admin",
+    showInSidebar: true,
+  },
   {
     type: "collapse",
     name: "Lịch sử hoạt động",

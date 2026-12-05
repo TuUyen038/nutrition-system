@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const { authenticate } = require('../middlewares/auth');
+const { auditRequest } = require('../middlewares/auditLog');
 const {
   getMealHistoryController,
   getMealStatsController,
@@ -44,14 +45,12 @@ router.get("/day/:date", getDayMealsController);
  * DELETE /api/meal-logs/:recipeName/:date
  * Xóa 1 meal log (khi uncheck recipe)
  */
-router.delete("/:recipeName/:date", deleteMealLogController);
-
 /**
  * DELETE /api/meal-logs/date/:date
  * Xóa tất cả meal logs của 1 ngày (khi reset)
- * Route này phải sau cái trên vì :recipeName sẽ match "date" và gây lỗi
+ * Must be registered before /:recipeName/:date.
  */
-// Note: Cần để router này ở sau để tránh conflict. 
-// Hoặc có thể sử dụng route chính xác hơn
+router.delete("/date/:date", auditRequest("DELETE", "MealLog"), deleteMealLogsByDateController);
+router.delete("/:recipeName/:date", auditRequest("DELETE", "MealLog"), deleteMealLogController);
 
 module.exports = router;

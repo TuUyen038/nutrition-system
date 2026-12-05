@@ -115,7 +115,9 @@ function DetectFood() {
 
   const handleMoveToRecipe = () => {
     // Nếu có error, vẫn cho phép chuyển với dữ liệu mặc định
-    const dishName = error ? "Lỗi API/Không xác định" : analysisData[0] || "Lỗi API/Không xác định";
+    const dishName = error
+      ? "Lỗi API/Không xác định"
+      : analysisData[0]?.name || analysisData[0] || "Lỗi API/Không xác định";
     navigate(`/analyze-recipe?dish=${encodeURIComponent(dishName)}`);
   };
   return (
@@ -204,7 +206,14 @@ function DetectFood() {
                           </Grid>
                           {analysisData.map((item, index) => (
                             <Grid item xs={6} md={3} lg={3} key={index}>
-                              <Typography variant="body2">{item}</Typography>
+                              <Typography variant="body2" fontWeight="medium">
+                                {item?.name || item}
+                              </Typography>
+                              {item?.nutrition && (
+                                <Typography variant="caption" color="text.secondary" display="block">
+                                  {item.nutrition.calories ?? "-"} kcal · P {item.nutrition.protein ?? "-"}g · C {item.nutrition.carbs ?? "-"}g · F {item.nutrition.fat ?? "-"}g
+                                </Typography>
+                              )}
                             </Grid>
                           ))}
                         </Grid>

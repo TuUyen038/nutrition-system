@@ -51,7 +51,7 @@ function UserFilters({ search, onSearchChange, gender, onGenderChange, goal, onG
               ) : null,
             }}
             sx={{
-              ".css-enr3vy-MuiFormControl-root-MuiTextField-root .MuiOutlinedInput-root": {
+              ".MuiOutlinedInput-root": {
                 borderRadius: 10,
               },
             }}
