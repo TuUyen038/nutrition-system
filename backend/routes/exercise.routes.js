@@ -1,8 +1,10 @@
 const express = require("express");
 const router = express.Router();
 const exerciseController = require("../controllers/exercise.controller");
+const { authenticate, authorize } = require("../middlewares/auth");
 
-router.post("/import", exerciseController.importExercises);
+// Import gọi API wger và ghi đè dữ liệu bài tập -> chỉ ADMIN
+router.post("/import", authenticate, authorize("ADMIN"), exerciseController.importExercises);
 router.get("/", exerciseController.getExercises); // filter by categoryId, muscleIds, equipmentIds via query params
 router.get("/:id", exerciseController.getExerciseById);
 
