@@ -80,9 +80,19 @@ python3 -m venv venv
 source venv/bin/activate
 python3 -m pip install -r requirements.txt
 python build_index.py
-uvicorn server:app --host 0.0.0.0 --port 8000 --reload
+uvicorn server:app --host 0.0.0.0 --port 8001 --reload
 
 Search Service will run at:
-http://localhost:8000
+http://localhost:8001
+
+(Port 8001 so it doesn't clash with ai-service on 8000. Backend: set `MAPPING_API_URL=http://localhost:8001`.)
+
+---
+
+#### Run services for the deployed backend (ngrok)
+
+./scripts/start-services.sh [all|ai|search]
+
+Starts ai-service (8000) and search-service (8001) with ngrok tunnels. Set `AI_SERVICE_URL` and `MAPPING_API_URL` on Render to the printed public URLs.
 
 ---
