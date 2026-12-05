@@ -9,6 +9,7 @@ import DialogTitle from "@mui/material/DialogTitle";
 import MDTypography from "components/MDTypography";
 import Pagination from "components/shared/Pagination";
 import PropTypes from "prop-types";
+import { ACTIVITY_LABELS, DIFFICULTY_LABELS } from "../constants";
 
 const cellStyle = { padding: "10px 12px", borderRight: "1px solid #eee", verticalAlign: "top" };
 const names = (items) => items?.map((item) => item.name).filter(Boolean).join(", ") || "-";
@@ -19,6 +20,21 @@ const hasVideos = (exercise) => Array.isArray(exercise?.videos) && exercise.vide
 const descriptionHtml = (text) => ({
   __html: text,
 });
+const CATEGORY_LABELS = {
+  Arms: "Arms (Tay)",
+  Legs: "Legs (Chân)",
+  Abs: "Abs (Bụng)",
+  Chest: "Chest (Ngực)",
+  Back: "Back (Lưng)",
+  Shoulders: "Shoulders (Vai)",
+  Calves: "Calves (Bắp chân)",
+  Cardio: "Cardio (Cardio)",
+};
+const displayCategory = (category) => CATEGORY_LABELS[category] || category || "-";
+const displayActivity = (activity) => ACTIVITY_LABELS[activity] || activity || "-";
+const displayDifficulty = (difficulty) => DIFFICULTY_LABELS[difficulty] || difficulty || "-";
+const IMPACT_LEVEL_LABELS = { low: "Thấp", medium: "Trung bình", high: "Cao" };
+const displayImpactLevel = (impactLevel) => IMPACT_LEVEL_LABELS[impactLevel] || impactLevel || "-";
 
 function ExerciseTable({ loading, exercises, pagination, onPageChange, onEdit, onDelete }) {
   const [selected, setSelected] = useState(null);
@@ -31,9 +47,9 @@ function ExerciseTable({ loading, exercises, pagination, onPageChange, onEdit, o
         <tbody>{!loading && exercises.length === 0 ? <tr><td colSpan={7} style={{ padding: 18, textAlign: "center" }}><MDTypography variant="button" color="text">Chưa có bài tập nào phù hợp.</MDTypography></td></tr> : exercises.map((exercise, index) => <tr key={exercise.exerciseId} style={{ borderBottom: "1px solid #eee", background: index % 2 === 1 ? "rgba(0,0,0,0.01)" : "transparent" }}>
           <td style={{ ...cellStyle, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={displayName(exercise)}><MDTypography variant="button" fontWeight="medium">{displayName(exercise)}</MDTypography></td>
           <td style={{ ...cellStyle, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={names(exercise.muscles)}><MDTypography variant="caption">{names(exercise.muscles)}</MDTypography></td>
-          <td style={{ ...cellStyle, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={exercise.activityType}><MDTypography variant="caption">{exercise.activityType || "-"}</MDTypography></td>
+          <td style={{ ...cellStyle, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={displayActivity(exercise.activityType)}><MDTypography variant="caption">{displayActivity(exercise.activityType)}</MDTypography></td>
           <td style={cellStyle}><MDTypography variant="caption">{exercise.exerciseType || "-"}</MDTypography></td>
-          <td style={cellStyle}><MDTypography variant="caption">{exercise.difficulty || "-"}</MDTypography></td>
+          <td style={cellStyle}><MDTypography variant="caption">{displayDifficulty(exercise.difficulty)}</MDTypography></td>
           <td style={cellStyle}><Chip size="small" variant="outlined" color={hasVideos(exercise) ? "success" : "default"} sx={{ fontSize: "0.75rem" }} label={hasVideos(exercise) ? "Có" : "Không"} /></td>
           <td style={{ ...cellStyle, textAlign: "center", whiteSpace: "nowrap" }}>
             <Tooltip title="Xem chi tiết"><IconButton size="small" onClick={() => setSelected(exercise)}><VisibilityIcon fontSize="small" /></IconButton></Tooltip>
@@ -50,12 +66,11 @@ function ExerciseTable({ loading, exercises, pagination, onPageChange, onEdit, o
       <DialogContent dividers>
         <Box display="flex" gap={1} flexWrap="wrap" mb={2}>
           <Chip label={`Mã bài tập: ${selected?.exerciseId ?? "-"}`} />
-          <Chip label={`Category ID: ${selected?.categoryId ?? "-"}`} />
-          <Chip label={`Danh mục: ${selected?.category || "-"}`} />
-          <Chip label={`Loại hoạt động: ${selected?.activityType || "-"}`} />
+          <Chip label={`Danh mục: ${displayCategory(selected?.category)}`} />
+          <Chip label={`Loại hoạt động: ${displayActivity(selected?.activityType)}`} />
           <Chip label={`Loại bài tập: ${selected?.exerciseType || "-"}`} />
-          <Chip label={`Độ khó: ${selected?.difficulty || "-"}`} />
-          <Chip label={`Mức tác động: ${selected?.impactLevel || "-"}`} />
+          <Chip label={`Độ khó: ${displayDifficulty(selected?.difficulty)}`} />
+          <Chip label={`Mức tác động: ${displayImpactLevel(selected?.impactLevel)}`} />
           <Chip label={`Fatigue Score: ${selected?.fatigueScore ?? "-"}`} />
         </Box>
         <MDTypography variant="button" fontWeight="medium">Tên bài tập</MDTypography>

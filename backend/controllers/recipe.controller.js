@@ -19,6 +19,7 @@ const {
 } = require("../utils/ai_providers/aiInterface");
 const Analysis = require("../models/Analysis");
 const recipeService = require("../services/recipe.service");
+const { logAction } = require("../middlewares/auditLog");
 
 const normalizeDetectedFoods = (payload) => {
   const foods = Array.isArray(payload?.foods) ? payload.foods : [];
@@ -393,7 +394,8 @@ const safeParse = (text, defaultVal = {}) => {
   }
 };
 const createNewRecipe = async (req, res) => {
-  const recipeData = req.body;
+  // Recipe được tạo từ trang quản trị luôn có nguồn là admin.
+  const recipeData = { ...req.body, source: "admin" };
 
   try {
     const savedRecipe = await saveRecipeToDB(recipeData);
@@ -668,7 +670,7 @@ const updateRecipe = async (req, res) => {
     } = require("../utils/calculateRecipeNutrition");
 
     // Build update object
-    const updateData = {};
+    const updateData = { source: "admin" };
 
     if (req.body.name !== undefined) updateData.name = req.body.name.trim();
 
@@ -802,9 +804,22 @@ const deleteRecipe = async (req, res) => {
       return res.status(404).json({ message: "Recipe not found" });
     }
 
+    const oldRecipe = recipe.toObject();
+
     // Soft delete: Set deleted = true thay vì xóa
     recipe.deleted = true;
     await recipe.save();
+
+    // Ghi audit trực tiếp để lưu được snapshot cũ và tên món ăn.
+    await logAction(
+      req,
+      "DELETE",
+      "Recipe",
+      recipe._id,
+      oldRecipe,
+      null,
+      req.body?.reason,
+    );
 
     res.status(200).json({ message: "Recipe deleted successfully" });
   } catch (error) {

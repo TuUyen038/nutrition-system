@@ -37,7 +37,7 @@ function TopRecipesTable({ topRecipes = [] }) {
           <TableRow>
             <TableCell align="center" width="5%" sx={cellStyle}>
               <MDTypography variant="button" fontWeight="bold" color="secondary" opacity={0.7}>
-                #
+                STT
               </MDTypography>
             </TableCell>
             <TableCell align="left" width="40%" sx={cellStyle}>

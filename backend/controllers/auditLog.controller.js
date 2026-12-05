@@ -11,6 +11,7 @@ exports.getAuditLogs = async (req, res) => {
       resourceType, 
       resourceId, 
       action,
+      search,
       userEmail,
       startDate,
       endDate,
@@ -33,6 +34,21 @@ exports.getAuditLogs = async (req, res) => {
       query.resourceId = resourceId;
     }
     if (action) query.action = action;
+    if (search) {
+      const escapedSearch = String(search).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      query.$or = [
+        { reason: { $regex: escapedSearch, $options: "i" } },
+        {
+          $expr: {
+            $regexMatch: {
+              input: { $ifNull: [{ $toString: "$resourceId" }, ""] },
+              regex: escapedSearch,
+              options: "i",
+            },
+          },
+        },
+      ];
+    }
     if (userEmail) {
       const escapedEmail = String(userEmail).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       query.userEmail = { $regex: escapedEmail, $options: "i" };

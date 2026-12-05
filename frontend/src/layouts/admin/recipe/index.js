@@ -281,7 +281,7 @@ function RecipeManagement() {
             const rawName = isManualRow ? "" : row.rawName || row.rawText || row.name || "";
             // Chỉ lưu name sau khi admin đã chọn nguyên liệu chuẩn hoá.
             // mappingName là candidate hiển thị tạm thời, không phải giá trị đã xác nhận.
-            const nameToSave = row.name || "";
+            const nameToSave = row.name || row.mappingName || "";
 
             const amount = Number(row.quantity?.amount) || 0;
 

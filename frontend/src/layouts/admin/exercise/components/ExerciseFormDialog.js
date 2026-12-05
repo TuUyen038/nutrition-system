@@ -25,12 +25,21 @@ const ACTIVITY_TYPES = [
 const DIFFICULTIES = ["beginner", "intermediate", "advanced"];
 const EXERCISE_TYPES = ["compound", "isolation", "cardio", "mobility", "stretching"];
 const IMPACT_LEVELS = ["low", "medium", "high"];
+const IMPACT_LEVEL_LABELS = { low: "Thấp", medium: "Trung bình", high: "Cao" };
+const CATEGORY_OPTIONS = [
+  { value: "Arms", label: "Arms (Tay)" },
+  { value: "Legs", label: "Legs (Chân)" },
+  { value: "Abs", label: "Abs (Bụng)" },
+  { value: "Chest", label: "Chest (Ngực)" },
+  { value: "Back", label: "Back (Lưng)" },
+  { value: "Shoulders", label: "Shoulders (Vai)" },
+  { value: "Calves", label: "Calves (Bắp chân)" },
+  { value: "Cardio", label: "Cardio (Cardio)" },
+];
 
 const emptyForm = {
-  exerciseId: "",
   name: "",
   name_vi: "",
-  categoryId: "",
   category: "",
   description: "",
   description_vi: "",
@@ -44,8 +53,6 @@ const emptyForm = {
   exerciseType: "",
   impactLevel: "",
   fatigueScore: "",
-  suitableGoals: "",
-  avoidFor: "",
 };
 
 const lines = (value) => String(value || "").split("\n").map((item) => item.trim()).filter(Boolean);
@@ -70,10 +77,8 @@ function ExerciseFormDialog({ open, onClose, onSubmit, exercise, saving = false 
     }
 
     setForm({
-      exerciseId: exercise.exerciseId ?? "",
       name: exercise.name || "",
       name_vi: exercise.name_vi || "",
-      categoryId: exercise.categoryId ?? "",
       category: exercise.category || "",
       description: exercise.description || "",
       description_vi: exercise.description_vi || "",
@@ -87,8 +92,6 @@ function ExerciseFormDialog({ open, onClose, onSubmit, exercise, saving = false 
       exerciseType: exercise.exerciseType || "",
       impactLevel: exercise.impactLevel || "",
       fatigueScore: exercise.fatigueScore ?? "",
-      suitableGoals: (exercise.suitableGoals || []).join("\n"),
-      avoidFor: (exercise.avoidFor || []).join("\n"),
     });
   }, [exercise, open]);
 
@@ -97,13 +100,8 @@ function ExerciseFormDialog({ open, onClose, onSubmit, exercise, saving = false 
   };
 
   const handleSubmit = () => {
-    const exerciseId = Number(form.exerciseId);
-    if (!exercise && (!Number.isInteger(exerciseId) || exerciseId <= 0)) {
-      showError("Exercise ID phải là số nguyên dương.");
-      return;
-    }
-    if (!form.name.trim()) {
-      showError("Tên bài tập (tiếng Anh) là bắt buộc.");
+    if (!form.name_vi.trim()) {
+      showError("Tên bài tập là bắt buộc.");
       return;
     }
     if (form.fatigueScore !== "" && (Number(form.fatigueScore) < 1 || Number(form.fatigueScore) > 10)) {
@@ -112,11 +110,9 @@ function ExerciseFormDialog({ open, onClose, onSubmit, exercise, saving = false 
     }
 
     onSubmit({
-      ...(exercise ? {} : { exerciseId }),
       name: form.name.trim(),
       name_vi: form.name_vi.trim(),
-      categoryId: form.categoryId === "" ? null : Number(form.categoryId),
-      category: form.category.trim(),
+      category: form.category,
       description: form.description,
       description_vi: form.description_vi,
       equipment: mapNamedItems(form.equipment, exercise?.equipment),
@@ -129,8 +125,6 @@ function ExerciseFormDialog({ open, onClose, onSubmit, exercise, saving = false 
       exerciseType: form.exerciseType,
       impactLevel: form.impactLevel,
       fatigueScore: form.fatigueScore === "" ? null : Number(form.fatigueScore),
-      suitableGoals: lines(form.suitableGoals),
-      avoidFor: lines(form.avoidFor),
     });
   };
 
@@ -150,7 +144,11 @@ function ExerciseFormDialog({ open, onClose, onSubmit, exercise, saving = false 
         }}
       >
         <MenuItem value="">Không chọn</MenuItem>
-        {options.map((value) => <MenuItem key={value} value={value}>{value}</MenuItem>)}
+        {options.map((value) => (
+          <MenuItem key={value} value={value}>
+            {field === "impactLevel" ? IMPACT_LEVEL_LABELS[value] : value}
+          </MenuItem>
+        ))}
       </TextField>
     </Grid>
   );
@@ -163,19 +161,32 @@ function ExerciseFormDialog({ open, onClose, onSubmit, exercise, saving = false 
       <DialogContent dividers>
         <Grid container spacing={2} mt={0.5}>
           <Grid item xs={12} sm={4}>
-            <TextField required fullWidth type="number" label="Exercise ID" value={form.exerciseId} onChange={update("exerciseId")} disabled={Boolean(exercise)} inputProps={{ min: 1, step: 1 }} helperText={exercise ? "Không thể thay đổi ID sau khi tạo." : "ID duy nhất, bắt buộc."} />
+            <TextField required fullWidth label="Tên bài tập" value={form.name_vi} onChange={update("name_vi")} />
           </Grid>
-          <Grid item xs={12} sm={8}>
-            <TextField required fullWidth label="Tên bài tập (tiếng Anh)" value={form.name} onChange={update("name")} />
+          <Grid item xs={12} sm={4}>
+            <TextField fullWidth label="Tên bài tập tiếng Anh (tùy chọn)" value={form.name} onChange={update("name")} />
           </Grid>
-          <Grid item xs={12} sm={6}>
-            <TextField fullWidth label="Tên tiếng Việt (tùy chọn)" value={form.name_vi} onChange={update("name_vi")} />
-          </Grid>
-          <Grid item xs={12} sm={3}>
-            <TextField fullWidth type="number" label="Category ID" value={form.categoryId} onChange={update("categoryId")} inputProps={{ min: 0, step: 1 }} />
-          </Grid>
-          <Grid item xs={12} sm={3}>
-            <TextField fullWidth label="Danh mục" value={form.category} onChange={update("category")} />
+          <Grid item xs={12} sm={4}>
+            <TextField
+              select
+              fullWidth
+              label="Danh mục"
+              value={form.category}
+              onChange={update("category")}
+              sx={{
+                label: { pb: 1 },
+                ".css-12n1zae-MuiInputBase-root-MuiOutlinedInput-root": {
+                  lineHeight: "3.12",
+                },
+              }}
+            >
+              <MenuItem value="">Không chọn</MenuItem>
+              {CATEGORY_OPTIONS.map((option) => (
+                <MenuItem key={option.value} value={option.value}>
+                  {option.label}
+                </MenuItem>
+              ))}
+            </TextField>
           </Grid>
           {renderSelect("activityType", "Hoạt động", ACTIVITY_TYPES)}
           {renderSelect("exerciseType", "Loại bài tập", EXERCISE_TYPES)}
@@ -191,13 +202,11 @@ function ExerciseFormDialog({ open, onClose, onSubmit, exercise, saving = false 
             <TextField fullWidth multiline minRows={3} label="Mô tả tiếng Việt (HTML tùy chọn)" value={form.description_vi} onChange={update("description_vi")} helperText="Có thể dùng thẻ p, ol, ul, li để định dạng hướng dẫn." />
           </Grid>
           {[
-            ["equipment", "Thiết bị (mỗi dòng một tên)"],
             ["muscles", "Nhóm cơ chính (mỗi dòng một tên)"],
             ["muscles_secondary", "Nhóm cơ phụ (mỗi dòng một tên)"],
             ["images", "URL hình ảnh (mỗi dòng một URL)"],
             ["videos", "URL video (mỗi dòng một URL)"],
-            ["suitableGoals", "Mục tiêu phù hợp (mỗi dòng một giá trị)"],
-            ["avoidFor", "Không phù hợp với (mỗi dòng một giá trị)"],
+            ["equipment", "Thiết bị (mỗi dòng một tên)"],
           ].map(([field, label]) => (
             <Grid item xs={12} sm={6} key={field}>
               <TextField fullWidth multiline minRows={2} label={label} value={form[field]} onChange={update(field)} />
@@ -221,7 +230,6 @@ ExerciseFormDialog.propTypes = {
     exerciseId: PropTypes.number,
     name: PropTypes.string,
     name_vi: PropTypes.string,
-    categoryId: PropTypes.number,
     category: PropTypes.string,
     description: PropTypes.string,
     description_vi: PropTypes.string,
@@ -235,8 +243,6 @@ ExerciseFormDialog.propTypes = {
     exerciseType: PropTypes.string,
     impactLevel: PropTypes.string,
     fatigueScore: PropTypes.number,
-    suitableGoals: PropTypes.arrayOf(PropTypes.string),
-    avoidFor: PropTypes.arrayOf(PropTypes.string),
   }),
   saving: PropTypes.bool,
 };

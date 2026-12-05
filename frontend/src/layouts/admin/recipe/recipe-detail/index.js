@@ -10,6 +10,16 @@ import { useParams, useNavigate } from "react-router-dom";
 import MDButton from "components/MDButton";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 
+const SOURCE_LABELS = {
+  savoury: "Savoury",
+  viendinhduong: "Viện dinh dưỡng Việt Nam",
+  admin: "System",
+  user: "User",
+  imported: "Imported",
+  manual: "Manual",
+  ai: "AI",
+};
+
 function AdminRecipeDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -47,8 +57,25 @@ function AdminRecipeDetail() {
       </DashboardLayout>
     );
 
-  const { name, imageUrl, description, ingredients, instructions, totalNutrition, servings } =
-    recipe;
+  const {
+    name,
+    imageUrl,
+    description,
+    ingredients,
+    instructions,
+    totalNutrition,
+    totalNutritionPerServing,
+    servings,
+    source,
+  } = recipe;
+  const nutrition = {
+    ...(totalNutritionPerServing || {}),
+    ...(totalNutrition || {}),
+    calories: totalNutrition?.calories ?? totalNutritionPerServing?.calories,
+  };
+  const hasNutrition = Object.keys(nutrition).some((key) => nutrition[key] !== null && nutrition[key] !== undefined);
+  const calories = nutrition.calories ?? "-";
+  const sourceLabel = SOURCE_LABELS[source] || source || "Chưa xác định";
   return (
     <DashboardLayout>
       <DashboardNavbar />
@@ -72,7 +99,7 @@ function AdminRecipeDetail() {
           <Grid item xs={12} md={4}>
             <BigFoodCard
               imageUrl={imageUrl}
-              label={`${totalNutrition?.calories || 0} kcal`}
+              label={`${calories} kcal`}
               title={name}
               description={description}
             />
@@ -85,17 +112,24 @@ function AdminRecipeDetail() {
                 <MDTypography variant="h6">Thông tin dinh dưỡng</MDTypography>
                 <Divider sx={{ mb: 1 }} />
                 <Grid container spacing={1}>
-                  {totalNutrition &&
-                    Object.entries(totalNutrition).map(([key, value]) => (
+                  {hasNutrition ? (
+                    Object.entries(nutrition).map(([key, value]) => (
                       <Grid item xs={6} sm={4} md={3} key={key}>
                         <MDTypography variant="button" color="text">
                           {key.charAt(0).toUpperCase() + key.slice(1)}:{" "}
                           {value?.toFixed?.(1) || value}
                         </MDTypography>
                       </Grid>
-                    ))}
+                    ))
+                  ) : (
+                    <Grid item xs={12}>
+                      <MDTypography variant="button" color="dark">
+                        Chưa có thông tin dinh dưỡng
+                      </MDTypography>
+                    </Grid>
+                  )}
                   <Grid item xs={6}>
-                    <MDTypography variant="button" color="text">
+                    <MDTypography variant="button" color="dark">
                       Servings: {servings}
                     </MDTypography>
                   </Grid>
@@ -107,14 +141,21 @@ function AdminRecipeDetail() {
                 <MDTypography variant="h6">Nguyên liệu</MDTypography>
                 <Divider sx={{ mb: 1 }} />
                 <Grid container spacing={2}>
-                  {ingredients &&
+                  {Array.isArray(ingredients) && ingredients.length > 0 ? (
                     ingredients.map((item, index) => (
                       <Grid item xs={6} key={index}>
                         <MDTypography variant="button" color="text">
                           {item.name} {item.quantity?.amount} {item.quantity?.unit || "g"}
                         </MDTypography>
                       </Grid>
-                    ))}
+                    ))
+                  ) : (
+                    <Grid item xs={12}>
+                      <MDTypography variant="button" color="dark">
+                        Chưa có nguyên liệu
+                      </MDTypography>
+                    </Grid>
+                  )}
                 </Grid>
               </MDBox>
 
@@ -123,15 +164,31 @@ function AdminRecipeDetail() {
                 <MDTypography variant="h6">Công thức nấu</MDTypography>
                 <Divider sx={{ mb: 1 }} />
                 <Grid container spacing={2}>
-                  {instructions &&
+                  {Array.isArray(instructions) && instructions.length > 0 ? (
                     instructions.map((item, index) => (
                       <Grid item xs={12} key={index}>
                         <MDTypography variant="button" color="text">
                           {item}
                         </MDTypography>
                       </Grid>
-                    ))}
+                    ))
+                  ) : (
+                    <Grid item xs={12}>
+                      <MDTypography variant="button" color="dark">
+                        Chưa có công thức nấu
+                      </MDTypography>
+                    </Grid>
+                  )}
                 </Grid>
+              </MDBox>
+
+              {/* Nguồn */}
+              <MDBox mb={3} px={2}>
+                <MDTypography variant="h6">Nguồn</MDTypography>
+                <Divider sx={{ mb: 1 }} />
+                <MDTypography variant="button" color="dark">
+                  {sourceLabel}
+                </MDTypography>
               </MDBox>
             </Card>
           </Grid>

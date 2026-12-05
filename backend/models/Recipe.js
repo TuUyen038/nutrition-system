@@ -11,6 +11,7 @@ const recipeSchema = new mongoose.Schema(
     totalWeight: Number,
     source: {
       type: String,
+      enum: ["savoury", "viendinhduong", "admin", "user", "imported", "manual", "ai"],
       index: true,
     },
     sourceMetadata: {

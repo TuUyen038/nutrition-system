@@ -165,7 +165,9 @@ async function getExerciseById(exerciseId) {
 }
 
 async function createExercise(exerciseData) {
-  const exercise = await Exercise.create(exerciseData);
+  const lastExercise = await Exercise.findOne().sort({ exerciseId: -1 }).select("exerciseId").lean();
+  const nextExerciseId = Number(lastExercise?.exerciseId || 0) + 1;
+  const exercise = await Exercise.create({ ...exerciseData, exerciseId: nextExerciseId });
   return exercise.toObject();
 }
 

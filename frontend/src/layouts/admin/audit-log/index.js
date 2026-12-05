@@ -19,8 +19,12 @@ import {
   Alert,
   Tooltip,
   Button,
+  IconButton,
+  InputAdornment,
 } from "@mui/material";
 import FilterAltOffIcon from "@mui/icons-material/FilterAltOff";
+import SearchIcon from "@mui/icons-material/Search";
+import ClearIcon from "@mui/icons-material/Clear";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CancelIcon from "@mui/icons-material/Cancel";
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
@@ -106,7 +110,7 @@ function AuditLogManagement() {
   const [filters, setFilters] = useState({
     action: "",
     resourceType: "",
-    userEmail: "",
+    search: "",
     startDate: "",
     endDate: "",
     success: "",
@@ -147,7 +151,7 @@ function AuditLogManagement() {
   };
 
   const clearFilters = () => {
-    setFilters({ action: "", resourceType: "", userEmail: "", startDate: "", endDate: "", success: "" });
+    setFilters({ action: "", resourceType: "", search: "", startDate: "", endDate: "", success: "" });
   };
 
   const formatDateParts = (dateString) => {
@@ -232,15 +236,6 @@ function AuditLogManagement() {
               <TextField
                 fullWidth
                 size="small"
-                label="Email người dùng"
-                value={filters.userEmail}
-                onChange={(e) => handleFilterChange("userEmail", e.target.value)}
-              />
-            </Grid>
-            <Grid item xs={12} sm={6} md={2}>
-              <TextField
-                fullWidth
-                size="small"
                 type="date"
                 label="Từ ngày"
                 value={filters.startDate}
@@ -280,14 +275,52 @@ function AuditLogManagement() {
               </TextField>
             </Grid>
           </Grid>
-          <Box display="flex" justifyContent="flex-end" mt={2}>
+          <Box
+            display="flex"
+            alignItems="center"
+            justifyContent="space-between"
+            gap={2}
+            flexWrap="wrap"
+            mt={2}
+          >
+            <TextField
+              size="small"
+              placeholder="Tìm kiếm theo mã tài nguyên hoặc lý do…"
+              value={filters.search}
+              onChange={(e) => handleFilterChange("search", e.target.value)}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon fontSize="small" />
+                  </InputAdornment>
+                ),
+                endAdornment: filters.search ? (
+                  <InputAdornment position="end">
+                    <Tooltip title="Xóa">
+                      <IconButton
+                        size="small"
+                        onClick={() => handleFilterChange("search", "")}
+                      >
+                        <ClearIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  </InputAdornment>
+                ) : null,
+              }}
+              sx={{
+                flex: "1 1 460px",
+                minWidth: { xs: "100%", sm: 360 },
+                ".MuiOutlinedInput-root": { borderRadius: 10 },
+              }}
+            />
             <Button
               variant="contained"
               color="primary"
               startIcon={<FilterAltOffIcon />}
               onClick={clearFilters}
               sx={{
-                minWidth: 180,
+                minWidth: 140,
+                px: 2,
                 color: "#fff",
                 "& .MuiButton-startIcon": { color: "#fff" },
               }}

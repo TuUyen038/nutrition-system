@@ -77,7 +77,6 @@ router.put(
 router.delete(
   "/:id",
   authorize("ADMIN"),
-  auditRequest("DELETE", "Recipe"),
   requireAuditReason(),
   deleteRecipe,
 );

@@ -9,7 +9,8 @@ function configs(labels, datasets, fixedMin = 0, fixedMax = 3000, options = {}) 
 
   // Nếu không có dữ liệu, đặt giá trị mặc định để chart vẫn hiển thị
   const actualMin = hasData ? Math.min(...allData, 0) : 0;
-  const actualMax = hasData ? Math.max(...allData, 0) : fixedMax || 2000;
+  // Khi không có dữ liệu, dùng thang 0-5 để mỗi vạch nhỏ nhất tương ứng 1 đơn vị.
+  const actualMax = hasData ? Math.max(...allData, 0) : 0;
 
   // Tính min/max phù hợp
   let yMin, yMax;
@@ -57,6 +58,13 @@ function configs(labels, datasets, fixedMin = 0, fixedMax = 3000, options = {}) 
     stepSize = Math.max(1, Math.round((yMax - yMin) / 5)); // Ít nhất là 1
   }
 
+  // Mốc trục Y nên là số nguyên tròn, tránh các giá trị thập phân khó đọc.
+  const magnitude = 10 ** Math.floor(Math.log10(Math.max(stepSize, 1)));
+  const normalizedStep = stepSize / magnitude;
+  const niceMultiplier = normalizedStep <= 1 ? 1 : normalizedStep <= 2 ? 2 : normalizedStep <= 5 ? 5 : 10;
+  stepSize = Math.max(1, niceMultiplier * magnitude);
+  yMax = Math.ceil(yMax / stepSize) * stepSize;
+
   return {
     data: {
       labels,
@@ -86,7 +94,7 @@ function configs(labels, datasets, fixedMin = 0, fixedMax = 3000, options = {}) 
           },
           ticks: {
             display: true,
-            color: "#b2b9bf",
+            color: "#6b7280",
             padding: 10,
             font: {
               size: 11,
@@ -112,7 +120,7 @@ function configs(labels, datasets, fixedMin = 0, fixedMax = 3000, options = {}) 
           ticks: {
             display: true,
             padding: 10,
-            color: "#b2b9bf",
+            color: "#6b7280",
             font: {
               size: 11,
               family: typography.fontFamily,
@@ -120,7 +128,10 @@ function configs(labels, datasets, fixedMin = 0, fixedMax = 3000, options = {}) 
               lineHeight: 2,
             },
             stepSize: stepSize,
-            callback: (value) => yAxisLabel ? `${value} ${yAxisLabel}` : String(value),
+            callback: (value) => {
+              const readableValue = Math.round(Number(value)).toLocaleString("vi-VN");
+              return yAxisLabel ? `${readableValue} ${yAxisLabel}` : readableValue;
+            },
           },
         },
       },

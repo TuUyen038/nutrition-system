@@ -378,12 +378,15 @@ export default function RecipeIngredientsEditor({
         const q = next[targetIdx]?.quantity || {};
         const grams = toGram(q.amount, q.unit);
 
-        // Candidate và score chỉ để admin xem xét. Không tự ghi candidate thành mapping đã xác nhận.
+        // Tự chấp nhận candidate đứng đầu làm mapping chuẩn hóa; admin vẫn có thể đổi lại.
         const hasUserSelection = !!next[targetIdx].ingredientId;
+        const autoIngredientId = top?.mongo_id || top?._id || null;
         next[targetIdx] = {
           ...next[targetIdx],
           mappingAttempted: true,
           mappingName: hasUserSelection ? next[targetIdx].mappingName : mappingName,
+          name: hasUserSelection ? next[targetIdx].name : mappingName || next[targetIdx].name,
+          ingredientId: hasUserSelection ? next[targetIdx].ingredientId : autoIngredientId,
           mappingCandidates: candidates,
           mappingScore,
           quantity: hasUserSelection && next[targetIdx].quantity?.amount
