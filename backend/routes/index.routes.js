@@ -16,6 +16,7 @@ const dashboardRoutes = require("./dashboard.routes");
 const exerciseRoutes = require("./exercise.routes");
 const workoutSessionRoutes = require("./workoutSession.routes");
 const workoutPlanRoutes = require("./workoutPlan.routes");
+const workoutStatsRoutes = require("./workoutStats.routes");
 const mealLogRoutes = require("./mealLog.routes");
 const fitnessPlanRoutes = require("./fitnessPlan.routes");
 const chatRoutes = require("./chat.routes");
@@ -38,6 +39,7 @@ router.use("/upload-image", uploadImageRoutes);
 router.use("/favorites", favoriteRoutes);
 router.use("/workout-session", workoutSessionRoutes);
 router.use("/workout-plan", workoutPlanRoutes);
+router.use("/workout-stats", workoutStatsRoutes);
 router.use("/fitness-plans", fitnessPlanRoutes);
 router.use("/google-health", googleHealthRoutes);
 
