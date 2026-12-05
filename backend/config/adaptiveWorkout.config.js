@@ -224,8 +224,8 @@ module.exports = {
     // pick: "first" = the first workout day (right away),
     //       "last"  = the last workout day (lowers weekly volume).
     restDayRules: [
-      { metric: "recoveryScore", atMost: 3, pick: "first", label: "Recovery" },
-      { metric: "fatigueScore", atLeast: 8, pick: "last", label: "Fatigue" },
+      { metric: "recoveryScore", atMost: 3, pick: "first", label: "Hồi phục" },
+      { metric: "fatigueScore", atLeast: 8, pick: "last", label: "Mệt mỏi" },
     ],
     // Never go below this many workout days in a week.
     minWorkoutDays: 2,

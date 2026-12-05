@@ -17,6 +17,7 @@ const {
   MUSCLE_GROUP_MAPPINGS,
 } = require("./workoutRecommendation.service");
 const { toVNDateString } = require("../utils/date");
+const { displayName } = require("../utils/exerciseTranslations");
 const {
   exerciseSubstitution: CONFIG,
   exerciseScoring: SCORING_CONFIG,
@@ -336,7 +337,7 @@ async function getAlternatives(
 
     scored.push({
       exerciseId: item.exercise.exerciseId,
-      name: item.exercise.name,
+      name: displayName(item.exercise),
       difficulty: item.exercise.difficulty ?? null,
       impactLevel: item.exercise.impactLevel ?? null,
       equipment: (item.exercise.equipment || []).map((e) => e.name),
@@ -362,7 +363,7 @@ async function getAlternatives(
     reason,
     original: {
       exerciseId: original.exerciseId,
-      name: original.name,
+      name: displayName(original),
       difficulty: original.difficulty ?? null,
       primaryGroups: originalGroups,
       sets: detail.sets,
@@ -460,7 +461,7 @@ async function replaceExercise(
   day.exerciseDetails.splice(index, 1, {
     ...previous,
     exerciseId: replacement.exerciseId,
-    name: replacement.name,
+    name: displayName(replacement),
     calories,
     score: ranked[0].score,
   });
@@ -479,7 +480,7 @@ async function replaceExercise(
       day.original.exerciseDetails.splice(baseIndex, 1, {
         ...baseObj,
         exerciseId: replacement.exerciseId,
-        name: replacement.name,
+        name: displayName(replacement),
         calories: await calculateCalories(
           replacement,
           user?.weight || 60,
@@ -494,9 +495,9 @@ async function replaceExercise(
   day.substitutions = day.substitutions || [];
   day.substitutions.push({
     fromExerciseId: exerciseId,
-    fromName: original.name,
+    fromName: displayName(original),
     toExerciseId: replacement.exerciseId,
-    toName: replacement.name,
+    toName: displayName(replacement),
     reason,
     at: now,
   });
@@ -521,10 +522,10 @@ async function replaceExercise(
   return {
     day: dayNumber,
     replaced: {
-      from: { exerciseId, name: original.name, calories: detail.calories },
+      from: { exerciseId, name: displayName(original), calories: detail.calories },
       to: {
         exerciseId: replacement.exerciseId,
-        name: replacement.name,
+        name: displayName(replacement),
         calories,
         score: ranked[0].score,
       },

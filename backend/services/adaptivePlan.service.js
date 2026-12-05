@@ -1,4 +1,5 @@
 const WorkoutPlan = require("../models/WorkoutPlan");
+const { STATUS_VI } = require("../utils/exerciseTranslations");
 const WorkoutSession = require("../models/WorkoutSession");
 const Exercise = require("../models/Exercise");
 const User = require("../models/User");
@@ -80,17 +81,17 @@ function decideAdaptation({ state, todayActivity, weeklyActiveMinutes, weekProgr
   if (state.status === "overreached") {
     action = "rest";
     reasons.push(
-      `Quá tải: Fatigue ${fatigue}, Recovery ${recovery}, Readiness ${state.readinessScore}. Nghỉ buổi kế tiếp.`
+      `Quá tải: mệt mỏi ${fatigue}, hồi phục ${recovery}, điểm sẵn sàng ${state.readinessScore}. Nghỉ buổi kế tiếp.`
     );
   } else if (state.status === "tired") {
     action = "light_session";
     reasons.push(
-      `Đang mệt: Readiness ${state.readinessScore}. Buổi kế tiếp chuyển sang bài nhẹ, bớt 1 bài và 1 set.`
+      `Đang mệt: điểm sẵn sàng ${state.readinessScore}. Buổi kế tiếp chuyển sang bài nhẹ, bớt 1 bài và 1 set.`
     );
   } else if (fatigue >= CONFIG.reduceWhenFatigueAtLeast || recovery <= CONFIG.reduceWhenRecoveryAtMost) {
     action = "reduce_intensity";
     reasons.push(
-      `Fatigue ${fatigue} / Recovery ${recovery} chưa tốt: giảm 1 mức cường độ.`
+      `Mệt mỏi ${fatigue} / hồi phục ${recovery} chưa tốt: giảm 1 mức cường độ.`
     );
   } else if (sleepLastNight !== null && sleepLastNight < CONFIG.shortSleepMinutes) {
     action = "reduce_intensity";
@@ -111,11 +112,11 @@ function decideAdaptation({ state, todayActivity, weeklyActiveMinutes, weekProgr
     action = "increase";
     reasons.push(
       weeklyActiveMinutes === null
-        ? `Sẵn sàng (Readiness ${state.readinessScore}) và tập tốt (Performance ${performance}): tăng 1 mức cường độ.`
-        : `Sẵn sàng (Readiness ${state.readinessScore}), tập tốt (Performance ${performance}), mới vận động aerobic ${weeklyActiveMinutes} phút/tuần (quy đổi cường độ vừa), chưa vượt ${who.max} phút của WHO: tăng 1 mức cường độ.`
+        ? `Sẵn sàng (điểm sẵn sàng ${state.readinessScore}) và tập tốt (hiệu suất ${performance}): tăng 1 mức cường độ.`
+        : `Sẵn sàng (điểm sẵn sàng ${state.readinessScore}), tập tốt (hiệu suất ${performance}), mới vận động aerobic ${weeklyActiveMinutes} phút/tuần (quy đổi cường độ vừa), chưa vượt ${who.max} phút của WHO: tăng 1 mức cường độ.`
     );
   } else {
-    reasons.push(`Trạng thái ${state.status} (Readiness ${state.readinessScore}): giữ nguyên plan.`);
+    reasons.push(`Trạng thái ${STATUS_VI[state.status] || state.status} (điểm sẵn sàng ${state.readinessScore}): giữ nguyên kế hoạch.`);
   }
 
   const lowAdherence = weekProgress.skippedWorkoutDays >= CONFIG.lowAdherenceSkips;

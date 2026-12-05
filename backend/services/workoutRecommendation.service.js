@@ -3,6 +3,7 @@ const User = require("../models/User");
 const WorkoutPlan = require("../models/WorkoutPlan");
 const ActivityMet = require("../models/ActivityMet");
 const { getTrainingState } = require("./trainingState.service");
+const { displayName } = require("../utils/exerciseTranslations");
 const {
   rankExercises,
   expandMuscles,
@@ -269,7 +270,7 @@ async function generateDayExercises({
 
     selected.push({
       exerciseId: exercise.exerciseId,
-      name: exercise.name,
+      name: displayName(exercise),
       sets: config.sets,
       reps: config.reps,
       duration,
@@ -565,7 +566,7 @@ async function previewExerciseRanking(userId, focus, limit = 10) {
     excluded,
     top: ranked.slice(0, limit).map((item) => ({
       exerciseId: item.exercise.exerciseId,
-      name: item.exercise.name,
+      name: displayName(item.exercise),
       difficulty: item.exercise.difficulty ?? null,
       primaryGroups: item.primaryGroups,
       score: item.score,
@@ -586,4 +587,4 @@ module.exports = {
   MUSCLE_GROUP_MAPPINGS,
   // exported for unit tests / step 8 calibration
   applyRestDayRules,
-};
+};
