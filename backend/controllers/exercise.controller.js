@@ -29,37 +29,22 @@ const ARRAY_FIELDS = ["muscles", "muscles_secondary", "equipment", "images", "vi
 
 function parseExercisePayload(body, { creating = false } = {}) {
   const data = {};
-  if (creating) {
-    const exerciseId = Number(body.exerciseId);
-    if (!Number.isInteger(exerciseId) || exerciseId <= 0) {
-      return { error: "Exercise ID phải là số nguyên dương." };
+  if (creating || body.name_vi !== undefined) {
+    if (typeof body.name_vi !== "string" || !body.name_vi.trim()) {
+      return { error: "Tên bài tập là bắt buộc." };
     }
-    data.exerciseId = exerciseId;
+    data.name_vi = body.name_vi.trim();
   }
 
-  if (creating || body.name !== undefined) {
-    if (typeof body.name !== "string" || !body.name.trim()) {
-      return { error: "Tên bài tập (tiếng Anh) là bắt buộc." };
-    }
-    data.name = body.name.trim();
-  }
-
-  STRING_FIELDS.filter((field) => field !== "name").forEach((field) => {
+  STRING_FIELDS.filter((field) => field !== "name" && field !== "name_vi").forEach((field) => {
     if (body[field] !== undefined) {
       data[field] = field.startsWith("description") ? String(body[field]) : String(body[field]).trim();
     }
   });
 
-  if (body.categoryId !== undefined) {
-    if (body.categoryId === "" || body.categoryId === null) {
-      data.categoryId = null;
-    } else {
-      const categoryId = Number(body.categoryId);
-      if (!Number.isInteger(categoryId) || categoryId < 0) {
-        return { error: "Category ID phải là số nguyên không âm." };
-      }
-      data.categoryId = categoryId;
-    }
+  if (body.name !== undefined) {
+    if (typeof body.name !== "string") return { error: "Tên tiếng Anh không hợp lệ." };
+    data.name = body.name.trim();
   }
 
   for (const [field, values] of Object.entries(ENUM_FIELDS)) {

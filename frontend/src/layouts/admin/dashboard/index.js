@@ -96,7 +96,7 @@ const lineChartComponent = useMemo(() => {
         chart={userLineData}
         chartOptions={{
                     beginAtZero: true,
-                    yAxisLabel: "",
+                    yAxisLabel: "người",
                   }}
       />
     );
@@ -118,6 +118,25 @@ const lineChartComponent = useMemo(() => {
     label: { pb: 1 },
     ".css-12n1zae-MuiInputBase-root-MuiOutlinedInput-root": {
       lineHeight: "3.12",
+    },
+    "& .MuiOutlinedInput-root": {
+      backgroundColor: "#ffffff",
+      "& fieldset": {
+        borderColor: "#8b9bb5",
+        borderWidth: 1.5,
+      },
+      "&:hover fieldset": { borderColor: "#344767" },
+      "&.Mui-focused fieldset": { borderColor: "#1976d2" },
+    },
+    "& .MuiInputLabel-root": {
+      color: "#43536d",
+      fontWeight: 600,
+      backgroundColor: "#f5f8fc",
+      padding: "0 5px",
+    },
+    "& .MuiSelect-select": {
+      color: "#26364d",
+      fontWeight: 600,
     },
   };
 
@@ -149,7 +168,7 @@ const lineChartComponent = useMemo(() => {
             border: "1px solid",
             borderColor: "divider",
             borderRadius: 2,
-            bgcolor: "transparent",
+            bgcolor: "#f5f8fc",
           }}
         >
           <Box display="flex" gap={2} alignItems="center" flexWrap="wrap">
@@ -158,7 +177,7 @@ const lineChartComponent = useMemo(() => {
                 <MenuItem value="sixMonths">6 tháng gần đây</MenuItem>
                 <MenuItem value="month">Theo tháng</MenuItem>
                 <MenuItem value="year">Theo năm</MenuItem>
-                <MenuItem value="all">Tất cả thời gian</MenuItem>
+                <MenuItem value="all">Từ 2025 đến nay</MenuItem>
               </TextField>
             </Box>
             {period === "month" && (

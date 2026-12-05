@@ -86,7 +86,7 @@ function computeValidation(form) {
   if (rows.length === 0) warnings.push("Chưa có nguyên liệu nào.");
 
   // Publish gate (tuỳ bạn dùng hay không): yêu cầu mapping + lượng để tính nutrition
-  const mappedCount = rows.filter((r) => !!r.ingredientId).length;
+  const mappedCount = rows.filter((r) => !!r.ingredientId || !!r.mappingName).length;
   const missingQty = rows.filter(
     (r) =>
       r?.quantity?.amount === null ||
@@ -606,79 +606,95 @@ export default function RecipeFormDialog({
                   Thông tin món ăn
                 </MDTypography>
 
-                <Grid container spacing={2}>
-                  {/* Ảnh món ăn */}
-                  {form.imageUrl && (
-                    <Grid item xs={12} md={3}>
-                      <Box
-                        component="img"
-                        src={form.imageUrl}
-                        alt={form.name}
-                        sx={{
-                          width: "100%",
-                          height: 150,
-                          objectFit: "cover",
-                          borderRadius: 2,
-                          border: "1px solid",
-                          borderColor: "grey.300",
-                        }}
-                        onError={(e) => {
-                          e.target.style.display = "none";
-                        }}
-                      />
-                    </Grid>
-                  )}
-
+                <Grid container spacing={2} alignItems="center">
                   {/* Thông tin cơ bản */}
-                  <Grid item xs={12} md={form.imageUrl ? 9 : 12}>
+                  <Grid item xs={12} md={6}>
                     <MDBox display="flex" flexDirection="column" gap={1.5}>
-                      <MDBox>
-                        <MDTypography variant="caption" color="text" fontWeight="medium">
-                          Tên món ăn
+                      <MDBox display="flex" alignItems="center" gap={1} flexWrap="wrap">
+                        <MDTypography variant="body2" color="text">
+                          Tên món ăn:
                         </MDTypography>
-                        <MDTypography variant="body1" fontWeight="medium">
+                        <MDTypography variant="body2" color="dark">
                           {form.name || "(Chưa có tên)"}
                         </MDTypography>
                       </MDBox>
 
-                      <MDBox display="flex" gap={3} alignItems="center" flexWrap="wrap">
-                        <MDBox display="flex" alignItems="center" gap={1}>
-                          <MDTypography variant="caption" color="text" fontWeight="medium">
-                            Danh mục:
-                          </MDTypography>
-                          <Chip
-                            label={
-                              CATEGORY_OPTIONS.find((o) => o.value === form.category)?.label ||
-                              form.category ||
-                              "-"
-                            }
-                            size="small"
-                            color="primary"
-                            variant="outlined"
-                          />
-                        </MDBox>
-
-                        <MDBox display="flex" alignItems="center" gap={1}>
-                          <MDTypography variant="caption" color="text" fontWeight="medium">
-                            Khẩu phần:
-                          </MDTypography>
-                          <MDTypography variant="body2" color="text">
-                            {form.servings} người
-                          </MDTypography>
-                        </MDBox>
+                      <MDBox display="flex" alignItems="center" gap={1} flexWrap="wrap">
+                        <MDTypography variant="body2" color="text">
+                          Danh mục:
+                        </MDTypography>
+                        <Chip
+                          label={
+                            CATEGORY_OPTIONS.find((o) => o.value === form.category)?.label ||
+                            form.category ||
+                            "-"
+                          }
+                          size="small"
+                          color="primary"
+                          variant="outlined"
+                        />
                       </MDBox>
 
-                      {form.description && (
-                        <MDBox>
-                          <MDTypography variant="caption" color="text" fontWeight="medium">
-                            Mô tả
-                          </MDTypography>
-                          <MDTypography variant="body2" color="text">
-                            {form.description}
-                          </MDTypography>
-                        </MDBox>
-                      )}
+                      <MDBox display="flex" alignItems="center" gap={1} flexWrap="wrap">
+                        <MDTypography variant="body2" color="text">
+                          Khẩu phần:
+                        </MDTypography>
+                        <MDTypography variant="body2" color="dark">
+                          {form.servings || "-"}
+                        </MDTypography>
+                      </MDBox>
+
+                      <MDBox display="flex" alignItems="flex-start" gap={1} flexWrap="wrap">
+                        <MDTypography variant="body2" color="text">
+                          Mô tả:
+                        </MDTypography>
+                        <MDTypography variant="body2" color="text">
+                          {form.description || "Không có mô tả"}
+                        </MDTypography>
+                      </MDBox>
                     </MDBox>
+                  </Grid>
+
+                  {/* Ảnh món ăn */}
+                  <Grid
+                    item
+                    xs={12}
+                    md={6}
+                    display="flex"
+                    alignItems="center"
+                    justifyContent="center"
+                  >
+                    <Box
+                      sx={{
+                        width: "85%",
+                        maxWidth: 420,
+                        height: 170,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        overflow: "hidden",
+                        borderRadius: 2,
+                        border: "1px solid",
+                        borderColor: "grey.300",
+                        bgcolor: "grey.100",
+                      }}
+                    >
+                      {imagePreview || form.imageUrl ? (
+                        <Box
+                          component="img"
+                          src={imagePreview || form.imageUrl}
+                          alt={form.name || "Ảnh món ăn"}
+                          sx={{ width: "100%", height: "100%", objectFit: "cover" }}
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                          }}
+                        />
+                      ) : (
+                        <MDTypography variant="body2" color="text">
+                          Chưa có ảnh món ăn
+                        </MDTypography>
+                      )}
+                    </Box>
                   </Grid>
                 </Grid>
               </Card>

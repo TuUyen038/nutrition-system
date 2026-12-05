@@ -29,7 +29,13 @@ function buildPeriod({ period = "sixMonths", year, month } = {}) {
   }
 
   if (period === "all") {
-    return { period, from: null, to: null, granularity: "month" };
+    return {
+      period,
+      from: new Date(Date.UTC(2025, 0, 1)),
+      to: new Date(Date.UTC(currentYear, currentMonth, 1)),
+      granularity: "month",
+      year: 2025,
+    };
   }
 
   const from = new Date(Date.UTC(currentYear, currentMonth - 1, 1));
@@ -43,7 +49,7 @@ function periodLabels(period) {
     const days = new Date(Date.UTC(period.year, period.month, 0)).getUTCDate();
     for (let day = 1; day <= days; day += 1) labels.push(`Ngày ${day}`);
   } else {
-    const start = period.from ? new Date(period.from) : new Date(Date.UTC(2020, 0, 1));
+    const start = period.from ? new Date(period.from) : new Date(Date.UTC(2025, 0, 1));
     const end = period.to ? new Date(period.to) : new Date();
     const cursor = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), 1));
     while (cursor < end && labels.length < 60) {
@@ -148,6 +154,10 @@ exports.getDashboardStats = async (req, res) => {
       side: "Món phụ",
       dessert: "Tráng miệng",
       drink: "Đồ uống",
+      base_starch: "Tinh bột cơ bản",
+      light_supplement: "Bổ sung nhẹ",
+      one_dish_meal: "Món ăn một món",
+      soup_veg: "Canh rau",
     };
 
     const recipeDistribution = {

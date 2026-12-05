@@ -127,7 +127,7 @@ function auditRequest(action, resourceType) {
         resourceId,
         null,
         req.body && Object.keys(req.body).length ? req.body : null,
-        success ? undefined : `HTTP ${statusCode}`,
+        success ? req.body?.reason : `HTTP ${statusCode}`,
         null,
         null,
         success,

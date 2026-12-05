@@ -3,7 +3,7 @@ import { getToken } from "./authApi";
 
 /**
  * Lấy danh sách audit logs
- * @param {Object} filters - Filters: { userId, resourceType, resourceId, action, userEmail, startDate, endDate }
+ * @param {Object} filters - Filters: { userId, resourceType, resourceId, action, search, userEmail, startDate, endDate }
  * @param {number} page - Số trang (default: 1)
  * @param {number} limit - Số lượng kết quả (default: 50)
  * @returns {Promise<Object>} { logs, total, page, limit, totalPages }
