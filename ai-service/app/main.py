@@ -5,7 +5,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from . import bm25, config, embedding, grounding, reranker, retriever, vector_store
+from . import request_log, bm25, config, embedding, grounding, reranker, retriever, vector_store
 from .intent_router import IntentRouter
 
 state = {}
@@ -22,6 +22,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="NutriCare AI Service", lifespan=lifespan)
+request_log.install(app, "ai-service")
 
 
 def verify_key(x_internal_key: Optional[str] = Header(default=None)):

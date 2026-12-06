@@ -3,6 +3,7 @@ const cors = require("cors");
 const dotenv = require("dotenv");
 dotenv.config();
 
+const { requestLogger } = require("./middlewares/requestLogger");
 const connectDB = require("./config/database");
 const indexRoutes = require("./routes/index.routes");
 
@@ -12,6 +13,8 @@ const swaggerSpecs = require("./config/swagger");
 connectDB();
 
 const app = express();
+app.set("trust proxy", true);
+app.use(requestLogger);
 
 app.use(cors({
   origin: ["http://localhost:3000", "http://localhost:3001"],

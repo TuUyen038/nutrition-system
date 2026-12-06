@@ -193,6 +193,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+import request_log
+request_log.install(app, "search-service")
+
 mapper = None
 ingredients_map = None
 mongo_client = None

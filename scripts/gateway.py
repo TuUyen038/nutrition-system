@@ -4,6 +4,8 @@
 Dùng:  python gateway.py [port]   (mặc định 8080)
 """
 import sys
+import time
+import uuid
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -16,6 +18,8 @@ class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def _proxy(self):
+        self._t0 = time.perf_counter()
+        self._rid = self.headers.get("X-Request-Id") or uuid.uuid4().hex[:8]
         for prefix, target in ROUTES.items():
             if self.path == prefix or self.path.startswith(prefix + "/") or self.path.startswith(prefix + "?"):
                 url = target + (self.path[len(prefix):] or "/")
@@ -24,6 +28,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(404, b'{"detail":"unknown service prefix"}', "application/json")
         body = self.rfile.read(int(self.headers.get("Content-Length") or 0)) or None
         headers = {k: v for k, v in self.headers.items() if k.lower() not in HOP}
+        headers["X-Request-Id"] = self._rid
         req = urllib.request.Request(url, data=body, headers=headers, method=self.command)
         try:
             with urllib.request.urlopen(req, timeout=300) as r:
@@ -47,7 +52,12 @@ class Handler(BaseHTTPRequestHandler):
     do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = do_OPTIONS = do_HEAD = _proxy
 
     def log_message(self, fmt, *args):
-        print("[gateway]", self.address_string(), fmt % args, flush=True)
+        pass  # tắt log mặc định, dùng log_request bên dưới
+
+    def log_request(self, code="-", size="-"):
+        ms = round((time.perf_counter() - getattr(self, "_t0", time.perf_counter())) * 1000)
+        ts = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime()) + ".%03dZ" % (time.time() * 1000 % 1000)
+        print(f"{ts} {self.client_address[0]} [gateway] {self.command} {self.path} → {code} ({ms}ms) req={getattr(self, '_rid', '-')}", flush=True)
 
 
 if __name__ == "__main__":

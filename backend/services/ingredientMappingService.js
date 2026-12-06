@@ -1,5 +1,6 @@
 const http = require("http");
 const https = require("https");
+const { currentId, startOutbound } = require("../middlewares/requestLogger");
 
 const MAPPING_API_BASE_URL = process.env.MAPPING_API_URL || "http://localhost:8000";
 
@@ -11,6 +12,7 @@ const MAPPING_API_BASE_URL = process.env.MAPPING_API_URL || "http://localhost:80
  */
 async function makeRequest(url, options = {}) {
   return new Promise((resolve, reject) => {
+    const done = startOutbound(options.method || "GET", url);
     const isHttps = url.startsWith("https");
     const client = isHttps ? https : http;
 
@@ -18,6 +20,7 @@ async function makeRequest(url, options = {}) {
       method: options.method || "GET",
       headers: {
         "Content-Type": "application/json",
+        ...(currentId() ? { "X-Request-Id": currentId() } : {}),
         ...options.headers,
       },
       timeout: 30000,
@@ -31,6 +34,7 @@ async function makeRequest(url, options = {}) {
       });
 
       res.on("end", () => {
+        done(res.statusCode);
         try {
           if (res.statusCode < 200 || res.statusCode >= 300) {
             reject(
@@ -49,10 +53,12 @@ async function makeRequest(url, options = {}) {
     });
 
     req.on("error", (error) => {
+      done(error);
       reject(new Error(`Request failed: ${error.message}`));
     });
 
     req.on("timeout", () => {
+      done("timeout");
       req.destroy();
       reject(new Error("Request timeout"));
     });
