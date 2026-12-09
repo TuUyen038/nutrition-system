@@ -29,6 +29,8 @@ const userSchema = new mongoose.Schema(
     // Workout: equipment names the user owns, as in Exercise.equipment.name
     // (e.g. "Dumbbell"). Empty = not filled in -> no equipment filter.
     equipment: { type: [String], default: [] },
+    // Legacy field. Favorites are now stored in the Favorite collection.
+    // Kept temporarily so the migration script can read existing data.
     favoriteRecipes: [
       {
         type: mongoose.Schema.Types.ObjectId,

@@ -1,6 +1,10 @@
 const Recipe = require("../models/Recipe");
+const DailyMenu = require("../models/DailyMenu");
+const NutritionGoal = require("../models/NutritionGoal");
+const mongoose = require("mongoose");
 const { searchByName } = require("../utils/search");
 const Ingredient = require("../models/Ingredient");
+const { toVNDateString } = require("../utils/date");
 
 const escapeRegex = (text) => {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -111,6 +115,26 @@ exports.searchRecipesByIngredientName = async (keyword, options = {}) => {
 
 };
 
+exports.searchRecipesByName = async (keyword, options = {}) => {
+  const page = Number(options.page) > 0 ? Number(options.page) : 1;
+  const limit = Number(options.limit) > 0 ? Number(options.limit) : 10;
+  const skip = (page - 1) * limit;
+
+  if (!keyword || !keyword.trim()) {
+    return { recipes: [], total: 0, page, limit };
+  }
+
+  const regex = new RegExp(escapeRegex(keyword.trim()), "i");
+  const query = { name: regex, deleted: { $ne: true } };
+
+  const [recipes, total] = await Promise.all([
+    Recipe.find(query).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+    Recipe.countDocuments(query),
+  ]);
+
+  return { recipes, total, page, limit };
+};
+
 exports.searchRecipes = async (name) => {
   return await searchByName(Recipe, name);
 };
@@ -183,4 +207,162 @@ exports.searchRecipesByImage = async (foodName, options = {}) => {
   // Sử dụng lại function searchRecipesByIngredientName đã có
   // vì nó tìm trong name và ingredients.name, phù hợp cho tên món ăn
   return await exports.searchRecipesByIngredientName(foodName, options);
+};
+
+const WARNING_NUTRIENTS = [
+  { key: "calories", label: "calo", unit: "kcal", type: "calories" },
+  { key: "protein", label: "đạm", unit: "g", type: "nutrition" },
+  { key: "fat", label: "chất béo", unit: "g", type: "unhealthy" },
+  { key: "carbs", label: "carbohydrate", unit: "g", type: "nutrition" },
+  { key: "fiber", label: "chất xơ", unit: "g", type: "nutrition" },
+  { key: "sugar", label: "đường", unit: "g", type: "unhealthy" },
+  { key: "sodium", label: "natri", unit: "mg", type: "unhealthy" },
+];
+
+const warningNumber = (value) => {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : 0;
+};
+
+const emptyWarningNutrition = () =>
+  WARNING_NUTRIENTS.reduce((result, nutrient) => {
+    result[nutrient.key] = 0;
+    return result;
+  }, {});
+
+const addWarningNutrition = (left, right) =>
+  WARNING_NUTRIENTS.reduce((result, nutrient) => {
+    result[nutrient.key] =
+      warningNumber(left?.[nutrient.key]) + warningNumber(right?.[nutrient.key]);
+    return result;
+  }, {});
+
+const multiplyWarningNutrition = (nutrition, multiplier) =>
+  WARNING_NUTRIENTS.reduce((result, nutrient) => {
+    result[nutrient.key] = warningNumber(nutrition?.[nutrient.key]) * multiplier;
+    return result;
+  }, {});
+
+const roundWarningNutrition = (nutrition) =>
+  WARNING_NUTRIENTS.reduce((result, nutrient) => {
+    result[nutrient.key] =
+      Math.round(warningNumber(nutrition?.[nutrient.key]) * 100) / 100;
+    return result;
+  }, {});
+
+function recipeNutritionPerServing(recipe) {
+  if (recipe.totalNutritionPerServing) return recipe.totalNutritionPerServing;
+
+  const servings = warningNumber(recipe.servings);
+  if (servings > 0 && recipe.totalNutrition) {
+    return multiplyWarningNutrition(recipe.totalNutrition, 1 / servings);
+  }
+
+  return recipe.totalNutrition || emptyWarningNutrition();
+}
+
+exports.checkRecipeWarnings = async ({ userId, recipeId, servings = 1, date }) => {
+  const servingCount = Number(servings);
+  if (!Number.isFinite(servingCount) || servingCount <= 0) {
+    const error = new Error("servings phải là số lớn hơn 0");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (!mongoose.Types.ObjectId.isValid(recipeId)) {
+    const error = new Error("recipeId không hợp lệ");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const [goal, recipe] = await Promise.all([
+    NutritionGoal.findOne({ userId, status: "active" })
+      .sort({ createdAt: -1 })
+      .lean(),
+    Recipe.findOne({ _id: recipeId, deleted: { $ne: true } }).lean(),
+  ]);
+
+  if (!goal) {
+    const error = new Error("Người dùng chưa có mục tiêu dinh dưỡng active");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  if (!recipe) {
+    const error = new Error("Không tìm thấy món ăn");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const dateString = toVNDateString(date || new Date());
+  const dailyMenu = await DailyMenu.findOne({
+    userId,
+    date: dateString,
+    status: { $in: ["manual", "selected", "completed"] },
+  })
+    .sort({ updatedAt: -1 })
+    .lean();
+
+  const currentNutrition = roundWarningNutrition(
+    dailyMenu?.totalNutrition || emptyWarningNutrition(),
+  );
+  const recipeNutrition = roundWarningNutrition(
+    multiplyWarningNutrition(recipeNutritionPerServing(recipe), servingCount),
+  );
+  const nutritionAfterRecipe = roundWarningNutrition(
+    addWarningNutrition(currentNutrition, recipeNutrition),
+  );
+  const targetNutrition = roundWarningNutrition(
+    goal.targetNutrition || emptyWarningNutrition(),
+  );
+  const remainingNutrition = WARNING_NUTRIENTS.reduce((result, nutrient) => {
+    result[nutrient.key] =
+      Math.round(
+        (targetNutrition[nutrient.key] - currentNutrition[nutrient.key]) * 100,
+      ) / 100;
+    return result;
+  }, {});
+
+  const warnings = WARNING_NUTRIENTS.filter(
+    (nutrient) =>
+      targetNutrition[nutrient.key] > 0 &&
+      nutritionAfterRecipe[nutrient.key] > targetNutrition[nutrient.key],
+  ).map((nutrient) => {
+    const excess =
+      Math.round(
+        (nutritionAfterRecipe[nutrient.key] - targetNutrition[nutrient.key]) * 100,
+      ) / 100;
+
+    return {
+      code: `${nutrient.key}_exceeded`,
+      type: nutrient.type,
+      nutrient: nutrient.key,
+      message: `Món ${recipe.name} sẽ làm thực đơn ngày ${dateString} dư ${excess} ${nutrient.unit} ${nutrient.label}.`,
+      excess,
+      unit: nutrient.unit,
+      currentTotal: currentNutrition[nutrient.key],
+      addedByRecipe: recipeNutrition[nutrient.key],
+      totalAfterRecipe: nutritionAfterRecipe[nutrient.key],
+      target: targetNutrition[nutrient.key],
+    };
+  });
+
+  return {
+    date: dateString,
+    recipe: {
+      _id: recipe._id,
+      name: recipe.name,
+      servings: servingCount,
+      nutrition: recipeNutrition,
+    },
+    dailyMenu: {
+      _id: dailyMenu?._id || null,
+      currentNutrition,
+    },
+    targetNutrition,
+    remainingNutrition,
+    nutritionAfterRecipe,
+    isWarning: warnings.length > 0,
+    warnings,
+  };
 };

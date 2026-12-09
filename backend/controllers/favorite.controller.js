@@ -11,14 +11,15 @@ exports.addFavorite = async (req, res) => {
 
     const result = await favoriteService.addFavorite(userId, recipeId);
 
-    res.json({
+    res.status(201).json({
       success: true,
       data: result,
       message: "Đã thêm vào danh sách yêu thích",
     });
   } catch (error) {
     console.error("Add favorite error:", error);
-    res.status(400).json({
+    const status = error.code === "ALREADY_FAVORITE" ? 409 : error.code === "RECIPE_NOT_FOUND" ? 404 : 400;
+    res.status(status).json({
       success: false,
       message: error.message || "Không thể thêm vào danh sách yêu thích",
     });
@@ -42,7 +43,8 @@ exports.removeFavorite = async (req, res) => {
     });
   } catch (error) {
     console.error("Remove favorite error:", error);
-    res.status(400).json({
+    const status = error.code === "FAVORITE_NOT_FOUND" || error.code === "RECIPE_NOT_FOUND" ? 404 : 400;
+    res.status(status).json({
       success: false,
       message: error.message || "Không thể xóa khỏi danh sách yêu thích",
     });
@@ -134,7 +136,8 @@ exports.toggleFavorite = async (req, res) => {
     }
   } catch (error) {
     console.error("Toggle favorite error:", error);
-    res.status(400).json({
+    const status = error.code === "RECIPE_NOT_FOUND" ? 404 : error.code === "ALREADY_FAVORITE" ? 409 : 400;
+    res.status(status).json({
       success: false,
       message: error.message || "Không thể thay đổi trạng thái yêu thích",
     });

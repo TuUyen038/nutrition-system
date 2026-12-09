@@ -14,9 +14,6 @@ module.exports = {
         type: "string",
         format: "ObjectId",
       },
-      recipeSnapshot: {
-        $ref: "#/components/schemas/Recipe",
-      },
       createdAt: {
         type: "string",
         format: "date-time",
