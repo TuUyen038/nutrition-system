@@ -6,7 +6,9 @@ const {
   saveRecipeToDB,
   getVerifiedRecipes,
   searchRecipesByIngredientName,
+  searchRecipesByName,
   searchRecipesByImage,
+  checkRecipeWarnings,
 } = require("../services/recipe.service");
 
 const {
@@ -924,9 +926,167 @@ const getIngredientSubstitutions = async (req, res) => {
   }
 };
 
+/**
+ * Smart search for ingredients, recipe names, or food images.
+ *
+ * JSON body for text search:
+ *   { type: "ingredient" | "name", query, page?, limit? }
+ * Multipart body for image search:
+ *   type=image, foodImage=<file>, page?, limit?
+ */
+const smartSearch = async (req, res, next) => {
+  const imageFile = req.file;
+
+  const safeParse = (text, defaultVal = {}) => {
+    if (typeof text !== "string") return defaultVal;
+    try {
+      return JSON.parse(text.replace(/```json|```/g, "").trim());
+    } catch (error) {
+      return { error: `Lỗi Parse JSON: ${error.message}`, rawText: text };
+    }
+  };
+
+  try {
+    const type = (req.body?.type || (imageFile ? "image" : "name"))
+      .toString()
+      .trim()
+      .toLowerCase();
+    const query = (req.body?.query || req.body?.keyword || "").toString().trim();
+    const page = Number(req.body?.page || req.query?.page || 1);
+    const limit = Number(req.body?.limit || req.query?.limit || 20);
+    const safePage = Number.isFinite(page) && page > 0 ? page : 1;
+    const safeLimit = Number.isFinite(limit) && limit > 0 ? Math.min(limit, 100) : 20;
+
+    if (!["ingredient", "name", "image"].includes(type)) {
+      return res.status(400).json({
+        success: false,
+        message: "type phải là ingredient, name hoặc image",
+      });
+    }
+
+    if (type === "image") {
+      if (!imageFile) {
+        return res.status(400).json({
+          success: false,
+          message: "Vui lòng cung cấp file ảnh ở field foodImage",
+        });
+      }
+
+      const detectionJsonString = await identifyFoodName(imageFile);
+      const parsedDetection = safeParse(detectionJsonString);
+      const detectedFoods = normalizeDetectedFoods(parsedDetection);
+      const detectedNames = detectedFoods.map((food) => food.name).filter(Boolean);
+
+      if (!detectedNames.length || parsedDetection.error) {
+        return res.status(400).json({
+          success: false,
+          message: "Không thể nhận diện món ăn trong hình ảnh",
+          rawDetection: parsedDetection,
+        });
+      }
+
+      const resultGroups = await Promise.all(
+        detectedNames.map((name) =>
+          searchRecipesByImage(name, { page: 1, limit: safeLimit }),
+        ),
+      );
+      const uniqueRecipes = [];
+      const seenIds = new Set();
+
+      resultGroups.flatMap((group) => group.recipes).forEach((recipe) => {
+        const id = recipe._id?.toString();
+        if (!id || !seenIds.has(id)) {
+          if (id) seenIds.add(id);
+          uniqueRecipes.push(recipe);
+        }
+      });
+
+      const start = (safePage - 1) * safeLimit;
+      const recipes = uniqueRecipes.slice(start, start + safeLimit);
+
+      return res.status(200).json({
+        success: true,
+        type,
+        data: recipes,
+        detectedFoods,
+        detectedFoodNames: detectedNames,
+        pagination: {
+          page: safePage,
+          limit: safeLimit,
+          total: uniqueRecipes.length,
+          totalPages: Math.ceil(uniqueRecipes.length / safeLimit),
+        },
+      });
+    }
+
+    if (!query) {
+      return res.status(400).json({
+        success: false,
+        message: "query là bắt buộc khi tìm kiếm theo tên hoặc nguyên liệu",
+      });
+    }
+
+    const result = type === "ingredient"
+      ? await searchRecipesByIngredientName(query, { page: safePage, limit: safeLimit })
+      : await searchRecipesByName(query, { page: safePage, limit: safeLimit });
+
+    return res.status(200).json({
+      success: true,
+      type,
+      query,
+      data: result.recipes,
+      pagination: {
+        page: result.page,
+        limit: result.limit,
+        total: result.total,
+        totalPages: Math.ceil(result.total / result.limit),
+      },
+    });
+  } catch (error) {
+    console.error("[smartSearch] Error:", error);
+    return next(error);
+  } finally {
+    if (imageFile && fs.existsSync(imageFile.path)) {
+      fs.unlink(imageFile.path, (err) => {
+        if (err) console.error("Lỗi khi xóa file tạm:", err);
+      });
+    }
+  }
+};
+
+const checkRecipeWarningsController = async (req, res) => {
+  try {
+    const { recipeId, servings = 1, date } = req.body || {};
+
+    if (!recipeId) {
+      return res.status(400).json({
+        success: false,
+        message: "recipeId là bắt buộc",
+      });
+    }
+
+    const data = await checkRecipeWarnings({
+      userId: req.user._id,
+      recipeId,
+      servings,
+      date,
+    });
+
+    return res.status(200).json({ success: true, data });
+  } catch (error) {
+    console.error("[checkRecipeWarnings] Error:", error);
+    return res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || "Không thể kiểm tra cảnh báo dinh dưỡng",
+    });
+  }
+};
+
 module.exports = {
   searchByIngredientName,
   searchByImage,
+  smartSearch,
+  checkRecipeWarnings: checkRecipeWarningsController,
   getAllRecipe,
   detectImage,
   findRecipeByName,

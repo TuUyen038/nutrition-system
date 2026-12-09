@@ -5,6 +5,7 @@ const Recipe = require("../models/Recipe");
 const MealLog = require("../models/MealLog");
 const NutritionGoal = require("../models/NutritionGoal");
 const User = require("../models/User");
+const Favorite = require("../models/Favorite");
 const DailyMenu = require("../models/DailyMenu");
 const mealLogService = require("./mealLog.service");
 const MealPlan = require("../models/MealPlan");
@@ -870,9 +871,8 @@ async function getUserNutritionProfile(userId) {
 }
 
 async function getFavouriteIds(userId) {
-  const user = await User.findById(userId).select("favoriteRecipes").lean();
-  if (!user?.favoriteRecipes?.length) return new Set();
-  return new Set(user.favoriteRecipes.map(String));
+  const favorites = await Favorite.find({ userId }).select("recipeId").lean();
+  return new Set(favorites.map((favorite) => favorite.recipeId.toString()));
 }
 
 function normalizeRecipes(rawRecipes, allergies = []) {

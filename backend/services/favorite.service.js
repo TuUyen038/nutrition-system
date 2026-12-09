@@ -1,128 +1,90 @@
-const User = require("../models/User");
+const Favorite = require("../models/Favorite");
 const Recipe = require("../models/Recipe");
 const mongoose = require("mongoose");
 
-// Thêm món ăn vào danh sách yêu thích
-exports.addFavorite = async (userId, recipeId) => {
-  // Validate IDs
+function validateIds(userId, recipeId) {
   if (!mongoose.Types.ObjectId.isValid(userId)) {
     throw new Error("User ID không hợp lệ");
   }
-  if (!mongoose.Types.ObjectId.isValid(recipeId)) {
+  if (recipeId && !mongoose.Types.ObjectId.isValid(recipeId)) {
     throw new Error("Recipe ID không hợp lệ");
   }
+}
 
-  // Kiểm tra recipe có tồn tại không và chưa bị xóa
+async function ensureRecipeExists(recipeId) {
   const recipe = await Recipe.findOne({
     _id: recipeId,
     deleted: { $ne: true },
-  });
+  }).lean();
+
   if (!recipe) {
-    throw new Error("Món ăn không tồn tại hoặc đã bị xóa");
+    const error = new Error("Món ăn không tồn tại hoặc đã bị xóa");
+    error.code = "RECIPE_NOT_FOUND";
+    throw error;
   }
 
-  // Tìm user và kiểm tra đã favorite chưa
-  const user = await User.findById(userId);
-  if (!user) {
-    throw new Error("User không tồn tại");
+  return recipe;
+}
+
+exports.addFavorite = async (userId, recipeId) => {
+  validateIds(userId, recipeId);
+  await ensureRecipeExists(recipeId);
+
+  try {
+    const favorite = await Favorite.create({ userId, recipeId });
+    return Favorite.findById(favorite._id).populate("recipeId").lean();
+  } catch (error) {
+    if (error?.code === 11000) {
+      const duplicate = new Error("Món ăn đã có trong danh sách yêu thích");
+      duplicate.code = "ALREADY_FAVORITE";
+      throw duplicate;
+    }
+    throw error;
   }
-
-  // Kiểm tra đã favorite chưa - sử dụng toString() để so sánh ObjectId với string
-  const isAlreadyFavorite = user.favoriteRecipes.some(
-    (id) => id.toString() === recipeId
-  );
-  if (isAlreadyFavorite) {
-    throw new Error("Món ăn đã có trong danh sách yêu thích");
-  }
-
-  // Thêm vào danh sách yêu thích
-  user.favoriteRecipes.push(recipeId);
-  await user.save();
-
-  return user.favoriteRecipes;
 };
 
-// Xóa món ăn khỏi danh sách yêu thích
 exports.removeFavorite = async (userId, recipeId) => {
-  // Validate IDs
-  if (!mongoose.Types.ObjectId.isValid(userId)) {
-    throw new Error("User ID không hợp lệ");
-  }
-  if (!mongoose.Types.ObjectId.isValid(recipeId)) {
-    throw new Error("Recipe ID không hợp lệ");
-  }
+  validateIds(userId, recipeId);
 
-  // Tìm user
-  const user = await User.findById(userId);
-  if (!user) {
-    throw new Error("User không tồn tại");
+  const favorite = await Favorite.findOneAndDelete({ userId, recipeId }).lean();
+  if (!favorite) {
+    const error = new Error("Món ăn không có trong danh sách yêu thích");
+    error.code = "FAVORITE_NOT_FOUND";
+    throw error;
   }
 
-  // Kiểm tra có trong danh sách yêu thích không - sử dụng toString() để so sánh ObjectId với string
-  const isFavorite = user.favoriteRecipes.some(
-    (id) => id.toString() === recipeId
-  );
-  if (!isFavorite) {
-    throw new Error("Món ăn không có trong danh sách yêu thích");
-  }
-
-  // Xóa khỏi danh sách yêu thích
-  user.favoriteRecipes = user.favoriteRecipes.filter(
-    (id) => id.toString() !== recipeId
-  );
-  await user.save();
-
-  return user;
+  return favorite;
 };
 
-// Lấy danh sách món ăn yêu thích của user
 exports.getFavoriteRecipes = async (userId, options = {}) => {
+  validateIds(userId);
+
   const page = Number(options.page) > 0 ? Number(options.page) : 1;
-  const limit = Number(options.limit) > 0 ? Number(options.limit) : 20;
+  const limit = Number(options.limit) > 0 ? Math.min(Number(options.limit), 100) : 20;
   const skip = (page - 1) * limit;
 
-  // Validate userId
-  if (!mongoose.Types.ObjectId.isValid(userId)) {
-    throw new Error("User ID không hợp lệ");
-  }
-
-  // Tìm user
-  const user = await User.findById(userId).select("favoriteRecipes");
-  if (!user) {
-    throw new Error("User không tồn tại");
-  }
-
-  // Lấy danh sách recipe IDs
-  const recipeIds = user.favoriteRecipes || [];
-
-  // Lấy tổng số
-  const total = recipeIds.length;
-
-  // Lấy recipes với pagination
-  const recipeIdsPaginated = recipeIds.slice(skip, skip + limit);
-
-  const recipes = await Recipe.find({
-    _id: { $in: recipeIdsPaginated },
-    deleted: { $ne: true },
-  })
+  const favorites = await Favorite.find({ userId })
     .sort({ createdAt: -1 })
+    .populate({
+      path: "recipeId",
+      match: { deleted: { $ne: true } },
+    })
     .lean();
 
-  // Giữ nguyên thứ tự theo favoriteRecipes array
-  const orderedRecipes = recipeIdsPaginated
-    .map((id) => recipes.find((r) => r._id.toString() === id.toString()))
-    .filter(Boolean);
+  const validFavorites = favorites.filter((favorite) => favorite.recipeId);
+  const recipes = validFavorites
+    .slice(skip, skip + limit)
+    .map((favorite) => favorite.recipeId);
 
   return {
-    recipes: orderedRecipes,
-    total,
+    recipes,
+    total: validFavorites.length,
     page,
     limit,
-    totalPages: Math.ceil(total / limit),
+    totalPages: Math.ceil(validFavorites.length / limit),
   };
 };
 
-// Kiểm tra xem recipe có trong danh sách yêu thích không
 exports.isFavorite = async (userId, recipeId) => {
   if (
     !mongoose.Types.ObjectId.isValid(userId) ||
@@ -131,31 +93,29 @@ exports.isFavorite = async (userId, recipeId) => {
     return false;
   }
 
-  const user = await User.findById(userId).select("favoriteRecipes");
-  if (!user) {
-    return false;
-  }
-
-  return user.favoriteRecipes.some((id) => id.toString() === recipeId);
+  return Boolean(await Favorite.exists({ userId, recipeId }));
 };
 
-// Lấy danh sách favorite status cho nhiều recipes
 exports.getFavoriteStatuses = async (userId, recipeIds) => {
-  if (!mongoose.Types.ObjectId.isValid(userId)) {
+  if (!mongoose.Types.ObjectId.isValid(userId) || !Array.isArray(recipeIds)) {
     return {};
   }
 
-  const user = await User.findById(userId).select("favoriteRecipes");
-  if (!user) {
-    return {};
-  }
+  const validRecipeIds = recipeIds.filter((id) =>
+    mongoose.Types.ObjectId.isValid(id),
+  );
+  const favorites = await Favorite.find({
+    userId,
+    recipeId: { $in: validRecipeIds },
+  })
+    .select("recipeId")
+    .lean();
+  const favoriteIds = new Set(
+    favorites.map((favorite) => favorite.recipeId.toString()),
+  );
 
-  const favoriteIds = new Set(user.favoriteRecipes.map((id) => id.toString()));
-
-  const statuses = {};
-  recipeIds.forEach((recipeId) => {
-    statuses[recipeId] = favoriteIds.has(recipeId.toString());
-  });
-
-  return statuses;
+  return recipeIds.reduce((result, recipeId) => {
+    result[recipeId] = favoriteIds.has(recipeId.toString());
+    return result;
+  }, {});
 };

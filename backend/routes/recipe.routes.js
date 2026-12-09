@@ -6,6 +6,8 @@ const upload = multer({ dest: "uploads/" });
 const {
   searchByIngredientName,
   searchByImage,
+  smartSearch,
+  checkRecipeWarnings,
   getAllRecipe,
   findRecipeByName,
   detectImage,
@@ -51,6 +53,8 @@ router.use(authenticate);
 
 // AI / image
 router.post("/ai/search-by-image", upload.single("foodImage"), searchByImage);
+router.post("/smart-search", upload.single("foodImage"), smartSearch);
+router.post("/warnings/check", checkRecipeWarnings);
 router.post("/ai/detect-food", upload.single("foodImage"), detectImage);
 router.post("/ai/extract-ingredients", findIngredientsByAi);
 router.get("/ai/recommendations/:foodName", findIngrAndInstrByAi);
