@@ -1,0 +1,116 @@
+{"text": "Uống nước ép trái cây thay cho ăn trái cây có được không?", "label": "knowledge.nutrition", "split": "test", "label_status": "reviewed"}
+{"text": "Ăn trứng mỗi ngày có làm tăng cholesterol không?", "label": "knowledge.nutrition", "split": "test", "label_status": "reviewed"}
+{"text": "Kẽm có vai trò gì với hệ miễn dịch?", "label": "knowledge.nutrition", "split": "test", "label_status": "reviewed"}
+{"text": "Trẻ biếng ăn nên bổ sung gì?", "label": "knowledge.nutrition", "split": "test", "label_status": "reviewed"}
+{"text": "Người lớn tuổi cần bao nhiêu canxi?", "label": "knowledge.nutrition", "split": "test", "label_status": "reviewed"}
+{"text": "Uống cà phê có làm mất canxi không?", "label": "knowledge.nutrition", "split": "test", "label_status": "reviewed"}
+{"text": "Sữa tách béo và sữa nguyên kem khác nhau chỗ nào?", "label": "knowledge.nutrition", "split": "test", "label_status": "reviewed"}
+{"text": "Dầu dừa có thật sự tốt như quảng cáo không?", "label": "knowledge.nutrition", "split": "test", "label_status": "reviewed"}
+{"text": "Ăn tối muộn có dễ béo không?", "label": "knowledge.nutrition", "split": "test", "label_status": "reviewed"}
+{"text": "an chay truong co bi thieu chat khong", "label": "knowledge.nutrition", "split": "test", "label_status": "reviewed"}
+{"text": "muoi iot khac gi muoi thuong", "label": "knowledge.nutrition", "split": "test", "label_status": "reviewed"}
+{"text": "uong nuoc ngot nhieu bi benh gi", "label": "knowledge.nutrition", "split": "test", "label_status": "reviewed"}
+{"text": "thua vitamin a co nguy hiem khong", "label": "knowledge.nutrition", "split": "test", "label_status": "reviewed"}
+{"text": "nhin an gian doan co hieu qua khong", "label": "knowledge.nutrition", "split": "test", "label_status": "reviewed"}
+{"text": "Tập tạ có làm phụ nữ bị thô không?", "label": "knowledge.exercise", "split": "test", "label_status": "reviewed"}
+{"text": "Người bị huyết áp cao có tập tạ được không?", "label": "knowledge.exercise", "split": "test", "label_status": "reviewed"}
+{"text": "Đứng nhiều có thay được tập thể dục không?", "label": "knowledge.exercise", "split": "test", "label_status": "reviewed"}
+{"text": "Leo cầu thang có đốt nhiều năng lượng không?", "label": "knowledge.exercise", "split": "test", "label_status": "reviewed"}
+{"text": "Bơi lội phù hợp với người đau khớp không?", "label": "knowledge.exercise", "split": "test", "label_status": "reviewed"}
+{"text": "HIIT là gì và ai không nên tập?", "label": "knowledge.exercise", "split": "test", "label_status": "reviewed"}
+{"text": "Tuổi dậy thì tập gym có làm lùn không?", "label": "knowledge.exercise", "split": "test", "label_status": "reviewed"}
+{"text": "Uống creatine có cần thiết khi tập tạ không?", "label": "knowledge.exercise", "split": "test", "label_status": "reviewed"}
+{"text": "Bao lâu thì nên tăng mức tạ?", "label": "knowledge.exercise", "split": "test", "label_status": "reviewed"}
+{"text": "tap yoga co giam cang thang khong", "label": "knowledge.exercise", "split": "test", "label_status": "reviewed"}
+{"text": "ngay nao cung tap co tot khong", "label": "knowledge.exercise", "split": "test", "label_status": "reviewed"}
+{"text": "chay bo buoi toi co hai khong", "label": "knowledge.exercise", "split": "test", "label_status": "reviewed"}
+{"text": "sau sinh bao lau thi tap lai duoc", "label": "knowledge.exercise", "split": "test", "label_status": "reviewed"}
+{"text": "dau goi co nen squat khong", "label": "knowledge.exercise", "split": "test", "label_status": "reviewed"}
+{"text": "Tôi bị gout thì ăn hải sản được không?", "label": "mixed", "split": "test", "label_status": "reviewed"}
+{"text": "Con tôi 8 tuổi hơi thừa cân, nên cho bé ăn uống ra sao?", "label": "mixed", "split": "test", "label_status": "reviewed"}
+{"text": "Mình ngồi văn phòng 9 tiếng, làm gì để bù lại?", "label": "mixed", "split": "test", "label_status": "reviewed"}
+{"text": "Bà bầu 5 tháng như em có nên ăn đồ sống không?", "label": "mixed", "split": "test", "label_status": "reviewed"}
+{"text": "Tôi ngủ ít, có ảnh hưởng đến việc tăng cơ của tôi không?", "label": "mixed", "split": "test", "label_status": "reviewed"}
+{"text": "Mình cao 1m70 nặng 60kg thì có bị gầy quá không?", "label": "mixed", "split": "test", "label_status": "reviewed"}
+{"text": "Tôi vừa mổ ruột thừa, khi nào tập lại được?", "label": "mixed", "split": "test", "label_status": "reviewed"}
+{"text": "Em hay bỏ bữa sáng, vậy có hại gì cho em không?", "label": "mixed", "split": "test", "label_status": "reviewed"}
+{"text": "Mẹ tôi 68 tuổi bị loãng xương thì nên tập môn gì?", "label": "mixed", "split": "test", "label_status": "reviewed"}
+{"text": "Tôi uống thuốc huyết áp thì cần tránh thực phẩm nào?", "label": "mixed", "split": "test", "label_status": "reviewed"}
+{"text": "Mức cân hiện tại của mình thì nên ăn bao nhiêu calo để giảm 0,5kg mỗi tuần?", "label": "mixed", "split": "test", "label_status": "reviewed"}
+{"text": "Số phút tập tuần này của tôi có đạt mức khuyến nghị chưa?", "label": "mixed", "split": "test", "label_status": "reviewed"}
+{"text": "toi bi dau da day nen an gi", "label": "mixed", "split": "test", "label_status": "reviewed"}
+{"text": "minh 30 tuoi can bao nhieu canxi mot ngay", "label": "mixed", "split": "test", "label_status": "reviewed"}
+{"text": "em dang cho con bu co nen giam can khong", "label": "mixed", "split": "test", "label_status": "reviewed"}
+{"text": "toi bi mo mau cao co nen an trung khong", "label": "mixed", "split": "test", "label_status": "reviewed"}
+{"text": "minh gay qua muon len can thi an sao", "label": "mixed", "split": "test", "label_status": "reviewed"}
+{"text": "chan toi hay bi chuot rut thi thieu chat gi", "label": "mixed", "split": "test", "label_status": "reviewed"}
+{"text": "tuan nay toi di bo vay da du chuan who chua", "label": "mixed", "split": "test", "label_status": "reviewed"}
+{"text": "voi chieu cao cua minh thi can nang nao la hop ly", "label": "mixed", "split": "test", "label_status": "reviewed"}
+{"text": "Hôm nay có bài tập nào trong lịch của mình không?", "label": "personal.workout", "split": "test", "label_status": "reviewed"}
+{"text": "Đổi buổi tập thứ tư sang thứ năm giúp tôi", "label": "personal.workout", "split": "test", "label_status": "reviewed"}
+{"text": "Mình cần vài bài tập tay sau với tạ đơn", "label": "personal.workout", "split": "test", "label_status": "reviewed"}
+{"text": "Tuần trước mình bỏ lỡ mấy buổi tập?", "label": "personal.workout", "split": "test", "label_status": "reviewed"}
+{"text": "Cho xem video hướng dẫn hít đất", "label": "personal.workout", "split": "test", "label_status": "reviewed"}
+{"text": "tao lich tap 4 buoi mot tuan cho minh", "label": "personal.workout", "split": "test", "label_status": "reviewed"}
+{"text": "tim bai tap mong tai nha", "label": "personal.workout", "split": "test", "label_status": "reviewed"}
+{"text": "buoi tap toi nay cua toi gom nhung gi", "label": "personal.workout", "split": "test", "label_status": "reviewed"}
+{"text": "Trưa nay mình ăn gì theo thực đơn?", "label": "personal.menu", "split": "test", "label_status": "reviewed"}
+{"text": "Thay món cá trong bữa tối bằng món khác giúp mình", "label": "personal.menu", "split": "test", "label_status": "reviewed"}
+{"text": "Tạo thực đơn 1800 kcal cho ngày mai", "label": "personal.menu", "split": "test", "label_status": "reviewed"}
+{"text": "Bữa phụ chiều nay có món gì?", "label": "personal.menu", "split": "test", "label_status": "reviewed"}
+{"text": "Bỏ bữa sáng ngày mai ra khỏi kế hoạch ăn", "label": "personal.menu", "split": "test", "label_status": "reviewed"}
+{"text": "len thuc don tuan sau giup toi", "label": "personal.menu", "split": "test", "label_status": "reviewed"}
+{"text": "xoa mon pho trong bua sang", "label": "personal.menu", "split": "test", "label_status": "reviewed"}
+{"text": "sang nay an xong roi danh dau giup minh", "label": "personal.menu", "split": "test", "label_status": "reviewed"}
+{"text": "Nấu thịt kho trứng như thế nào?", "label": "personal.recipe", "split": "test", "label_status": "reviewed"}
+{"text": "Có công thức salad ức gà không?", "label": "personal.recipe", "split": "test", "label_status": "reviewed"}
+{"text": "100g bơ chứa bao nhiêu chất béo?", "label": "personal.recipe", "split": "test", "label_status": "reviewed"}
+{"text": "Món nào nấu nhanh với trứng và cà chua?", "label": "personal.recipe", "split": "test", "label_status": "reviewed"}
+{"text": "Cho mình cách làm sữa chua tại nhà", "label": "personal.recipe", "split": "test", "label_status": "reviewed"}
+{"text": "Tìm món dưới 300 kcal", "label": "personal.recipe", "split": "test", "label_status": "reviewed"}
+{"text": "cach lam ga nuong mat ong", "label": "personal.recipe", "split": "test", "label_status": "reviewed"}
+{"text": "chuoi co bao nhieu calo", "label": "personal.recipe", "split": "test", "label_status": "reviewed"}
+{"text": "mon nao nhieu protein ma it beo", "label": "personal.recipe", "split": "test", "label_status": "reviewed"}
+{"text": "nguyen lieu nau lau thai", "label": "personal.recipe", "split": "test", "label_status": "reviewed"}
+{"text": "Mở mục món mình đã tim", "label": "personal.favorites", "split": "test", "label_status": "reviewed"}
+{"text": "Thêm bò kho vào danh sách yêu thích nhé", "label": "personal.favorites", "split": "test", "label_status": "reviewed"}
+{"text": "Trong các món đã lưu có món chay nào không?", "label": "personal.favorites", "split": "test", "label_status": "reviewed"}
+{"text": "Bỏ tim món cơm chiên", "label": "personal.favorites", "split": "test", "label_status": "reviewed"}
+{"text": "luu mon nay lai cho toi", "label": "personal.favorites", "split": "test", "label_status": "reviewed"}
+{"text": "xem danh sach yeu thich", "label": "personal.favorites", "split": "test", "label_status": "reviewed"}
+{"text": "Hôm nay mình đã nạp đủ đạm chưa?", "label": "personal.profile", "split": "test", "label_status": "reviewed"}
+{"text": "Cân nặng mình ghi lần gần nhất là bao nhiêu?", "label": "personal.profile", "split": "test", "label_status": "reviewed"}
+{"text": "Tuần này tôi ăn vượt calo mấy ngày?", "label": "personal.profile", "split": "test", "label_status": "reviewed"}
+{"text": "Mỗi ngày tôi được đặt mục tiêu bao nhiêu calo?", "label": "personal.profile", "split": "test", "label_status": "reviewed"}
+{"text": "Sửa mục tiêu cân nặng của tôi thành 58kg", "label": "personal.profile", "split": "test", "label_status": "reviewed"}
+{"text": "hom qua toi an het bao nhieu calo", "label": "personal.profile", "split": "test", "label_status": "reviewed"}
+{"text": "chieu cao can nang cua toi dang luu la bao nhieu", "label": "personal.profile", "split": "test", "label_status": "reviewed"}
+{"text": "con thieu bao nhieu protein nua la du muc tieu hom nay", "label": "personal.profile", "split": "test", "label_status": "reviewed"}
+{"text": "Chào buổi trưa nhé", "label": "chitchat", "split": "test", "label_status": "reviewed"}
+{"text": "Cảm ơn bạn, thông tin hay lắm", "label": "chitchat", "split": "test", "label_status": "reviewed"}
+{"text": "Thôi mình đi ngủ đây, bai bai", "label": "chitchat", "split": "test", "label_status": "reviewed"}
+{"text": "Bạn có phải người thật không?", "label": "chitchat", "split": "test", "label_status": "reviewed"}
+{"text": "Ok để mình thử", "label": "chitchat", "split": "test", "label_status": "reviewed"}
+{"text": "cam on vi da tra loi", "label": "chitchat", "split": "test", "label_status": "reviewed"}
+{"text": "ban ten gi vay", "label": "chitchat", "split": "test", "label_status": "reviewed"}
+{"text": "hehe ban de thuong ghe", "label": "chitchat", "split": "test", "label_status": "reviewed"}
+{"text": "Tối nay đài nào chiếu bóng đá?", "label": "out_of_scope", "split": "test", "label_status": "reviewed"}
+{"text": "Đổi 100 đô la ra tiền Việt được bao nhiêu?", "label": "out_of_scope", "split": "test", "label_status": "reviewed"}
+{"text": "Cách sửa xe máy không nổ", "label": "out_of_scope", "split": "test", "label_status": "reviewed"}
+{"text": "Viết giúp mình caption đăng Facebook", "label": "out_of_scope", "split": "test", "label_status": "reviewed"}
+{"text": "Ai viết Truyện Kiều?", "label": "out_of_scope", "split": "test", "label_status": "reviewed"}
+{"text": "Mẹo học thuộc từ vựng tiếng Nhật", "label": "out_of_scope", "split": "test", "label_status": "reviewed"}
+{"text": "Mua sắm Tết ở đâu rẻ?", "label": "out_of_scope", "split": "test", "label_status": "reviewed"}
+{"text": "ngay mai co mua khong", "label": "out_of_scope", "split": "test", "label_status": "reviewed"}
+{"text": "lam sao de hack wifi", "label": "out_of_scope", "split": "test", "label_status": "reviewed"}
+{"text": "giai giup minh bai toan lop 9", "label": "out_of_scope", "split": "test", "label_status": "reviewed"}
+{"text": "Mình nên bắt đầu từ đâu?", "label": "ambiguous", "split": "test", "label_status": "reviewed"}
+{"text": "Cái này có ổn không?", "label": "ambiguous", "split": "test", "label_status": "reviewed"}
+{"text": "Bạn thấy sao?", "label": "ambiguous", "split": "test", "label_status": "reviewed"}
+{"text": "Tư vấn giúp mình cái này với", "label": "ambiguous", "split": "test", "label_status": "reviewed"}
+{"text": "Thế còn cái kia thì sao?", "label": "ambiguous", "split": "test", "label_status": "reviewed"}
+{"text": "Mình đang phân vân quá", "label": "ambiguous", "split": "test", "label_status": "reviewed"}
+{"text": "gio minh phai lam gi", "label": "ambiguous", "split": "test", "label_status": "reviewed"}
+{"text": "chi minh voi", "label": "ambiguous", "split": "test", "label_status": "reviewed"}
+{"text": "cai nao tot hon", "label": "ambiguous", "split": "test", "label_status": "reviewed"}
+{"text": "co nen khong ban", "label": "ambiguous", "split": "test", "label_status": "reviewed"}

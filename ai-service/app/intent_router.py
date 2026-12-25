@@ -118,8 +118,53 @@ PERSONAL_RECIPE_ACTION_RE = re.compile(
     r"|\b(yeu thich|favorite|luu mon|luu cong thuc|da luu)\b"
 )
 
+# Viết tắt thường gặp khi nhắn tin (khóa không dấu) -> dạng đầy đủ. Chỉ gồm từ gần như một nghĩa trong app này.
+ABBREVIATIONS = {
+    "ko": "không", "k": "không", "kh": "không", "hok": "không", "hong": "không", "hem": "không",
+    "dc": "được", "đc": "được", "j": "gì", "v": "vậy", "z": "vậy", "r": "rồi",
+    "t": "tôi", "tui": "tôi", "mk": "mình", "e": "em", "mng": "mọi người", "vs": "với", "cx": "cũng",
+    "bnhieu": "bao nhiêu", "bnhiu": "bao nhiêu", "nhiu": "nhiêu", "ntn": "như thế nào", "lm": "làm",
+    "trc": "trước",
+}
+ABBREVIATION_RE = re.compile(r"(?<![\w-])(?:" + "|".join(sorted(ABBREVIATIONS, key=len, reverse=True)) + r")(?![\w-])", re.I)
+VITAMIN_RE = re.compile(r"\b(vitamin|vit|omega|nhom)\s*$", re.I)  # "vitamin K", "vitamin E" không phải viết tắt
+AGE_SHORT_RE = re.compile(r"\b(\d{1,2})\s?t\b", re.I)            # "48t" -> "48 tuổi"
+
+# Dấu hiệu câu hỏi gắn với hoàn cảnh riêng, khớp trên văn bản bỏ dấu
+BODY_NUMBER_RE = re.compile(r"\b\d{1,2} ?tuoi\b|\b\d{2,3} ?(kg|ky|ki)\b|\b1 ?m ?\d{1,2}\b")
+RELATIVE_RE = re.compile(
+    r"\b(me|bo|ba|cha|con|con trai|con gai|be|vo|chong|ong xa|ba xa|ong noi|ba noi|ong ngoai|ba ngoai|"
+    r"em gai|em trai|anh trai|chi gai) (cua )?(toi|minh|em|nha)\b"
+)
+CONDITION_RE = re.compile(
+    r"\b(tieu duong|huyet ap|gout|mo mau|gan nhiem mo|loang xuong|da day|trao nguoc|thieu mau|suy than|hen suyen|"
+    r"tim mach|pcos|di ung|mang thai|bau|cho con bu|sau sinh|moi sinh|thua can|beo phi|chan thuong|"
+    r"dau (lung|goi|dau goi|khop|vai|co|khop goi)|(goi|lung|vai|khop) (hoi |bi )?dau|thoat vi|tao bon|viem khop)\b"
+)
+SELF_RE = re.compile(r"\b(toi|minh|em|tui)\b")
+
 # Câu chào ngắn: chốt chitchat luôn bằng luật, không cần embedding.
 SHORT_CHITCHAT_MAX_WORDS = 6
+
+
+def normalize_text(text: str) -> str:
+    """Viết đầy đủ các từ viết tắt khi nhắn tin. Câu không dấu thì thay bằng bản không dấu cho đồng nhất."""
+    unaccented = strip_accents(text) == text.lower()
+
+    def expand(m: re.Match) -> str:
+        if VITAMIN_RE.search(text[:m.start()]):
+            return m.group(0)
+        full = ABBREVIATIONS[m.group(0).lower()]
+        return strip_accents(full) if unaccented else full
+
+    text = ABBREVIATION_RE.sub(expand, text)
+    return AGE_SHORT_RE.sub(r"\1 tuoi" if unaccented else r"\1 tuổi", text)
+
+
+def load_labeled(path) -> List[Dict]:
+    if not path.exists():
+        return []
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 def flatten_exemplars(data: Dict) -> Dict[str, List[str]]:
@@ -162,20 +207,93 @@ class IntentRouter:
         if exemplars is None:
             exemplars = json.loads(config.INTENTS_FILE.read_text(encoding="utf-8"))
         self.leaves = flatten_exemplars(exemplars)
+        self.texts = {leaf: with_unaccented_variants(texts) for leaf, texts in self.leaves.items()}
         self.matrix: Dict[str, np.ndarray] = {
-            leaf: embed_queries(with_unaccented_variants(texts))
-            for leaf, texts in self.leaves.items()
+            leaf: embed_queries(texts) for leaf, texts in self.texts.items()
+        }
+        # Câu mơ hồ chỉ dùng cho logistic regression; kNN xác định "ambiguous" bằng ROUTER_MARGIN
+        self.labeled = load_labeled(config.LABELED_QUESTIONS_FILE)
+        self.ambiguous_texts = with_unaccented_variants(exemplars.get("ambiguous", []))
+        self.lr = None
+        if config.ROUTER_CLASSIFIER == "lr":
+            self.fit_lr()
+
+    # ----- Logistic regression -----
+    def _rule_features(self, text: str) -> np.ndarray:
+        """Cờ 0/1: nhóm từ khóa, từ miền, tên món, cách nấu, tuổi/cân nặng, người nhà, bệnh, tự xưng."""
+        text = normalize_text(text)
+        plain = strip_accents(text)
+        flags = [float(v) for v in self._keyword_hits(text).values()]
+        flags += [float(bool(p.search(plain))) for p in (
+            DOMAIN_RE, FOOD_ENTITY_RE, RECIPE_QUERY_RE, BODY_NUMBER_RE, RELATIVE_RE, CONDITION_RE, SELF_RE)]
+        return np.asarray(flags)
+
+    def _labeled_training_rows(self, exclude) -> tuple:
+        """Câu đã duyệt nhãn (kèm bản không dấu), bỏ các câu trong `exclude` (dùng khi kiểm tra chéo)."""
+        if not hasattr(self, "_labeled_rows"):
+            rows = [(r["text"], v, r["label"]) for r in self.labeled for v in with_unaccented_variants([normalize_text(r["text"])])]
+            vectors = embed_queries([v for _, v, _ in rows]) if rows else np.empty((0, 0))
+            rules = [self._rule_features(v) for _, v, _ in rows]
+            self._labeled_rows = (rows, vectors, rules)
+        rows, vectors, rules = self._labeled_rows
+        keep = [i for i, (origin, _, _) in enumerate(rows) if origin not in exclude]
+        return vectors[keep], [rules[i] for i in keep], [rows[i][2] for i in keep]
+
+    def fit_lr(self, c: Optional[float] = None, rule_weight: Optional[float] = None,
+               use_labeled: Optional[bool] = None, exclude=frozenset()) -> None:
+        """Huấn luyện trên câu mẫu và câu đã duyệt nhãn (có dấu + không dấu), vài giây lúc khởi động."""
+        from sklearn.linear_model import LogisticRegression
+
+        self.rule_weight = config.ROUTER_LR_RULE_WEIGHT if rule_weight is None else rule_weight
+        texts_by_leaf, vectors = dict(self.texts), dict(self.matrix)
+        if self.ambiguous_texts:
+            if getattr(self, "_ambiguous_vectors", None) is None:
+                self._ambiguous_vectors = embed_queries(self.ambiguous_texts)
+            texts_by_leaf["ambiguous"], vectors["ambiguous"] = self.ambiguous_texts, self._ambiguous_vectors
+        x, y = [], []
+        for leaf, texts in texts_by_leaf.items():
+            rules = np.stack([self._rule_features(t) for t in texts]) * self.rule_weight
+            x.append(np.hstack([vectors[leaf], rules]))
+            y += [leaf] * len(texts)
+        if self.labeled and (config.ROUTER_LR_USE_LABELED if use_labeled is None else use_labeled):
+            vectors, rules, labels = self._labeled_training_rows(exclude)
+            if labels:
+                x.append(np.hstack([vectors, np.stack(rules) * self.rule_weight]))
+                y += labels
+        self.lr = LogisticRegression(C=config.ROUTER_LR_C if c is None else c, class_weight="balanced", max_iter=2000)
+        self.lr.fit(np.vstack(x), y)
+
+    def _lr_probs(self, text: str) -> Dict[str, float]:
+        q = np.asarray(self._embed(text), dtype=float)
+        row = np.hstack([q, self._rule_features(text) * self.rule_weight])[None, :]
+        return dict(zip(self.lr.classes_, (float(p) for p in self.lr.predict_proba(row)[0])))
+
+    def _classify_lr(self, text: str) -> Dict:
+        leaf_probs = self._lr_probs(text)
+        tops: Dict[str, float] = {}
+        for leaf, p in leaf_probs.items():
+            tops[top_of(leaf)] = tops.get(top_of(leaf), 0.0) + p
+        intent = max(tops, key=tops.get)
+        confidence = sum(tops.get(t, 0.0) for t in RAG_FAMILY) if intent in RAG_FAMILY else tops[intent]
+        if intent == "ambiguous" or confidence < config.ROUTER_LR_MIN_PROB:
+            return {"intent": "ambiguous", "sub_intent": None, "scores": self._round(tops), "method": "ambiguous"}
+        return {
+            "intent": intent, "sub_intent": self._sub_intent(intent, leaf_probs),
+            "scores": self._round(tops), "method": "lr",
         }
 
+    def _embed(self, text: str) -> np.ndarray:
+        return embed_queries([normalize_text(text)])[0]
+
     def _keyword_hits(self, text: str) -> Dict[str, bool]:
-        plain = strip_accents(text).strip()
+        plain = strip_accents(normalize_text(text)).strip()
         return {
             label: any(p.search(plain) for p in patterns)
             for label, patterns in KEYWORD_RULES.items()
         }
 
     def _leaf_scores(self, text: str) -> Dict[str, float]:
-        q = embed_queries([text])[0]
+        q = self._embed(text)
         scores = {}
         for leaf, mat in self.matrix.items():
             sims = np.sort(mat @ q)[::-1][:TOP_N_MEAN]
@@ -187,7 +305,7 @@ class IntentRouter:
         return {k: round(v, 4) for k, v in d.items()}
 
     def classify(self, text: str) -> Dict:
-        text = (text or "").strip()
+        text = normalize_text((text or "").strip())
         plain = strip_accents(text)
         hits = self._keyword_hits(text)
         domain_hit = bool(DOMAIN_RE.search(plain))
@@ -208,7 +326,7 @@ class IntentRouter:
             and not is_recipe_query
         )
 
-        if is_recipe_query and not is_personal_recipe_action:
+        if config.ROUTER_RECIPE_AS_KNOWLEDGE and is_recipe_query and not is_personal_recipe_action:
             if is_short_food_mention:
                 return {
                     "intent": "ambiguous",
@@ -248,6 +366,9 @@ class IntentRouter:
                 "scores": {"chitchat": 1.0}, "method": "keyword",
             }
 
+        if self.lr is not None:
+            return self._classify_lr(text)
+
         # 1. Điểm embedding từng nhãn lá + cộng điểm từ khóa (không cộng dồn luật cha và luật lá)
         leaf_scores = self._leaf_scores(text)
         used_kw = False
@@ -267,7 +388,7 @@ class IntentRouter:
 
         ranked = sorted(top_scores.items(), key=lambda kv: kv[1], reverse=True)
 
-        if (domain_hit or FOOD_ENTITY_RE.search(plain)) and not short_greeting and not any(
+        if config.ROUTER_EARLY_AMBIGUOUS and (domain_hit or FOOD_ENTITY_RE.search(plain)) and not short_greeting and not any(
             hits[k] for k in ("knowledge", "mixed", "personal")
         ) and not any(h for k, h in hits.items() if k.startswith("personal.")):
             return {

@@ -1,0 +1,120 @@
+{"text": "Mỗi ngày nên ăn bao nhiêu quả trứng để đủ chất mà không bị dư cholesterol vậy?", "label": "knowledge.nutrition", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Da bong truoc khi tap co can khoi dong ky khong?", "label": "knowledge.exercise", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Tập gym với đá bóng cùng ngày có làm cơ bị quá tải ko?", "label": "knowledge.exercise", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Ăn chuối trước khi đá bóng khoảng 30 phút có tốt không?", "label": "knowledge.nutrition", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Ê t 17 tuổi, tuần đá bóng 3 buổi, muốn tăng cơ thì nên ăn thêm gì nhỉ?", "label": "mixed", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Bố mình 48 tuổi bị gout, có cần kiêng hoàn toàn thịt bò không?", "label": "mixed", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "App ơi xem thực đơn hôm nay giúp t với, tối ăn món gì thế?", "label": "personal.menu", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Cho hỏi uống nước ngọt sau khi đá bóng có ảnh hưởng gì ko?", "label": "knowledge.nutrition", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Mình cao 1m70 nặng 55kg, hơi gầy, muốn tăng cân mà vẫn đá bóng tốt thì ăn sao?", "label": "mixed", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Tập chân liên tục nhiều ngày có khiến cơ bị đau lâu hơn không?", "label": "knowledge.exercise", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Hom nay sua giup t bua sang thanh banh mi trung nha, sang nay khong kip an com.", "label": "personal.menu", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Mẹ mình 45 tuổi hay bị đau khớp gối, có bài tập nhẹ nào phù hợp không?", "label": "mixed", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Cảm ơn nhaaa, chatbot nhiệt tình ghê :))", "label": "chitchat", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Cho t xem lịch tập tuần này với, ngày nào có bài tập chân vậy?", "label": "personal.workout", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "An sau khi da bong thi nen an gi de hoi phuc nhanh?", "label": "knowledge.nutrition", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Trong app có công thức làm ức gà áp chảo đơn giản ko, gửi t xem.", "label": "personal.recipe", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "T mới đá bóng về, chân mỏi quá, nên nghỉ mấy ngày mới tập lại?", "label": "mixed", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Bữa tối hôm qua t lưu món gì trong mục yêu thích ấy nhỉ?", "label": "personal.favorites", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Chạy bộ mỗi ngày có giúp cải thiện sức bền khi đá bóng không?", "label": "knowledge.exercise", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Em trai mình 12 tuổi hơi bé con, nặng 35kg, nên ăn gì để phát triển tốt?", "label": "mixed", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Xem giúp t hồ sơ cá nhân đang để chiều cao với cân nặng bao nhiêu nha.", "label": "personal.profile", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Ăn nhiều rau xanh có giúp tiêu hóa tốt hơn không?", "label": "knowledge.nutrition", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Nếu bị mất nước khi vận động thì cơ thể thường có dấu hiệu gì đầu tiên?", "label": "knowledge.exercise", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Toi nay an gi nhi, goi y mon nao re re thoi.", "label": "personal.menu", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "App tìm giúp t món cơm gà trong danh sách công thức với.", "label": "personal.recipe", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "T muốn đổi mục tiêu cân nặng trong hồ sơ từ 55kg lên 60kg, chỉnh ở đâu vậy?", "label": "personal.profile", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Uống sữa sau khi tập thể thao có giúp phục hồi cơ không?", "label": "knowledge.nutrition", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Mai t có lịch tập gì ko, kiểm tra hộ t cái.", "label": "personal.workout", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Đang đá bóng mà bị căng cơ bắp chân thì nên xử lý thế nào?", "label": "knowledge.exercise", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Cho t xem lại mấy món ăn yêu thích đã lưu tuần trước đi.", "label": "personal.favorites", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Tối qua t ăn hơi nhiều đồ chiên, hôm nay nên điều chỉnh thực đơn thế nào?", "label": "mixed", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Một ngày cần ngủ bao nhiêu tiếng để cơ bắp phục hồi tốt?", "label": "knowledge.exercise", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Bua trua nay doi sang com suon duoc khong, t khong thich an ca.", "label": "personal.menu", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Ê chatbot, chào buổi tối nha!", "label": "chitchat", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Sân bóng gần nhà t mới sửa đẹp phết haha.", "label": "out_of_scope", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Tập giãn cơ sau khi đá bóng có giúp giảm đau nhức hôm sau không?", "label": "knowledge.exercise", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Cho t xem thông tin ngày sinh với giới tính trong hồ sơ cá nhân đang lưu nha.", "label": "personal.profile", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Món nào giàu protein mà giá sinh viên, dễ mua ở quán cơm bình dân vậy?", "label": "personal.recipe", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Ủa cái đó là sao?", "label": "ambiguous", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Giúp mình với được không?", "label": "ambiguous", "split": "test", "source": "ai_v4_1", "label_status": "reviewed"}
+{"text": "Uống đủ nước mỗi ngày có thực sự giúp ích cho quá trình trao đổi chất không", "label": "knowledge.nutrition", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "Sau sinh 6 tháng mình bắt đầu tập chạy bộ nhẹ nhàng được chưa vậy", "label": "mixed", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "doi mon sang nay gium e nhe nay nha het trung roi", "label": "personal.menu", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "Chào bạn, dạo này chăm bé mệt quá nay mới có thời gian mở app", "label": "chitchat", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "Ăn yến mạch vào buổi sáng có lợi ích gì cho tiêu hóa thế", "label": "knowledge.nutrition", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "món canh rau ngót thịt bằm mình lưu yêu thích nằm ở đâu rùi", "label": "personal.favorites", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "cái đó làm sao", "label": "ambiguous", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "Chồng mình 33 tuổi dạo này thức khuya hay đau đầu, nên bổ sung thực phẩm gì", "label": "mixed", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "Bị đau mỏi cổ vai gáy thì nên giãn cơ thế nào cho hiệu quả", "label": "knowledge.exercise", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "cho mình xem lịch tập tuần này với có bài nào 10 phút lúc con ngủ ko", "label": "personal.workout", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "Gạo lứt với gạo trắng loại nào nhiều chất xơ hơn vậy app", "label": "personal.recipe", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "Trời ơi nay ở nhà thèm chân gà sả tắc quá đi mất", "label": "chitchat", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "Bé nhà mình mới tập ăn dặm thì mẹ có cần kiêng đồ tanh không", "label": "mixed", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "tập cardio hay tập tạ giúp đốt mỡ tốt hơn hả bạn", "label": "knowledge.exercise", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "cập nhật giúp mình cân nặng hiện tại trong hồ sơ lên 56kg nhé", "label": "personal.profile", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "Thời tiết dạo này nóng bức quá có cách nào làm mát phòng tự nhiên k", "label": "out_of_scope", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "Mẹ bỉm đang cho con bú có nên áp dụng chế độ nhịn ăn gián đoạn ko", "label": "knowledge.nutrition", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "Cảm ơn app nha, mấy món lợi sữa gợi ý hôm qua ngon lắm", "label": "chitchat", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "tìm công thức nấu cháo cá hồi bí đỏ cho cả nhà ăn cùng đi", "label": "personal.recipe", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "uong tra sua it duong co bi tich mo bung khong", "label": "knowledge.nutrition", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "Mình muốn đổi mục tiêu trong hồ sơ từ giảm cân sang duy trì cân nặng", "label": "personal.profile", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "ăn tối trước mấy giờ là tốt nhất cho dạ dày", "label": "knowledge.nutrition", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "Bố mình bị gout thì có ăn được đậu phụ không vậy", "label": "mixed", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "cho e xin bai tap thu nho vong bung sau sinh an toan nhe", "label": "personal.workout", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "làm sao để xóa bớt món cũ trong mục yêu thích vậy app", "label": "personal.favorites", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "này có sao không", "label": "ambiguous", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "Mình nặng 56kg cao 1m58 muốn giảm về 51kg thì mỗi ngày nên nạp bnhieu calo", "label": "mixed", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "Uống cà phê đen không đường trước khi tập có tác dụng gì", "label": "knowledge.nutrition", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "đổi thực đơn trưa nay sang món nào ít dầu mỡ hơn đi", "label": "personal.menu", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "tập yoga buổi tối có giúp ngủ sâu giấc hơn ko", "label": "knowledge.exercise", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "Bà ngoại 62 tuổi bị loãng xương nên tập vận động gì nhẹ nhàng", "label": "mixed", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "xem giúp mình hôm nay thực đơn có món gì dễ nấu nhanh k", "label": "personal.menu", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "an chuoi moi ngay co tot cho suc khoe khong", "label": "knowledge.nutrition", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "mình bị rụng tóc nhiều sau sinh thì nên ăn uống thêm chất gì", "label": "mixed", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "tập squat sai tư thế có bị to đùi hay đau đầu gối không", "label": "knowledge.exercise", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "thêm món sinh tố bơ vào danh sách yêu thích giúp mình nha", "label": "personal.favorites", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "Chất béo tốt thường có trong những loại thực phẩm nào", "label": "knowledge.nutrition", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "nhà hết rau cải rồi thay bằng rau mồng tơi trong công thức được ko", "label": "personal.recipe", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "làm sao để bé chịu hợp tác khi ăn dặm hả ad", "label": "knowledge.nutrition", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "mình hay bị chuột rút ban đêm thì có phải thiếu canxi không", "label": "mixed", "split": "test", "source": "ai_v4_2", "label_status": "reviewed"}
+{"text": "alo chào bạn nha", "label": "chitchat", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "cho mình coi thực đơn hôm nay với", "label": "personal.menu", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "an com tam buoi sang co map ko", "label": "knowledge.nutrition", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "Mình chạy đơn từ 7h sáng tới 9h tối toàn ăn hàng, giờ muốn giảm 5kg thì bắt đầu từ đâu?", "label": "mixed", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "ức gà với đùi gà cái nào nhiều đạm hơn vậy", "label": "personal.recipe", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "lich tap tuan nay cua minh co nhung ngay nao", "label": "personal.workout", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "đổi đi", "label": "ambiguous", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "mẹ mình 55t bị tiểu đường thì bữa sáng nên ăn gì", "label": "mixed", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "Thêm cơm gà xối mỡ vào món yêu thích giúp mình.", "label": "personal.favorites", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "Uống cà phê sữa đá ngày 2 ly thì nạp khoảng bao nhiêu calo?", "label": "personal.recipe", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "trua nao cung 2h chieu moi dc an, doi qua hay an don thi lam sao", "label": "mixed", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "cập nhật cân nặng của mình thành 72kg nha", "label": "personal.profile", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "tập xong bao lâu thì ăn đc", "label": "knowledge.exercise", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "hom nay xang len hay xuong vay", "label": "out_of_scope", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "Tối về oải quá mà vẫn muốn tập thì có bài nào tầm 15p thôi ko", "label": "personal.workout", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "doi bua trua mai sang mon nao mua dc ngoai quan di", "label": "personal.menu", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "nuoc mia voi tra sua cai nao nhieu duong hon", "label": "personal.recipe", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "gửi mình công thức ức gà áp chảo", "label": "personal.recipe", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "lưng với cổ tay đau do chạy xe nhiều, nên tập gì cho đỡ", "label": "mixed", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "trứng ngày ăn 3 quả có sao k", "label": "knowledge.nutrition", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "Dời buổi tập thứ 3 sang chủ nhật được không, hôm đó mình chạy tăng ca.", "label": "personal.workout", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "vo minh moi sinh 3 thang muon giam can thi an kieu gi cho an toan", "label": "mixed", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "Chạy bộ buổi tối có bị mất ngủ không?", "label": "knowledge.exercise", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "xóa canh khổ qua khỏi thực đơn tuần này đi, mình nuốt ko nổi", "label": "personal.menu", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "Ngày nào cũng chỉ có tầm 40k cho bữa trưa thì chọn món gì cho đủ đạm?", "label": "mixed", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "mon yeu thich cua minh gom nhung gi v", "label": "personal.favorites", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "hít đất mỗi ngày đc ko hay phải có ngày nghỉ", "label": "knowledge.exercise", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "cái kia sao rồi", "label": "ambiguous", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "ba mình huyết áp cao mà mê đồ mặn, khuyên sao cho ổng chịu bớt đây", "label": "mixed", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "Một tô phở bò cỡ bao nhiêu calo z", "label": "personal.recipe", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "đổi mục tiêu trong hồ sơ từ tăng cơ sang giảm mỡ giúp mình", "label": "personal.profile", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "e hay buon ngu luc chay don buoi chieu, an trua sao cho do", "label": "mixed", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "whey uong luc nao thi tot", "label": "knowledge.nutrition", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "Bữa tối nay nhiều dầu mỡ quá, đổi món khác nhẹ hơn giúp mình nhé.", "label": "personal.menu", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "Tối nay đá banh mấy giờ đá vậy bạn?", "label": "out_of_scope", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "Nhịn ăn sáng có giảm mỡ bụng được không hay chỉ mệt thêm?", "label": "knowledge.nutrition", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "thằng em mình 16t ốm nhom muốn tăng cân thì ăn thêm gì", "label": "mixed", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "bo bai squat trong lich tap hom nay nha, dau goi qua", "label": "personal.workout", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "chạy xe ngoài nắng cả ngày thì nên uống bn nước", "label": "mixed", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
+{"text": "ok cảm ơn bạn nhiều nha", "label": "chitchat", "split": "test", "source": "ai_v4_3", "label_status": "reviewed"}
