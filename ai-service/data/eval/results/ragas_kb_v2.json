@@ -1,0 +1,616 @@
+{
+  "meta": {
+    "date": "2026-12-25 17:33",
+    "collection": "nutrition_kb_v2",
+    "embed_model": "BAAI/bge-m3",
+    "provider": "ollama",
+    "answer_model": "qwen2.5:7b-instruct",
+    "judge_model": "llama3.1:8b",
+    "runs": 3,
+    "top_k": 5,
+    "hybrid": "unaccented",
+    "n_questions": 60,
+    "n_scored": 55,
+    "n_no_context": 5,
+    "platform": "macOS-26.3.1-arm64-arm-64bit",
+    "retrieve_ms_mean": 984.5267,
+    "questions_file": "/Users/user/Desktop/PLS/github-personal/nutrition-system/ai-service/data/eval/ragas_qa.jsonl"
+  },
+  "summary": {
+    "answer_relevancy": {
+      "mean": 0.7001,
+      "run_means": [
+        0.68,
+        0.689,
+        0.7423
+      ],
+      "run_sd": 0.0275,
+      "n_scored": 53
+    },
+    "context_recall": {
+      "mean": 0.9051,
+      "run_means": [
+        0.9051,
+        0.9067,
+        0.9017
+      ],
+      "run_sd": 0.0021,
+      "n_scored": 55
+    },
+    "faithfulness": {
+      "mean": 0.7964,
+      "run_means": [
+        0.7919,
+        0.7894,
+        0.7946
+      ],
+      "run_sd": 0.0021,
+      "n_scored": 54
+    },
+    "llm_context_precision_with_reference": {
+      "mean": 0.8671,
+      "run_means": [
+        0.8475,
+        0.8689,
+        0.8533
+      ],
+      "run_sd": 0.009,
+      "n_scored": 52
+    }
+  },
+  "by_topic": {
+    "acsm": {
+      "n": 5,
+      "answer_relevancy": 0.4949,
+      "context_recall": 0.9,
+      "faithfulness": 0.4667,
+      "llm_context_precision_with_reference": 0.45
+    },
+    "hhs": {
+      "n": 11,
+      "answer_relevancy": 0.8098,
+      "context_recall": 0.9697,
+      "faithfulness": 0.9207,
+      "llm_context_precision_with_reference": 0.961
+    },
+    "moh_vn": {
+      "n": 3,
+      "answer_relevancy": 0.8005,
+      "context_recall": 0.9167,
+      "faithfulness": 0.7103,
+      "llm_context_precision_with_reference": 0.8056
+    },
+    "ods": {
+      "n": 9,
+      "answer_relevancy": 0.693,
+      "context_recall": 0.8889,
+      "faithfulness": 0.8509,
+      "llm_context_precision_with_reference": 0.837
+    },
+    "qa": {
+      "n": 11,
+      "answer_relevancy": 0.7428,
+      "context_recall": 0.8073,
+      "faithfulness": 0.822,
+      "llm_context_precision_with_reference": 0.8837
+    },
+    "who": {
+      "n": 10,
+      "answer_relevancy": 0.6883,
+      "context_recall": 0.8981,
+      "faithfulness": 0.73,
+      "llm_context_precision_with_reference": 0.9657
+    },
+    "who_factsheet": {
+      "n": 2,
+      "answer_relevancy": 0.4244,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 1.0
+    },
+    "who_obesity": {
+      "n": 4,
+      "answer_relevancy": 0.6832,
+      "context_recall": 1.0,
+      "faithfulness": 0.8333,
+      "llm_context_precision_with_reference": 0.9556
+    }
+  },
+  "per_question": [
+    {
+      "question": "Phụ nữ mang thai 3 tháng cuối cần bao nhiêu đơn vị đạm?",
+      "topic": "qa",
+      "style": null,
+      "answer_relevancy": 0.0,
+      "context_recall": 0.0,
+      "faithfulness": 0.5,
+      "llm_context_precision_with_reference": 0.0
+    },
+    {
+      "question": "Chính phủ có thể làm gì để thúc đẩy chế độ ăn lành mạnh?",
+      "topic": "qa",
+      "style": null,
+      "answer_relevancy": null,
+      "context_recall": 0.75,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Đồ uống có đường gây hại gì?",
+      "topic": "qa",
+      "style": null,
+      "answer_relevancy": 0.8481,
+      "context_recall": 1.0,
+      "faithfulness": 0.875,
+      "llm_context_precision_with_reference": 0.8333
+    },
+    {
+      "question": "Người trưởng thành nên ăn bao nhiêu protein mỗi ngày?",
+      "topic": "qa",
+      "style": null,
+      "answer_relevancy": 0.9627,
+      "context_recall": 0.1304,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 0.8875
+    },
+    {
+      "question": "Một ngày nên ăn tối đa bao nhiêu muối?",
+      "topic": "qa",
+      "style": null,
+      "answer_relevancy": 0.8638,
+      "context_recall": 1.0,
+      "faithfulness": 0.5,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Thiếu vi chất dinh dưỡng có thể gây những vấn đề gì?",
+      "topic": "qa",
+      "style": null,
+      "answer_relevancy": 0.7099,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Rau quả màu đỏ giàu chất gì?",
+      "topic": "qa",
+      "style": null,
+      "answer_relevancy": 0.8162,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Chỉ số BMI từ bao nhiêu thì gọi là béo?",
+      "topic": "qa",
+      "style": "doi_thuong",
+      "answer_relevancy": 0.8026,
+      "context_recall": 1.0,
+      "faithfulness": 0.6667,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Mẹ tôi lớn tuổi, bài tập nào giúp bà đỡ té ngã?",
+      "topic": "qa",
+      "style": "gian_tiep",
+      "answer_relevancy": 0.7505,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Phụ nữ mang thai cần lưu ý gì khi tập thể dục?",
+      "topic": "qa",
+      "style": null,
+      "answer_relevancy": 0.7577,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "WHO khuyến nghị giới hạn đường tự do dưới bao nhiêu phần trăm năng lượng?",
+      "topic": "qa",
+      "style": null,
+      "answer_relevancy": 0.9165,
+      "context_recall": 1.0,
+      "faithfulness": 0.5,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Người trên 65 tuổi cần tập thêm loại bài tập gì để phòng ngã?",
+      "topic": "who",
+      "style": "goc",
+      "answer_relevancy": 0.7011,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 0.8875
+    },
+    {
+      "question": "Người mắc bệnh mạn tính như tăng huyết áp có cần vận động theo khuyến nghị không?",
+      "topic": "who",
+      "style": "goc",
+      "answer_relevancy": 0.8471,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Người khuyết tật trưởng thành nên vận động bao nhiêu?",
+      "topic": "who",
+      "style": "goc",
+      "answer_relevancy": 0.7727,
+      "context_recall": 0.0733,
+      "faithfulness": 0.8,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Ngồi nhiều có hại gì, WHO khuyên gì về thời gian ngồi một chỗ?",
+      "topic": "who",
+      "style": "goc",
+      "answer_relevancy": 0.845,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Theo WHO, người trưởng thành cần vận động cường độ vừa bao nhiêu phút mỗi tuần?",
+      "topic": "who",
+      "style": "goc",
+      "answer_relevancy": 0.8817,
+      "context_recall": 1.0,
+      "faithfulness": 0.6667,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "tre em 5 den 17 tuoi can van dong bao nhieu phut moi ngay",
+      "topic": "who",
+      "style": "khong_dau",
+      "answer_relevancy": 0.5297,
+      "context_recall": 1.0,
+      "faithfulness": 0.4167,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Ông tôi 70 tuổi, mỗi tuần nên tập thăng bằng mấy ngày?",
+      "topic": "who",
+      "style": "gian_tiep",
+      "answer_relevancy": 0.7449,
+      "context_recall": 1.0,
+      "faithfulness": 0.75,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Người lớn nên tập các bài tăng cường cơ bắp mấy ngày mỗi tuần?",
+      "topic": "who",
+      "style": "goc",
+      "answer_relevancy": 0.7191,
+      "context_recall": 1.0,
+      "faithfulness": 0.6667,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Con tôi 10 tuổi thì mỗi ngày nên chạy nhảy, chơi thể thao bao lâu?",
+      "topic": "who",
+      "style": "gian_tiep",
+      "answer_relevancy": 0.237,
+      "context_recall": 1.0,
+      "faithfulness": 0.5,
+      "llm_context_precision_with_reference": 0.8042
+    },
+    {
+      "question": "Phụ nữ mang thai nên vận động bao nhiêu phút mỗi tuần?",
+      "topic": "who",
+      "style": "goc",
+      "answer_relevancy": 0.6047,
+      "context_recall": 0.908,
+      "faithfulness": 0.5,
+      "llm_context_precision_with_reference": null
+    },
+    {
+      "question": "Vận động thường xuyên mang lại lợi ích gì cho người lớn?",
+      "topic": "who_factsheet",
+      "style": "doi_thuong",
+      "answer_relevancy": 0.8488,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Bao nhiêu phần trăm người trưởng thành trên thế giới không vận động đủ?",
+      "topic": "who_factsheet",
+      "style": "goc",
+      "answer_relevancy": 0.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Tập bao nhiêu set mỗi tuần thì tăng kích thước cơ (phì đại cơ) tốt hơn?",
+      "topic": "acsm",
+      "style": "goc",
+      "answer_relevancy": 0.3863,
+      "context_recall": 1.0,
+      "faithfulness": 0.75,
+      "llm_context_precision_with_reference": 0.3333
+    },
+    {
+      "question": "Nên tập bài sức mạnh ở đầu hay cuối buổi tập?",
+      "topic": "acsm",
+      "style": "goc",
+      "answer_relevancy": 0.8027,
+      "context_recall": 0.5,
+      "faithfulness": 0.0,
+      "llm_context_precision_with_reference": 0.0
+    },
+    {
+      "question": "Tập tạ có cần tập tới mức kiệt sức (tập đến failure) mới hiệu quả không?",
+      "topic": "acsm",
+      "style": "doi_thuong",
+      "answer_relevancy": 0.6405,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Tập kháng lực có giúp cải thiện thăng bằng và tốc độ đi bộ không?",
+      "topic": "acsm",
+      "style": "goc",
+      "answer_relevancy": 0.6452,
+      "context_recall": 1.0,
+      "faithfulness": 0.25,
+      "llm_context_precision_with_reference": 0.9167
+    },
+    {
+      "question": "Bài tập tăng cường xương là gì, ví dụ như thế nào?",
+      "topic": "hhs",
+      "style": "goc",
+      "answer_relevancy": 0.7715,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 0.8042
+    },
+    {
+      "question": "Chạy bộ và nhảy dây là hoạt động cường độ gì?",
+      "topic": "hhs",
+      "style": "goc",
+      "answer_relevancy": 0.7371,
+      "context_recall": 1.0,
+      "faithfulness": 0.75,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Tăng mức tập luyện từ từ như thế nào để tránh chấn thương?",
+      "topic": "hhs",
+      "style": "goc",
+      "answer_relevancy": null,
+      "context_recall": 1.0,
+      "faithfulness": 0.6792,
+      "llm_context_precision_with_reference": null
+    },
+    {
+      "question": "Tôi đeo đồng hồ đếm bước, nên đặt mục tiêu số bước mỗi ngày thế nào?",
+      "topic": "hhs",
+      "style": "gian_tiep",
+      "answer_relevancy": 0.8301,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Tập yoga hay thái cực quyền có được tính là vận động không?",
+      "topic": "hhs",
+      "style": "goc",
+      "answer_relevancy": 0.741,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Không khí ô nhiễm thì có nên tập thể dục ngoài trời không?",
+      "topic": "hhs",
+      "style": "goc",
+      "answer_relevancy": 0.7951,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Hoạt động thể lực đa thành phần (multicomponent) là gì?",
+      "topic": "hhs",
+      "style": "goc",
+      "answer_relevancy": 0.8574,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Khi nào cần hỏi ý kiến bác sĩ trước khi bắt đầu tập thể dục?",
+      "topic": "hhs",
+      "style": "goc",
+      "answer_relevancy": 0.7007,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Hoạt động aerobic gồm những thành phần nào (tần suất, cường độ, thời gian)?",
+      "topic": "hhs",
+      "style": "goc",
+      "answer_relevancy": 0.8205,
+      "context_recall": 1.0,
+      "faithfulness": 0.7778,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Talk test (thử nói chuyện khi tập) là gì?",
+      "topic": "hhs",
+      "style": "goc",
+      "answer_relevancy": 0.9014,
+      "context_recall": 0.6667,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Người chưa tập bao giờ thì nên bắt đầu vận động thế nào?",
+      "topic": "hhs",
+      "style": "doi_thuong",
+      "answer_relevancy": 0.9434,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 0.8056
+    },
+    {
+      "question": "Đang tập mà thấy chóng mặt, đau ngực thì phải làm sao?",
+      "topic": "moh_vn",
+      "style": "gian_tiep",
+      "answer_relevancy": 0.7964,
+      "context_recall": 1.0,
+      "faithfulness": 0.6667,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Khi tập luyện cần uống nước và bổ sung điện giải thế nào?",
+      "topic": "moh_vn",
+      "style": "goc",
+      "answer_relevancy": 0.7015,
+      "context_recall": 1.0,
+      "faithfulness": 0.7143,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Trẻ dưới 5 tuổi cần vận động bao nhiêu mỗi ngày?",
+      "topic": "moh_vn",
+      "style": "goc",
+      "answer_relevancy": 0.9037,
+      "context_recall": 0.75,
+      "faithfulness": 0.75,
+      "llm_context_precision_with_reference": 0.4167
+    },
+    {
+      "question": "Người ăn chay trường có dễ thiếu vitamin B12 không?",
+      "topic": "ods",
+      "style": "goc",
+      "answer_relevancy": 0.7588,
+      "context_recall": 1.0,
+      "faithfulness": 0.6667,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Phụ nữ mang thai bổ sung axit folic để phòng bệnh gì cho thai nhi?",
+      "topic": "ods",
+      "style": "dien_dat_lai",
+      "answer_relevancy": 0.8463,
+      "context_recall": 1.0,
+      "faithfulness": 0.5,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Thực phẩm chức năng giảm cân có thật sự hiệu quả không?",
+      "topic": "ods",
+      "style": "doi_thuong",
+      "answer_relevancy": 0.4387,
+      "context_recall": 1.0,
+      "faithfulness": 0.8333,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Kẽm có nhiều trong những thực phẩm nào?",
+      "topic": "ods",
+      "style": "goc",
+      "answer_relevancy": 0.6845,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 0.25
+    },
+    {
+      "question": "Vì sao ephedra bị cấm trong thực phẩm chức năng?",
+      "topic": "ods",
+      "style": "goc",
+      "answer_relevancy": 0.7915,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Magie có lợi gì cho người bị tiểu đường tuýp 2?",
+      "topic": "ods",
+      "style": "goc",
+      "answer_relevancy": 0.6469,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Omega-3 có nhiều trong những loại thực phẩm nào?",
+      "topic": "ods",
+      "style": "goc",
+      "answer_relevancy": 0.9426,
+      "context_recall": 1.0,
+      "faithfulness": 0.6582,
+      "llm_context_precision_with_reference": 0.95
+    },
+    {
+      "question": "Creatine có giúp tăng sức mạnh cơ bắp không?",
+      "topic": "ods",
+      "style": "goc",
+      "answer_relevancy": 0.3761,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "WHO có khuyến nghị dùng thuốc giảm cân cho trẻ em béo phì không?",
+      "topic": "who_obesity",
+      "style": "doi_thuong",
+      "answer_relevancy": 0.3073,
+      "context_recall": 1.0,
+      "faithfulness": 0.3333,
+      "llm_context_precision_with_reference": null
+    },
+    {
+      "question": "Can thiệp đa thành phần cho trẻ béo phì gồm những gì?",
+      "topic": "who_obesity",
+      "style": "goc",
+      "answer_relevancy": 0.8395,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "WHO khuyến nghị chế độ ăn như thế nào cho trẻ béo phì trên 2 tuổi?",
+      "topic": "who_obesity",
+      "style": "goc",
+      "answer_relevancy": 0.8635,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 0.8667
+    },
+    {
+      "question": "Phẫu thuật giảm béo ở thanh thiếu niên được WHO nhìn nhận ra sao?",
+      "topic": "who_obesity",
+      "style": "goc",
+      "answer_relevancy": 0.7225,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 1.0
+    },
+    {
+      "question": "Muốn tăng sức bật (power) thì nên dùng mức tạ như thế nào?",
+      "topic": "acsm",
+      "style": "goc",
+      "answer_relevancy": 0.0,
+      "context_recall": 1.0,
+      "faithfulness": 0.3333,
+      "llm_context_precision_with_reference": 0.0
+    },
+    {
+      "question": "Bổ sung vitamin D có giúp cải thiện chức năng cơ không?",
+      "topic": "ods",
+      "style": "goc",
+      "answer_relevancy": 0.7512,
+      "context_recall": 0.0,
+      "faithfulness": 1.0,
+      "llm_context_precision_with_reference": 0.3333
+    }
+  ]
+}
