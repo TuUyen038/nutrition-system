@@ -790,6 +790,7 @@ async function _searchIngredients(args) {
         carbs: i.nutrition?.carbs,
         fat: i.nutrition?.fat,
         fiber: i.nutrition?.fiber,
+        sugar: i.nutrition?.sugar,
       },
     }));
 

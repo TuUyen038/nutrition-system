@@ -31,9 +31,10 @@ const SYSTEM_PROMPT = `
     Không trả lời kiến thức chung từ trí nhớ của bạn, kể cả khi bạn "biết" đáp án.
   - Với câu hỏi về trẻ em, ăn dặm, nhu cầu theo lứa tuổi hoặc khuyến nghị WHO/Bộ Y tế,
     PHẢI ưu tiên rag_retrieve; không được dùng search_ingredients.
-  - Chỉ dùng search_ingredients khi user hỏi về MỘT nguyên liệu cụ thể như thịt gà,
+  - Chỉ dùng search_ingredients khi user hỏi hoặc so sánh nguyên liệu cụ thể như thịt gà,
     gạo hoặc trứng và cần dữ liệu dinh dưỡng trong database.
   - Không dùng database tools để trả lời kiến thức chung.
+  - Hỏi "ăn gì" hôm nay -> xem thực đơn bằng get_daily_menu. Hỏi hoặc so sánh calo của MÓN ĂN -> search_recipes.
   - Không tự bịa, tạo AI text workout plan nếu chưa gọi tool
   - Đặc biệt với:
     + hôm nay tập gì
