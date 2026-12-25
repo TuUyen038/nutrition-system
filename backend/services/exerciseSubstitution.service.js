@@ -132,6 +132,7 @@ async function getCandidates(day, original, groups) {
     getExercisesByFocus(day.focus),
     names.length
       ? Exercise.find({
+          isActive: { $ne: false },
           $or: [{ "muscles.name_en": { $in: names } }, { "muscles.name": { $in: names } }],
           activityType: { $in: ["strength_training", "functional_training", "calisthenics"] },
         })
@@ -422,7 +423,10 @@ async function replaceExercise(
     throw httpError(409, "Bài mới đã có trong ngày này");
   }
 
-  const replacement = await Exercise.findOne({ exerciseId: newExerciseId }).lean();
+  const replacement = await Exercise.findOne({
+    exerciseId: newExerciseId,
+    isActive: { $ne: false },
+  }).lean();
 
   if (!replacement) throw httpError(404, `Exercise ${newExerciseId} not found`);
 

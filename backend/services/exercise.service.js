@@ -107,8 +107,11 @@ async function importExercisesFromWger() {
   }
 }
 
+// Documents created before isActive existed have no value: treat as active.
+const ACTIVE_FILTER = Object.freeze({ isActive: { $ne: false } });
+
 async function findExercises(filters = {}) {
-  const query = {};
+  const query = filters.includeInactive ? {} : { ...ACTIVE_FILTER };
 
   if (filters.search && String(filters.search).trim()) {
     const search = String(filters.search).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -171,16 +174,39 @@ async function createExercise(exerciseData) {
   return exercise.toObject();
 }
 
+/**
+ * Returns { before, after } (before is used for the audit log), or null when
+ * the exercise does not exist. Setting isActive: true restores a soft-deleted
+ * exercise and clears deletedAt.
+ */
 async function updateExercise(exerciseId, exerciseData) {
-  return Exercise.findOneAndUpdate(
+  const update = { ...exerciseData };
+  if (update.isActive === true) update.deletedAt = null;
+  if (update.isActive === false) update.deletedAt = new Date();
+
+  const before = await Exercise.findOne({ exerciseId }).lean();
+  if (!before) return null;
+  const after = await Exercise.findOneAndUpdate(
     { exerciseId },
-    { $set: exerciseData },
+    { $set: update },
     { new: true, runValidators: true },
   ).lean();
+  return after ? { before, after } : null;
 }
 
+/**
+ * Soft delete: hides the exercise from lists, search and recommendations but
+ * keeps the document, so plans and history that reference it still resolve.
+ * Returns { before, after }, or null when there is no active exercise.
+ */
 async function deleteExercise(exerciseId) {
-  return Exercise.findOneAndDelete({ exerciseId }).lean();
+  const before = await Exercise.findOneAndUpdate(
+    { exerciseId, ...ACTIVE_FILTER },
+    { $set: { isActive: false, deletedAt: new Date() } },
+    { new: false },
+  ).lean();
+  if (!before) return null;
+  return { before, after: { ...before, isActive: false } };
 }
 
 /**
@@ -198,6 +224,7 @@ async function getExercisesByIds(ids) {
 }
 
 module.exports = {
+  ACTIVE_FILTER,
   importExercisesFromWger,
   findExercises,
   getAllExercises,

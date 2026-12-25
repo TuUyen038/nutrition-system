@@ -124,6 +124,7 @@ async function getExercisesByFocus(focus) {
   ].map((name) => new RegExp(`^${name}$`, "i"));
 
   let exercises = await Exercise.find({
+    isActive: { $ne: false },
     $or: [
       {
         "muscles.name_en": {
@@ -149,6 +150,7 @@ async function getExercisesByFocus(focus) {
 
   if (!exercises.length) {
     exercises = await Exercise.find({
+      isActive: { $ne: false },
       activityType: "strength_training",
     })
       .limit(20)

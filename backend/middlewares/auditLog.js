@@ -117,16 +117,20 @@ function auditRequest(action, resourceType) {
     res.once("finish", () => {
       const statusCode = res.statusCode;
       const success = statusCode >= 200 && statusCode < 400;
-      const candidateId = req.params?.id || req.params?.planId || req.params?.recipeId;
-      const resourceId = /^[a-f\d]{24}$/i.test(String(candidateId || "")) ? candidateId : null;
+      // Controllers may fill res.locals.audit with the real ObjectId and a
+      // before/after snapshot (e.g. resources addressed by a numeric id).
+      const audit = res.locals?.audit || {};
+      const candidateId = audit.resourceId || req.params?.id || req.params?.planId || req.params?.recipeId;
+      const resourceId = /^[a-f\d]{24}$/i.test(String(candidateId || "")) ? String(candidateId) : null;
+      const requestData = req.body && Object.keys(req.body).length ? req.body : null;
 
       void logAction(
         req,
         action || ACTION_BY_METHOD[req.method] || "UPDATE",
         resourceType,
         resourceId,
-        null,
-        req.body && Object.keys(req.body).length ? req.body : null,
+        audit.oldData || null,
+        audit.newData || requestData,
         success ? req.body?.reason : `HTTP ${statusCode}`,
         null,
         null,
