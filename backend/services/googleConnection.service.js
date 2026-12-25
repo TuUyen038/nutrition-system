@@ -1,5 +1,6 @@
 const GoogleConnection = require("../models/GoogleConnection");
 const googleOAuthService = require("./googleOAuth.service");
+const { encrypt, decrypt } = require("../utils/tokenCrypto");
 
 // Refresh a bit before the real expiry so a request never starts
 // with a token that dies halfway.
@@ -38,7 +39,8 @@ async function handleOAuthCallback({ code, state }) {
   const scopes = googleOAuthService.parseScopes(tokens.scope);
 
   const update = {
-    accessToken: tokens.access_token,
+    // Tokens are stored encrypted (AES-256-GCM, utils/tokenCrypto.js).
+    accessToken: encrypt(tokens.access_token),
     tokenExpiry: tokens.expiry_date ? new Date(tokens.expiry_date) : null,
     scopes,
     status: "active",
@@ -48,7 +50,7 @@ async function handleOAuthCallback({ code, state }) {
   // Google only sends refresh_token on consent. If it is missing,
   // keep the one already stored instead of overwriting it with null.
   if (tokens.refresh_token) {
-    update.refreshToken = tokens.refresh_token;
+    update.refreshToken = encrypt(tokens.refresh_token);
   }
 
   const connection = await GoogleConnection.findOneAndUpdate(
@@ -106,7 +108,7 @@ async function getConnectionStatus(userId) {
  * Refreshed tokens are written back to MongoDB.
  */
 async function getAuthorizedClient(userId) {
-  const connection = await GoogleConnection.findOne({ userId });
+  const connection = await GoogleConnection.findOne({ userId }).select("+accessToken +refreshToken");
 
   if (!connection) {
     const error = new Error("Google Health is not connected");
@@ -121,10 +123,12 @@ async function getAuthorizedClient(userId) {
   }
 
   const client = googleOAuthService.createOAuthClient();
+  const accessToken = decrypt(connection.accessToken);
+  const refreshToken = decrypt(connection.refreshToken);
 
   client.setCredentials({
-    access_token: connection.accessToken,
-    refresh_token: connection.refreshToken || undefined,
+    access_token: accessToken,
+    refresh_token: refreshToken || undefined,
     expiry_date: connection.tokenExpiry ? connection.tokenExpiry.getTime() : undefined,
   });
 
@@ -133,8 +137,8 @@ async function getAuthorizedClient(userId) {
     try {
       const update = {};
 
-      if (tokens.access_token) update.accessToken = tokens.access_token;
-      if (tokens.refresh_token) update.refreshToken = tokens.refresh_token;
+      if (tokens.access_token) update.accessToken = encrypt(tokens.access_token);
+      if (tokens.refresh_token) update.refreshToken = encrypt(tokens.refresh_token);
       if (tokens.expiry_date) update.tokenExpiry = new Date(tokens.expiry_date);
 
       await GoogleConnection.updateOne({ userId }, { $set: update });
@@ -146,7 +150,7 @@ async function getAuthorizedClient(userId) {
   const expiresAt = connection.tokenExpiry ? connection.tokenExpiry.getTime() : 0;
 
   if (expiresAt - Date.now() < TOKEN_REFRESH_MARGIN_MS) {
-    if (!connection.refreshToken) {
+    if (!refreshToken) {
       await markRevoked(userId);
       const error = new Error("Google access token expired and no refresh token is stored, please connect again");
       error.code = "GOOGLE_TOKEN_REVOKED";
@@ -185,15 +189,16 @@ async function markRevoked(userId) {
  * Health data already synced is kept: it is still the user's real history.
  */
 async function disconnect(userId) {
-  const connection = await GoogleConnection.findOne({ userId });
+  const connection = await GoogleConnection.findOne({ userId }).select("+accessToken +refreshToken");
 
   if (!connection) {
     return { disconnected: false };
   }
 
-  const tokenToRevoke = connection.refreshToken || connection.accessToken;
-
   try {
+    // Inside the try: a token that cannot be decrypted (key rotated) must
+    // not block the local cleanup below.
+    const tokenToRevoke = decrypt(connection.refreshToken) || decrypt(connection.accessToken);
     const client = googleOAuthService.createOAuthClient();
     await client.revokeToken(tokenToRevoke);
   } catch (err) {

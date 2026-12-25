@@ -1,6 +1,7 @@
 const dayjs = require("dayjs");
 const customParseFormat = require("dayjs/plugin/customParseFormat");
 const GoogleHealthData = require("../models/GoogleHealthData");
+const User = require("../models/User");
 const googleConnectionService = require("./googleConnection.service");
 const googleOAuthService = require("./googleOAuth.service");
 const googleHealthApi = require("./googleHealthApi.client");
@@ -216,6 +217,8 @@ async function syncMockHealthData(userId, payload = {}) {
       setDefaultsOnInsert: true,
     }
   ).lean();
+
+  await updateUserHealthSummary(userId, "google_health_mock");
 
   console.log("[Google Health] MongoDB       : UPSERT SUCCESS");
   console.log(
@@ -450,6 +453,7 @@ async function syncGoogleHealthData(userId, { from, to, debug = false } = {}) {
   }
 
   await googleConnectionService.markSynced(userId);
+  await updateUserHealthSummary(userId, "google_health");
 
   console.log(
     `[Google Health] Synced ${syncedDates.length} day(s) for user ${userId}`,
@@ -545,7 +549,52 @@ async function getActivitySummary(userId, days = 7) {
   };
 }
 
+/**
+ * Rewrites User.healthSummary from the last 7 days in GoogleHealthData.
+ * Called after every sync. Never throws: a failed summary must not turn a
+ * successful sync into an error (the daily series is already saved, and
+ * the next sync rebuilds the summary).
+ */
+async function updateUserHealthSummary(userId, source = "google_health") {
+  try {
+    const summary = await getActivitySummary(userId, 7);
+    const { metrics, daily } = summary;
+
+    const withLevels = daily.filter(
+      (day) => day.moderateMinutes !== null || day.vigorousMinutes !== null
+    );
+    const moderateVigorousMinutes = withLevels.length
+      ? withLevels.reduce(
+          (total, day) => total + (day.moderateMinutes || 0) + (day.vigorousMinutes || 0),
+          0
+        )
+      : null;
+
+    const healthSummary = {
+      windowDays: summary.days,
+      from: summary.from,
+      to: summary.to,
+      avgSteps: metrics.steps?.avg ?? null,
+      avgActiveMinutes: metrics.activeMinutes?.avg ?? null,
+      moderateVigorousMinutes,
+      avgSleepMinutes: metrics.sleepMinutes?.avg ?? null,
+      avgCaloriesBurned: metrics.caloriesBurned?.avg ?? null,
+      daysWithData: Math.round(summary.coverage * summary.days),
+      coverage: summary.coverage,
+      source,
+      lastSyncedAt: new Date(),
+    };
+
+    await User.updateOne({ _id: userId }, { $set: { healthSummary } });
+    return healthSummary;
+  } catch (error) {
+    console.error("[Google Health] Failed to update user health summary:", error.message);
+    return null;
+  }
+}
+
 module.exports = {
+  updateUserHealthSummary,
   syncGoogleHealthData,
   syncMockHealthData,
   getActivitySummary,
