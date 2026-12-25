@@ -636,7 +636,11 @@ const RAG_TOOL = {
     properties: {
       query: {
         type: "string",
-        description: "Câu hỏi đầy đủ cần tìm trong kho kiến thức",
+        description:
+          "Câu hỏi đầy đủ cần tìm trong kho kiến thức, LUÔN viết bằng tiếng Việt CÓ DẤU đầy đủ. " +
+          "Nếu user gõ không dấu, viết tắt hoặc sai chính tả thì viết lại có dấu, đúng chính tả trước khi tìm " +
+          "(VD: \"nguoi cao tuoi can bao nhieu canxi\" -> \"Người cao tuổi cần bao nhiêu canxi mỗi ngày?\"). " +
+          "Giữ nguyên ý, đối tượng (trẻ em, bà bầu, người cao tuổi...) và con số của user; không thêm ý mới.",
       },
       top_k: {
         type: "number",

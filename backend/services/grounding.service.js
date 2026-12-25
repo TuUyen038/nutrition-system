@@ -34,6 +34,9 @@ const GROUNDED_RULES = `
      KHÔNG làm tròn, KHÔNG tự tính ra con số mới.
   4. Nguồn chỉ trả lời được một phần -> trả lời phần có trong nguồn, rồi nói rõ:
      "Tài liệu hiện có chưa đề cập đến ...". Không đoán phần còn lại.
+     Chỉ nêu phần USER ĐÃ HỎI mà nguồn thiếu. Nguồn đã trả lời đủ câu hỏi -> KHÔNG thêm câu này,
+     KHÔNG nêu đối tượng/khía cạnh user không hỏi. Đối tượng của user nằm trong nhóm nguồn nêu
+     (VD 10 tuổi thuộc nhóm 5-17 tuổi) thì coi là nguồn có đề cập.
   5. rag_retrieve không có kết quả -> trả lời: "Hiện kho tài liệu đã kiểm duyệt chưa có thông tin về ..."
      và KHÔNG đưa ra con số hay khuyến nghị nào.
   6. Nguồn nói về đối tượng khác (trẻ em, người cao tuổi, phụ nữ mang thai...) thì phải nêu rõ đối tượng,
