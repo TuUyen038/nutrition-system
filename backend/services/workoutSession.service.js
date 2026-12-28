@@ -215,6 +215,7 @@ async function startWorkout({
   planId,
   day,
   exerciseId,
+  force = false,
 }) {
   const now = new Date();
   const dayNumber = Number(day);
@@ -229,7 +230,38 @@ async function startWorkout({
     });
 
   if (active) {
-    throw httpError(409, "Workout session already active");
+    const sameExercise =
+      String(active.planId) === String(planId) &&
+      active.day === dayNumber &&
+      active.exerciseId === exerciseNumber;
+
+    // Same exercise still open (app closed, screen left...): resume it
+    // instead of blocking the user until it goes stale.
+    if (sameExercise) {
+      return { ...active.toObject(), resumed: true };
+    }
+
+    if (!force) {
+      const error = httpError(
+        409,
+        `Bạn đang có buổi tập dở: ${active.exerciseName || "bài tập khác"} (ngày ${active.day}).`
+      );
+      error.code = "SESSION_ACTIVE";
+      error.details = {
+        sessionId: active._id,
+        day: active.day,
+        exerciseId: active.exerciseId,
+        exerciseName: active.exerciseName,
+      };
+      throw error;
+    }
+
+    // force: the user chose to drop the unfinished session.
+    active.endTime = now;
+    active.completed = false;
+    active.skipped = true;
+    active.userFeedback = "closed: replaced by a new session";
+    await active.save();
   }
 
   const plan =
