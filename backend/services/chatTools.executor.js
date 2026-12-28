@@ -24,6 +24,7 @@ const workoutPlanService = require("./workoutPlan.service");
 const fitnessPlanService = require("./fitnessPlan.service");
 const ragClient = require("./ragClient.service");
 const { SourceRegistry, formatSourceBlock } = require("./grounding.service");
+const { selectNearChunks } = require("./evidence.service");
 const activityGuidelineService = require("./activityGuideline.service");
 // Helper: lấy ngày hôm nay dạng YYYY-MM-DD theo giờ VN
 function getTodayVN() {
@@ -199,7 +200,17 @@ async function _retrieveRag(args = {}, ctx = {}) {
   registry.ragCalled = true;
 
   const result = await ragClient.retrieve(query, topK);
-  const chunks = (result.chunks || []).filter((chunk) => chunk.relevant !== false);
+  let chunks = (result.chunks || []).filter((chunk) => chunk.relevant !== false);
+
+  // Không có chunk nào đạt ngưỡng: thử các chunk "gần đủ", chỉ giữ chunk có câu gốc trả lời được câu hỏi
+  const nearOnly = !chunks.length;
+  if (nearOnly) {
+    chunks = await selectNearChunks({
+      askText: ctx.askText,
+      question: query,
+      chunks: (result.chunks || []).filter((chunk) => chunk.near),
+    });
+  }
 
   if (!chunks.length) {
     return {
@@ -223,6 +234,11 @@ async function _retrieveRag(args = {}, ctx = {}) {
     // Không gửi lại toàn bộ metadata chunk cho Gemini: nội dung đã nằm trong summary
     data: { citations },
     summary:
+      (nearOnly
+        ? "Các đoạn này chỉ GẦN liên quan. Chỉ trả lời dựa trên các câu gốc sau, không suy rộng thêm:\n" +
+          chunks.map((chunk, i) => `- [${ids[i]}] "${chunk.quote}"`).join("\n") +
+          "\n\n"
+        : "") +
       `Tìm thấy ${sources.length} đoạn tài liệu đã kiểm duyệt (mã ${ids.join(", ")}). ` +
       "Chỉ trả lời bằng thông tin trong các đoạn dưới đây, chép đúng số liệu, " +
       "mỗi câu có số liệu/khuyến nghị kết thúc bằng mã nguồn [Sx]:\n\n" +

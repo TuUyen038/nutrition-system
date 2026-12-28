@@ -418,6 +418,15 @@ async function _runGeminiWithTools(
     sources = new SourceRegistry();
     personalTexts = [];
 
+    // Lượt hỏi phụ để kiểm chứng câu gốc, không nằm trong phiên chat
+    const askText = async (prompt) =>
+      (
+        await model.generateContent({
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0, responseMimeType: "application/json" },
+        })
+      ).response.text();
+
     let result = await chat.sendMessage(finalPrompt);
 
     for (let step = 0; step < MAX_TOOL_STEPS; step++) {
@@ -441,7 +450,7 @@ async function _runGeminiWithTools(
           console.log(`[Gemini] Tool: ${name}`, args);
 
           try {
-            const toolResult = await executeTool(name, args, userId, { sources });
+            const toolResult = await executeTool(name, args, userId, { sources, askText });
             lastToolResult = toolResult;
             if (name !== "rag_retrieve" && toolResult?.success !== false) {
               // Tool có cả số liệu cá nhân lẫn nguồn tài liệu khai báo riêng phần được dùng không cần [Sx]
@@ -503,6 +512,8 @@ async function _runGeminiWithTools(
             chat,
             text: textPart.text,
             registry: sources,
+            question: userMessage,
+            askText,
             allowedContext: [
               userMessage,
               contextText,

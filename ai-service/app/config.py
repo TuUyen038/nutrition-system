@@ -48,6 +48,9 @@ RERANK_CANDIDATES_PER_LANG = int(os.getenv("RERANK_CANDIDATES_PER_LANG", "10"))
 # Ngưỡng coi một chunk là "liên quan": theo điểm rerank (0-1) hoặc điểm cosine khi tắt rerank
 RELEVANCE_THRESHOLD = float(os.getenv("RELEVANCE_THRESHOLD", "0.3"))
 VECTOR_RELEVANCE_THRESHOLD = float(os.getenv("VECTOR_RELEVANCE_THRESHOLD", "0.77"))
+# Chunk thấp hơn ngưỡng không quá mức này được gắn cờ `near` ("gần đủ"). Chatbot chỉ dùng chúng khi không có chunk nào
+# đạt ngưỡng, và chỉ khi trích được câu gốc có thật (backend/services/evidence.service.js). 0 = tắt.
+RAG_NEAR_DELTA = float(os.getenv("RAG_NEAR_DELTA", "0.05"))
 # Ngưỡng riêng theo ngôn ngữ của chunk (VECTOR_RELEVANCE_THRESHOLD_VI, VECTOR_RELEVANCE_THRESHOLD_EN...),
 # ngôn ngữ không khai báo dùng VECTOR_RELEVANCE_THRESHOLD. Đặt theo gợi ý của scripts/eval_generic.py
 VECTOR_RELEVANCE_THRESHOLDS = _by_lang("VECTOR_RELEVANCE_THRESHOLD_")

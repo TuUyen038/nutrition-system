@@ -3,6 +3,7 @@
 Quy trình (mô phỏng bước trả lời có nguồn của chatbot, backend/services/chatTools.executor.js + grounding.service.js):
   1. Với mỗi câu hỏi: retriever.retrieve(top_k=5), chỉ giữ chunk `relevant` (giống _retrieveRag bên Node).
      Không có chunk nào -> không có ngữ cảnh: ghi nhận riêng, không chấm Ragas.
+     Có --evidence: thêm mức "gần đủ" và bước dò lại câu "chưa đề cập" như backend/services/evidence.service.js.
   2. LLM (mặc định Ollama local) sinh câu trả lời với đúng GROUNDED_RULES + khối nguồn [S1]... như chatbot (bước chọn tool thì bỏ qua).
   3. Ragas chấm bằng một LLM giám khảo (mặc định Ollama local, KHÁC model soạn reference), embedding bge-m3 (cùng model của hệ thống) cho Answer Relevancy.
 Câu trả lời được lưu cache để chạy lại phần chấm không phải sinh lại.
@@ -14,6 +15,7 @@ Ví dụ:
     venv/bin/python scripts/eval_ragas.py --limit 5                      # chạy thử 5 câu
     venv/bin/python scripts/eval_ragas.py --name kb_v2 --runs 3          # chạy đủ, chấm 3 lần lấy trung bình/độ lệch
     venv/bin/python scripts/eval_ragas.py --collection nutrition_kb --name kb_old   # so với kho cũ
+    venv/bin/python scripts/eval_ragas.py --evidence --name kb_v2_evidence   # có mức "gần đủ" + dò lại "chưa đề cập"
     venv/bin/python scripts/eval_ragas.py --reuse-answers --name kb_v2   # dùng lại câu trả lời đã sinh, chỉ chấm lại
 """
 import argparse
@@ -24,13 +26,14 @@ import re
 import statistics
 import sys
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from app import config, embedding, retriever  # noqa: E402
+from app import config, embedding, grounding, retriever  # noqa: E402
+import evidence  # noqa: E402
 import llm_clients  # noqa: E402
 
 RESULTS_DIR = config.EVAL_DIR / "results"
@@ -51,6 +54,8 @@ QUY TẮC TRẢ LỜI TỪ TÀI LIỆU (khi đã gọi rag_retrieve):
    Chỉ nêu phần USER ĐÃ HỎI mà nguồn thiếu. Nguồn đã trả lời đủ câu hỏi -> KHÔNG thêm câu này,
    KHÔNG nêu đối tượng/khía cạnh user không hỏi. Đối tượng của user nằm trong nhóm nguồn nêu
    (VD 10 tuổi thuộc nhóm 5-17 tuổi) thì coi là nguồn có đề cập.
+   Nguồn có nói một phần về ý đó -> nêu phần có, KHÔNG viết là "chưa đề cập". Chỉ liệt kê một số ý trong
+   nhiều ý của nguồn -> viết "Một số ... là", KHÔNG viết là tài liệu chưa đề cập ý khác.
 5. Nguồn nói về đối tượng khác (trẻ em, người cao tuổi, phụ nữ mang thai...) thì phải nêu rõ đối tượng,
    không áp cho user khi không khớp. Các nguồn khác nhau nói khác nhau thì nêu cả hai.
 6. Nguồn tiếng Anh: dịch sang tiếng Việt nhưng giữ nguyên số liệu.
@@ -82,6 +87,10 @@ def generate_answers(rows, args):
     retriever.retrieve("warmup", top_k=1, collection=args.collection, rerank=False)
     if args.provider == "ollama":
         llm_clients.ollama_check([args.answer_model])
+
+    def ask(prompt):
+        return llm_clients.generate(args.provider, args.answer_model, prompt)
+
     out = []
     for i, r in enumerate(rows, 1):
         t0 = time.perf_counter()
@@ -89,6 +98,9 @@ def generate_answers(rows, args):
                                  rerank=False, hybrid=args.hybrid)
         retrieve_ms = (time.perf_counter() - t0) * 1000
         chunks = [c for c in res["chunks"] if c.get("relevant") is not False]
+        near_only = args.evidence and not chunks
+        if near_only:
+            chunks = evidence.select_near_chunks(ask, r["question"], [c for c in res["chunks"] if c.get("near")])
         item = {**r, "retrieve_ms": round(retrieve_ms, 1), "contexts": [c["text"] for c in chunks],
                 "sources": [{"doc_id": c.get("doc_id"), "section": c.get("section")} for c in chunks]}
         if chunks:
@@ -96,8 +108,21 @@ def generate_answers(rows, args):
             prompt = (f"Câu hỏi của người dùng: {r['question']}\n\n"
                       f"Kết quả rag_retrieve: tìm thấy {len(chunks)} đoạn tài liệu đã kiểm duyệt "
                       f"(mã {', '.join(f'S{n}' for n in range(1, len(chunks) + 1))}). "
-                      "Chỉ trả lời bằng thông tin trong các đoạn dưới đây:\n\n" + blocks)
-            item["answer_raw"] = llm_clients.generate(args.provider, args.answer_model, prompt, SYSTEM)
+                      + (evidence.near_note(chunks) if near_only else "")
+                      + "Chỉ trả lời bằng thông tin trong các đoạn dưới đây:\n\n" + blocks)
+            answer = llm_clients.generate(args.provider, args.answer_model, prompt, SYSTEM)
+            if args.evidence:
+                item["near_only"] = near_only
+                item["answer_before"] = answer
+                src = [{"id": f"S{n}", **{k: c.get(k) for k in ("text", "title", "org", "year", "section", "lang")}}
+                       for n, c in enumerate(chunks, 1)]
+                answer, item["not_covered"] = evidence.fix_not_covered(
+                    ask,
+                    lambda p, a=answer: llm_clients.generate(
+                        args.provider, args.answer_model, f"{prompt}\n\nCâu trả lời trước của bạn:\n{a}\n\n{p}", SYSTEM),
+                    lambda text: grounding.verify(text, src, allowed_context=[r["question"]], semantic=False)["passed"],
+                    r["question"], answer, [(s["id"], s["text"]) for s in src])
+            item["answer_raw"] = answer
             item["answer"] = CITATION_RE.sub("", item["answer_raw"]).strip()
         else:
             item["answer_raw"] = item["answer"] = ""
@@ -174,6 +199,8 @@ def main():
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--topics", nargs="*", default=None)
+    ap.add_argument("--evidence", action="store_true",
+                    help='bật mức "gần đủ" và bước dò lại câu "chưa đề cập"')
     ap.add_argument("--reuse-answers", action="store_true", help="dùng lại câu trả lời đã sinh của lần chạy trước (cùng --name)")
     ap.add_argument("--only-reviewed", action="store_true", help="chỉ lấy câu có reference_status=reviewed")
     args = ap.parse_args()
@@ -195,6 +222,10 @@ def main():
 
     scored = [it for it in items if it["contexts"] and it["answer"]]
     no_ctx = len(items) - len(scored)
+    if args.evidence:
+        near = sum(bool(it.get("near_only") and it["contexts"]) for it in items)
+        fixed = Counter(it.get("not_covered") for it in items if it.get("not_covered"))
+        print(f"\nMức gần đủ: thêm {near} câu trả lời được. Câu 'chưa đề cập': {dict(fixed) or 'không có'}")
     print(f"\nChấm Ragas: {len(scored)} câu có ngữ cảnh, {no_ctx} câu không có chunk nào vượt ngưỡng.")
     if not scored:
         sys.exit("Không có câu nào để chấm.")
@@ -232,7 +263,7 @@ def main():
     meta = {"date": time.strftime("%Y-%m-%d %H:%M"), "collection": args.collection, "embed_model": config.EMBED_MODEL,
             "provider": args.provider, "answer_model": args.answer_model, "judge_model": args.judge_model, "runs": args.runs,
             "top_k": args.top_k, "hybrid": args.hybrid or config.HYBRID_MODE, "n_questions": len(items),
-            "n_scored": len(scored), "n_no_context": no_ctx, "platform": platform.platform(),
+            "n_scored": len(scored), "n_no_context": no_ctx, "evidence": args.evidence, "platform": platform.platform(),
             "retrieve_ms_mean": mean([it["retrieve_ms"] for it in items]),
             "questions_file": str(args.file)}
     (RESULTS_DIR / f"ragas_{args.name}.json").write_text(
@@ -240,7 +271,8 @@ def main():
                    ensure_ascii=False, indent=2), encoding="utf-8")
 
     md = [f"# Ragas ({meta['date']}) — {args.name}", "",
-          f"- Collection `{args.collection}` | embedding `{config.EMBED_MODEL}` | hybrid `{meta['hybrid']}` | top_k {args.top_k}",
+          f"- Collection `{args.collection}` | embedding `{config.EMBED_MODEL}` | hybrid `{meta['hybrid']}` | top_k {args.top_k}"
+          + (" | mức gần đủ + dò lại 'chưa đề cập'" if args.evidence else ""),
           f"- Sinh câu trả lời: `{args.answer_model}` | giám khảo: `{args.judge_model}` | số lần chấm: {args.runs}",
           f"- {len(items)} câu hỏi: {len(scored)} được chấm, {no_ctx} câu không có chunk vượt ngưỡng (không chấm)", "",
           "| Chỉ số | Trung bình | Độ lệch giữa các lần chấm | Số câu có điểm |", "|---|---|---|---|"]

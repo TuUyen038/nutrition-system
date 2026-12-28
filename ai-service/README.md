@@ -35,6 +35,8 @@ Câu hỏi user ─► Node ─► POST /router/classify ─► intent nhóm l�
    cặp câu hỏi tiếng Việt - tài liệu tiếng Anh gần như bằng 0 nên không so sánh được giữa các ngôn ngữ.
 4. **Cờ `relevant`.** Mỗi chunk trả kèm `relevant`: cosine thô ≥ ngưỡng theo ngôn ngữ của chunk (`VECTOR_RELEVANCE_THRESHOLD`, hoặc
    `VECTOR_RELEVANCE_THRESHOLD_VI`/`_EN`...). Node chỉ dùng chunk `relevant`; không có chunk nào thì trả lời "chưa tìm thấy trong tài liệu".
+   Chunk thấp hơn ngưỡng không quá `RAG_NEAR_DELTA` có cờ `near`: Node chỉ dùng khi không có chunk nào đạt ngưỡng và LLM trích được
+   câu gốc có thật trong chunk (`backend/services/evidence.service.js`; đo bằng `scripts/eval_near.py`).
 
 Kết quả mỗi chunk: `text`, `score` (cosine thô, hoặc điểm rerank nếu bật), `vector_score` (cosine thô), `rank_score` (điểm dùng để xếp hạng),
 `relevant`, `threshold`, `doc_id`, `title`, `org`, `year`, `url`, `lang`, `heading`, `section`, `h1..h5`.
