@@ -29,6 +29,9 @@ const userSchema = new mongoose.Schema(
     // Workout: equipment names the user owns, as in Exercise.equipment.name
     // (e.g. "Dumbbell"). Empty = not filled in -> no equipment filter.
     equipment: { type: [String], default: [] },
+    // Workout: longest session the user can fit in (minutes). null = no limit.
+    // Plans are trimmed to it (services/workoutSafety.fitToMinutes).
+    maxSessionMinutes: { type: Number, min: 10, max: 180, default: null },
     // Legacy field. Favorites are now stored in the Favorite collection.
     // Kept temporarily so the migration script can read existing data.
     favoriteRecipes: [

@@ -1,20 +1,21 @@
-# Đánh giá Adaptive Workout trên 18 hồ sơ
+# Đánh giá Adaptive Workout trên 18 hồ sơ (adaptive_profiles.json)
 
-Sinh bởi `backend/scripts/eval_adaptive_workout.js` lúc 2026-12-25T04:36:46.214Z. Kho bài tập: snapshot 1088 bài (2026-12-25T04:30:32.665Z). Không dùng MongoDB, Math.random có seed nên chạy lại cho cùng kết quả.
+Sinh bởi `backend/scripts/eval_adaptive_workout.js` lúc 2026-12-29T11:23:52.923Z. Kho bài tập: snapshot 1088 bài (2026-12-25T04:30:32.665Z). Không dùng MongoDB, Math.random có seed nên chạy lại cho cùng kết quả.
 
 ## Tóm tắt
 
 | Chỉ số | Kết quả | Ghi chú |
 |---|---|---|
-| Tỷ lệ đáp ứng ràng buộc (buổi) | 62.1% (36/58) | Tuần hiện tại sau điều chỉnh |
-| Tỷ lệ đáp ứng ràng buộc (bài) | 98.1% (205/209) | Thiết bị, nhóm cơ tránh, chống chỉ định, va đập |
-| Tỷ lệ bài phù hợp | 98.1% (205/209) | Đúng level, hợp mục tiêu, không chống chỉ định (luật) |
-| Tỷ lệ điều chỉnh đúng | 50.0% (9/18) | So với expectedDecision |
-| Tỷ lệ hoàn thành (**mô phỏng**) | 79.8% (198/248) | 4 tuần, người dùng giả lập |
-| Ra quyết định p50 / p95 | 3.07 / 5.37 ms | 50 lần × 18 hồ sơ |
-| Sinh plan + điều chỉnh p50 / p95 | 13.49 / 23.31 ms | Không gồm thời gian truy vấn DB |
+| Tỷ lệ đáp ứng ràng buộc (buổi) | 100.0% (59/59) | Tuần hiện tại sau điều chỉnh |
+| Tỷ lệ đáp ứng ràng buộc (bài) | 100.0% (201/201) | Thiết bị, nhóm cơ tránh, chống chỉ định, va đập |
+| Tỷ lệ bài phù hợp | 100.0% (201/201) | Đúng level, hợp mục tiêu, không chống chỉ định (luật) |
+| Tỷ lệ điều chỉnh đúng (chính xác) | 94.4% (17/18) | Trùng đúng expectedDecision |
+| Tỷ lệ điều chỉnh đúng hướng | 100.0% (18/18) | Tăng / giữ / giảm tải (decrease, deload, rest cùng là giảm tải) |
+| Tỷ lệ hoàn thành (**mô phỏng**) | 81.5% (202/248) | 4 tuần, người dùng giả lập |
+| Ra quyết định p50 / p95 | 2.84 / 4.50 ms | 50 lần × 18 hồ sơ |
+| Sinh plan + điều chỉnh p50 / p95 | 12.46 / 17.66 ms | Không gồm thời gian truy vấn DB |
 
-Trong 4 tuần mô phỏng, tỷ lệ đáp ứng ràng buộc theo buổi là 69.4% (172/248) và theo bài là 97.8%.
+Trong 4 tuần mô phỏng, tỷ lệ đáp ứng ràng buộc theo buổi là 95.2% (236/248) và theo bài là 99.9%.
 
 ## Theo hồ sơ
 
@@ -26,32 +27,28 @@ Trong 4 tuần mô phỏng, tỷ lệ đáp ứng ràng buộc theo buổi là 6
 | p04_strong_intermediate | increase | increase (increase) | ✓ | ready | 4/4 | 12/12 | 93.8% | - |
 | p05_skipping | maintain | maintain (maintain) | ✓ | normal | 4/4 | 18/18 | 31.3% | - |
 | p06_overreached | rest | rest (rest) | ✓ | overreached | 3/3 | 16/16 | 95.0% | - |
-| p07_high_rpe_week | decrease | rest (rest) | ✗ | overreached | 2/2 | 6/6 | 81.3% | - |
-| p08_poor_sleep_week | decrease | maintain (maintain) | ✗ | normal | 3/3 | 12/12 | 91.7% | - |
+| p07_high_rpe_week | decrease | deload (light_session) | ✗ | tired | 3/3 | 8/8 | 81.3% | - |
+| p08_poor_sleep_week | decrease | decrease (reduce_intensity) | ✓ | normal | 3/3 | 12/12 | 91.7% | - |
 | p09_short_night | decrease | decrease (reduce_intensity) | ✓ | normal | 3/3 | 11/11 | 83.3% | - |
-| p10_return_after_break | decrease | increase (increase) | ✗ | ready | 2/4 | 16/16 | 68.8% | intensity×2 |
-| p11_older_adult | maintain | increase (increase) | ✗ | ready | 1/3 | 9/9 | 100.0% | intensity×2 |
-| p12_teen | increase | maintain (maintain) | ✗ | ready | 3/3 | 12/12 | 91.7% | - |
-| p13_obese | maintain | increase (increase) | ✗ | ready | 0/3 | 8/9 | 66.7% | exercise×1, intensity×2 |
-| p14_chronic_hypertension | maintain | increase (increase) | ✗ | ready | 1/3 | 12/12 | 100.0% | intensity×2 |
-| p15_knee_injury | maintain | increase (increase) | ✗ | ready | 1/4 | 14/16 | 93.8% | exercise×2, intensity×2 |
-| p16_shoulder_injury | maintain | increase (increase) | ✗ | ready | 0/3 | 6/7 | 91.7% | exercise×1, intensity×2 |
-| p17_dumbbell_only_30min | increase | increase (increase) | ✓ | ready | 0/4 | 13/13 | 62.5% | minutes×4 |
-| p18_bodyweight_20min | increase | increase (increase) | ✓ | ready | 0/3 | 12/12 | 58.3% | minutes×3 |
+| p10_return_after_break | decrease | decrease (reduce_intensity) | ✓ | ready | 4/4 | 16/16 | 68.8% | - |
+| p11_older_adult | maintain | maintain (maintain) | ✓ | ready | 3/3 | 9/9 | 100.0% | - |
+| p12_teen | increase | increase (increase) | ✓ | ready | 3/3 | 12/12 | 91.7% | - |
+| p13_obese | maintain | maintain (maintain) | ✓ | ready | 3/3 | 9/9 | 66.7% | - |
+| p14_chronic_hypertension | maintain | maintain (maintain) | ✓ | ready | 3/3 | 12/12 | 100.0% | - |
+| p15_knee_injury | maintain | maintain (maintain) | ✓ | ready | 4/4 | 17/17 | 93.8% | - |
+| p16_shoulder_injury | maintain | maintain (maintain) | ✓ | ready | 3/3 | 6/6 | 91.7% | - |
+| p17_dumbbell_only_30min | increase | increase (increase) | ✓ | ready | 4/4 | 9/9 | 75.0% | - |
+| p18_bodyweight_20min | increase | increase (increase) | ✓ | ready | 3/3 | 6/6 | 75.0% | - |
 
 ## Vi phạm ràng buộc theo loại (tuần hiện tại)
 
 | Loại | Số buổi |
 |---|---|
-| Vượt cường độ tối đa | 12 |
-| Có bài vi phạm (thiết bị, nhóm cơ, chống chỉ định, va đập) | 4 |
-| Vượt số phút tối đa mỗi buổi | 7 |
 
 ## Bài không phù hợp theo luật
 
 | Luật | Số bài trượt |
 |---|---|
-| safe | 4 |
 
 ## Mẫu chấm tay
 

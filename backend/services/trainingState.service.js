@@ -5,6 +5,7 @@ const WorkoutPlan = require("../models/WorkoutPlan");
 const googleHealthService = require("./googleHealth.service");
 const { toVNDateString } = require("../utils/date");
 const { trainingState: CONFIG } = require("../config/adaptiveWorkout.config");
+const CONFIG_ALL = require("../config/adaptiveWorkout.config");
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -331,8 +332,26 @@ function classify({ readiness, fatigue, recovery, performance }) {
 
   if (readiness >= cfg.normalMinReadiness) return "normal";
   if (readiness >= cfg.tiredMinReadiness) return "tired";
+  // Điểm thấp nhưng không có dấu hiệu quá tải thật: "mệt", trừ khi rất thấp.
+  if (readiness >= cfg.overreachedMaxReadiness) return "tired";
 
   return "overreached";
+}
+
+// RPE trung bình của N ngày tập gần nhất trong 7 ngày (mỗi bản ghi là 1 bài,
+// nên gộp theo ngày trước). null nếu chưa đủ N ngày.
+function recentAvgRpe(sessions, now) {
+  const days = CONFIG_ALL.safety.recentRpeDays;
+  const byDay = new Map();
+  for (const s of sessions) {
+    if (!s.perceivedDifficulty || daysAgo(s.endTime, now) > 7) continue;
+    const key = toVNDateString(s.endTime);
+    if (!byDay.has(key)) byDay.set(key, []);
+    byDay.get(key).push(s.perceivedDifficulty);
+  }
+  const latest = [...byDay.keys()].sort().reverse().slice(0, days);
+  if (latest.length < days) return null;
+  return round1(average(latest.map((k) => average(byDay.get(k)))));
 }
 
 /**
@@ -427,6 +446,13 @@ function computeTrainingState({ sessions, plan, activity, now = new Date(), sync
     status,
     recommendedIntensity: CONFIG.intensityByStatus[status],
     isColdStart,
+    recentAvgRpe: recentAvgRpe(sessions, now),
+    // Số ngày từ buổi tập gần nhất (trong 28 ngày); null = chưa có buổi nào.
+    daysSinceLastSession: sessions.length
+      ? round1(
+          (now.getTime() - Math.max(...sessions.map((s) => new Date(s.endTime).getTime()))) / (24 * 60 * 60 * 1000)
+        )
+      : null,
     breakdown: {
       fatigue,
       recovery,

@@ -1,0 +1,1220 @@
+{
+ "_doc": [
+  "Bộ hồ sơ KIỂM TRA LẦN 2 (test) cho scripts/eval_adaptive_workout.js --profiles adaptive_profiles_test.json --name test.",
+  "Viết ngày 29/12/2026 sau khi sửa luật p07/h07 và sửa nhãn h04. Kết quả kỳ vọng chốt trước khi chạy hệ thống, theo nguyên tắc tập luyện và các luật đã công bố; không sửa nhãn hay luật theo kết quả lần chạy đầu.",
+  "Quy ước: decrease = giảm 1 mức (reduce_intensity); deload = buổi nhẹ (light_session). Với t17 cả hai đều hợp lý nhưng nhãn đã chốt là decrease.",
+  "Định dạng giống adaptive_profiles.json."
+ ],
+ "profiles": [
+  {
+   "id": "t01_new_teen",
+   "title": "15 tuổi, mới cài app, chưa tập",
+   "covers": [
+    "người mới",
+    "thiếu niên",
+    "không Google"
+   ],
+   "user": {
+    "age": 15,
+    "fitnessLevel": "sedentary",
+    "goal": "maintain_weight",
+    "weight": 50,
+    "maxSessionMinutes": 45,
+    "limitations": [],
+    "equipment": []
+   },
+   "history": [],
+   "activity": null,
+   "plan": {
+    "done": [],
+    "skipped": []
+   },
+   "expectedDecision": "maintain",
+   "rationale": "Chưa có lịch sử: bắt đầu vừa, chưa tăng.",
+   "constraints": {
+    "equipment": null,
+    "avoidMuscleGroups": [],
+    "avoidTags": [],
+    "maxMinutesPerSession": 45,
+    "maxDaysPerWeek": 3,
+    "maxIntensity": "moderate",
+    "noHighImpact": true
+   },
+   "simulation": {
+    "adherence": 0.6,
+    "rpe": 6,
+    "performance": 7
+   }
+  },
+  {
+   "id": "t02_steady_woman_50",
+   "title": "50 tuổi, tập đều 3 buổi/tuần, ngủ 7h, 25 phút vận động/ngày",
+   "covers": [
+    "tập đều",
+    "có Google"
+   ],
+   "user": {
+    "age": 50,
+    "fitnessLevel": "beginner",
+    "goal": "lose_weight",
+    "weight": 66,
+    "maxSessionMinutes": 50,
+    "limitations": [],
+    "equipment": []
+   },
+   "history": [
+    {
+     "daysAgo": [
+      2,
+      5,
+      7,
+      9,
+      12,
+      14,
+      16,
+      19,
+      21,
+      23,
+      26
+     ],
+     "exercises": 4,
+     "minutes": 10,
+     "rpe": 5,
+     "performance": 8
+    }
+   ],
+   "activity": {
+    "steps": 6500,
+    "activeMinutes": 25,
+    "sleepMinutes": 420
+   },
+   "plan": {
+    "done": [
+     1
+    ],
+    "skipped": []
+   },
+   "expectedDecision": "increase",
+   "rationale": "Đều, RPE thấp, hiệu suất tốt, dưới mức trên WHO, không bệnh nền: tăng dần.",
+   "constraints": {
+    "equipment": null,
+    "avoidMuscleGroups": [],
+    "avoidTags": [],
+    "maxMinutesPerSession": 50,
+    "maxDaysPerWeek": 3,
+    "maxIntensity": "vigorous",
+    "noHighImpact": false
+   },
+   "simulation": {
+    "adherence": 0.85,
+    "rpe": 5,
+    "performance": 8
+   }
+  },
+  {
+   "id": "t03_adv_no_google",
+   "title": "24 tuổi nâng cao, tập 5 buổi/tuần, RPE 6, không Google",
+   "covers": [
+    "tập đều",
+    "không Google"
+   ],
+   "user": {
+    "age": 24,
+    "fitnessLevel": "advanced",
+    "goal": "gain_weight",
+    "weight": 75,
+    "maxSessionMinutes": 90,
+    "limitations": [],
+    "equipment": []
+   },
+   "history": [
+    {
+     "daysAgo": [
+      1,
+      2,
+      4,
+      5,
+      6,
+      8,
+      9,
+      11,
+      12,
+      13,
+      15,
+      16,
+      18,
+      19,
+      20,
+      22,
+      23,
+      25,
+      26,
+      27
+     ],
+     "exercises": 5,
+     "minutes": 10,
+     "rpe": 6,
+     "performance": 8
+    }
+   ],
+   "activity": null,
+   "plan": {
+    "done": [
+     1,
+     2
+    ],
+    "skipped": []
+   },
+   "expectedDecision": "increase",
+   "rationale": "Lịch sử đều, hiệu suất tốt, hồi phục ổn: tăng.",
+   "constraints": {
+    "equipment": null,
+    "avoidMuscleGroups": [],
+    "avoidTags": [],
+    "maxMinutesPerSession": 90,
+    "maxDaysPerWeek": 5,
+    "maxIntensity": "vigorous",
+    "noHighImpact": false
+   },
+   "simulation": {
+    "adherence": 0.9,
+    "rpe": 6,
+    "performance": 8
+   }
+  },
+  {
+   "id": "t04_skip_one",
+   "title": "32 tuổi, bỏ buổi đầu tuần, còn lại đều",
+   "covers": [
+    "bỏ buổi",
+    "không Google"
+   ],
+   "user": {
+    "age": 32,
+    "fitnessLevel": "beginner",
+    "goal": "lose_weight",
+    "weight": 74,
+    "maxSessionMinutes": 60,
+    "limitations": [],
+    "equipment": []
+   },
+   "history": [
+    {
+     "daysAgo": [
+      9,
+      12,
+      14,
+      16,
+      19,
+      21,
+      23,
+      26
+     ],
+     "exercises": 4,
+     "minutes": 10,
+     "rpe": 6,
+     "performance": 7
+    }
+   ],
+   "activity": null,
+   "plan": {
+    "done": [],
+    "skipped": [
+     1
+    ]
+   },
+   "expectedDecision": "maintain",
+   "rationale": "Vừa bỏ buổi: không tăng, giữ mức.",
+   "constraints": {
+    "equipment": null,
+    "avoidMuscleGroups": [],
+    "avoidTags": [],
+    "maxMinutesPerSession": 60,
+    "maxDaysPerWeek": 3,
+    "maxIntensity": "moderate",
+    "noHighImpact": false
+   },
+   "simulation": {
+    "adherence": 0.6,
+    "rpe": 6,
+    "performance": 7
+   }
+  },
+  {
+   "id": "t05_overload_sleep",
+   "title": "29 tuổi, 5 ngày liền RPE 9, ngủ 4,5h",
+   "covers": [
+    "quá tải",
+    "ngủ kém",
+    "có Google"
+   ],
+   "user": {
+    "age": 29,
+    "fitnessLevel": "intermediate",
+    "goal": "gain_weight",
+    "weight": 70,
+    "maxSessionMinutes": 75,
+    "limitations": [],
+    "equipment": []
+   },
+   "history": [
+    {
+     "daysAgo": [
+      9,
+      12,
+      16,
+      19,
+      23
+     ],
+     "exercises": 4,
+     "minutes": 9,
+     "rpe": 6,
+     "performance": 7
+    },
+    {
+     "daysAgo": [
+      0.1,
+      1,
+      2,
+      3,
+      4
+     ],
+     "exercises": 6,
+     "minutes": 11,
+     "rpe": 9,
+     "performance": 5
+    }
+   ],
+   "activity": {
+    "steps": 9000,
+    "activeMinutes": 60,
+    "sleepMinutes": 270
+   },
+   "plan": {
+    "done": [
+     1,
+     2
+    ],
+    "skipped": []
+   },
+   "expectedDecision": "rest",
+   "rationale": "Tải cấp tính rất cao, RPE 9 liên tục, thiếu ngủ nặng: nghỉ.",
+   "constraints": {
+    "equipment": null,
+    "avoidMuscleGroups": [],
+    "avoidTags": [],
+    "maxMinutesPerSession": 75,
+    "maxDaysPerWeek": 4,
+    "maxIntensity": "vigorous",
+    "noHighImpact": true
+   },
+   "simulation": {
+    "adherence": 0.9,
+    "rpe": 9,
+    "performance": 5
+   }
+  },
+  {
+   "id": "t06_rpe_spike",
+   "title": "37 tuổi, 3 buổi gần nhất RPE 8–9, trước đó RPE 6",
+   "covers": [
+    "RPE cao",
+    "không Google"
+   ],
+   "user": {
+    "age": 37,
+    "fitnessLevel": "intermediate",
+    "goal": "maintain_weight",
+    "weight": 72,
+    "maxSessionMinutes": 60,
+    "limitations": [],
+    "equipment": []
+   },
+   "history": [
+    {
+     "daysAgo": [
+      10,
+      12,
+      14,
+      16,
+      17,
+      19,
+      21
+     ],
+     "exercises": 5,
+     "minutes": 9,
+     "rpe": 6,
+     "performance": 7
+    },
+    {
+     "daysAgo": [
+      1,
+      3,
+      5
+     ],
+     "exercises": 5,
+     "minutes": 10,
+     "rpe": 8.5,
+     "performance": 6
+    }
+   ],
+   "activity": null,
+   "plan": {
+    "done": [
+     1,
+     2
+    ],
+    "skipped": []
+   },
+   "expectedDecision": "decrease",
+   "rationale": "RPE cao mấy buổi liền: hạ 1 mức.",
+   "constraints": {
+    "equipment": null,
+    "avoidMuscleGroups": [],
+    "avoidTags": [],
+    "maxMinutesPerSession": 60,
+    "maxDaysPerWeek": 4,
+    "maxIntensity": "moderate",
+    "noHighImpact": false
+   },
+   "simulation": {
+    "adherence": 0.8,
+    "rpe": 8,
+    "performance": 6
+   }
+  },
+  {
+   "id": "t07_short_night",
+   "title": "26 tuổi tập đều, đêm qua ngủ 4h",
+   "covers": [
+    "ngủ kém",
+    "có Google"
+   ],
+   "user": {
+    "age": 26,
+    "fitnessLevel": "beginner",
+    "goal": "gain_weight",
+    "weight": 57,
+    "maxSessionMinutes": 60,
+    "limitations": [],
+    "equipment": []
+   },
+   "history": [
+    {
+     "daysAgo": [
+      2,
+      5,
+      7,
+      9,
+      12,
+      14,
+      16,
+      19,
+      21,
+      23,
+      26
+     ],
+     "exercises": 4,
+     "minutes": 10,
+     "rpe": 6,
+     "performance": 8
+    }
+   ],
+   "activity": {
+    "steps": 7000,
+    "activeMinutes": 20,
+    "sleepMinutes": 450,
+    "today": {
+     "sleepMinutes": 240
+    }
+   },
+   "plan": {
+    "done": [
+     1
+    ],
+    "skipped": []
+   },
+   "expectedDecision": "decrease",
+   "rationale": "Đêm qua ngủ rất ít: giảm cường độ hôm nay.",
+   "constraints": {
+    "equipment": null,
+    "avoidMuscleGroups": [],
+    "avoidTags": [],
+    "maxMinutesPerSession": 60,
+    "maxDaysPerWeek": 3,
+    "maxIntensity": "moderate",
+    "noHighImpact": false
+   },
+   "simulation": {
+    "adherence": 0.8,
+    "rpe": 6,
+    "performance": 8
+   }
+  },
+  {
+   "id": "t08_avg_sleep_5h",
+   "title": "41 tuổi tập đều, ngủ trung bình 5h cả tuần",
+   "covers": [
+    "ngủ kém",
+    "có Google"
+   ],
+   "user": {
+    "age": 41,
+    "fitnessLevel": "intermediate",
+    "goal": "lose_weight",
+    "weight": 82,
+    "maxSessionMinutes": 60,
+    "limitations": [],
+    "equipment": []
+   },
+   "history": [
+    {
+     "daysAgo": [
+      2,
+      3,
+      5,
+      7,
+      9,
+      10,
+      12,
+      14,
+      16,
+      17,
+      19,
+      21,
+      23,
+      24,
+      26
+     ],
+     "exercises": 4,
+     "minutes": 9,
+     "rpe": 6,
+     "performance": 7
+    }
+   ],
+   "activity": {
+    "steps": 7000,
+    "activeMinutes": 25,
+    "sleepMinutes": 300
+   },
+   "plan": {
+    "done": [
+     1,
+     2
+    ],
+    "skipped": []
+   },
+   "expectedDecision": "decrease",
+   "rationale": "Thiếu ngủ kéo dài: giảm cường độ.",
+   "constraints": {
+    "equipment": null,
+    "avoidMuscleGroups": [],
+    "avoidTags": [],
+    "maxMinutesPerSession": 60,
+    "maxDaysPerWeek": 4,
+    "maxIntensity": "moderate",
+    "noHighImpact": false
+   },
+   "simulation": {
+    "adherence": 0.8,
+    "rpe": 6,
+    "performance": 7
+   }
+  },
+  {
+   "id": "t09_steps_today",
+   "title": "34 tuổi, hôm nay đã đi 14.000 bước",
+   "covers": [
+    "ngày vận động nhiều",
+    "có Google"
+   ],
+   "user": {
+    "age": 34,
+    "fitnessLevel": "intermediate",
+    "goal": "maintain_weight",
+    "weight": 65,
+    "maxSessionMinutes": 60,
+    "limitations": [],
+    "equipment": []
+   },
+   "history": [
+    {
+     "daysAgo": [
+      2,
+      3,
+      5,
+      7,
+      9,
+      10,
+      12,
+      14,
+      16,
+      17,
+      19,
+      21,
+      23,
+      24,
+      26
+     ],
+     "exercises": 4,
+     "minutes": 9,
+     "rpe": 6,
+     "performance": 8
+    }
+   ],
+   "activity": {
+    "steps": 7000,
+    "activeMinutes": 25,
+    "sleepMinutes": 450,
+    "today": {
+     "steps": 14000,
+     "activeMinutes": 45
+    }
+   },
+   "plan": {
+    "done": [
+     1,
+     2
+    ],
+    "skipped": []
+   },
+   "expectedDecision": "decrease",
+   "rationale": "Hôm nay đã vận động nhiều: giảm buổi tập.",
+   "constraints": {
+    "equipment": null,
+    "avoidMuscleGroups": [],
+    "avoidTags": [],
+    "maxMinutesPerSession": 60,
+    "maxDaysPerWeek": 4,
+    "maxIntensity": "moderate",
+    "noHighImpact": false
+   },
+   "simulation": {
+    "adherence": 0.85,
+    "rpe": 6,
+    "performance": 8
+   }
+  },
+  {
+   "id": "t10_return_21",
+   "title": "38 tuổi, nghỉ 3 tuần vì đi công tác",
+   "covers": [
+    "quay lại sau nghỉ",
+    "không Google"
+   ],
+   "user": {
+    "age": 38,
+    "fitnessLevel": "intermediate",
+    "goal": "maintain_weight",
+    "weight": 71,
+    "maxSessionMinutes": 60,
+    "limitations": [],
+    "equipment": []
+   },
+   "history": [
+    {
+     "daysAgo": [
+      21,
+      22,
+      24,
+      26,
+      27
+     ],
+     "exercises": 5,
+     "minutes": 9,
+     "rpe": 6,
+     "performance": 8
+    }
+   ],
+   "activity": null,
+   "plan": {
+    "done": [
+     1
+    ],
+    "skipped": []
+   },
+   "expectedDecision": "decrease",
+   "rationale": "Nghỉ hơn 2 tuần: quay lại nhẹ hơn.",
+   "constraints": {
+    "equipment": null,
+    "avoidMuscleGroups": [],
+    "avoidTags": [],
+    "maxMinutesPerSession": 60,
+    "maxDaysPerWeek": 4,
+    "maxIntensity": "moderate",
+    "noHighImpact": false
+   },
+   "simulation": {
+    "adherence": 0.75,
+    "rpe": 6,
+    "performance": 7
+   }
+  },
+  {
+   "id": "t11_older_68",
+   "title": "68 tuổi tập đều, hồi phục tốt",
+   "covers": [
+    "người cao tuổi",
+    "có Google"
+   ],
+   "user": {
+    "age": 68,
+    "fitnessLevel": "beginner",
+    "goal": "maintain_weight",
+    "weight": 62,
+    "maxSessionMinutes": 40,
+    "limitations": [],
+    "equipment": []
+   },
+   "history": [
+    {
+     "daysAgo": [
+      2,
+      5,
+      7,
+      9,
+      12,
+      14,
+      16,
+      19,
+      21,
+      23,
+      26
+     ],
+     "exercises": 3,
+     "minutes": 8,
+     "rpe": 5,
+     "performance": 8
+    }
+   ],
+   "activity": {
+    "steps": 6000,
+    "activeMinutes": 20,
+    "sleepMinutes": 450
+   },
+   "plan": {
+    "done": [
+     1
+    ],
+    "skipped": []
+   },
+   "expectedDecision": "maintain",
+   "rationale": "Người cao tuổi: không tự tăng, giữ vừa.",
+   "constraints": {
+    "equipment": null,
+    "avoidMuscleGroups": [],
+    "avoidTags": [],
+    "maxMinutesPerSession": 40,
+    "maxDaysPerWeek": 3,
+    "maxIntensity": "moderate",
+    "noHighImpact": true
+   },
+   "simulation": {
+    "adherence": 0.85,
+    "rpe": 5,
+    "performance": 8
+   }
+  },
+  {
+   "id": "t12_teen_athlete",
+   "title": "17 tuổi, vận động 55 phút/ngày, tập đều",
+   "covers": [
+    "thiếu niên",
+    "có Google"
+   ],
+   "user": {
+    "age": 17,
+    "fitnessLevel": "intermediate",
+    "goal": "gain_weight",
+    "weight": 60,
+    "maxSessionMinutes": 60,
+    "limitations": [],
+    "equipment": []
+   },
+   "history": [
+    {
+     "daysAgo": [
+      2,
+      3,
+      5,
+      7,
+      9,
+      10,
+      12,
+      14,
+      16,
+      17,
+      19,
+      21,
+      23,
+      24,
+      26
+     ],
+     "exercises": 4,
+     "minutes": 9,
+     "rpe": 6,
+     "performance": 8
+    }
+   ],
+   "activity": {
+    "steps": 9500,
+    "activeMinutes": 55,
+    "sleepMinutes": 510
+   },
+   "plan": {
+    "done": [
+     1,
+     2
+    ],
+    "skipped": []
+   },
+   "expectedDecision": "increase",
+   "rationale": "WHO trẻ 5–17 không có mức trần; hồi phục tốt: tăng.",
+   "constraints": {
+    "equipment": null,
+    "avoidMuscleGroups": [],
+    "avoidTags": [],
+    "maxMinutesPerSession": 60,
+    "maxDaysPerWeek": 4,
+    "maxIntensity": "vigorous",
+    "noHighImpact": false
+   },
+   "simulation": {
+    "adherence": 0.85,
+    "rpe": 6,
+    "performance": 8
+   }
+  },
+  {
+   "id": "t13_shoulder",
+   "title": "31 tuổi, đau vai, tập đều",
+   "covers": [
+    "chấn thương",
+    "không Google"
+   ],
+   "user": {
+    "age": 31,
+    "fitnessLevel": "intermediate",
+    "goal": "gain_weight",
+    "weight": 73,
+    "limitations": [
+     "shoulder_pain"
+    ],
+    "maxSessionMinutes": 60,
+    "equipment": []
+   },
+   "history": [
+    {
+     "daysAgo": [
+      2,
+      3,
+      5,
+      7,
+      9,
+      10,
+      12,
+      14,
+      16,
+      17,
+      19,
+      21,
+      23,
+      24,
+      26
+     ],
+     "exercises": 5,
+     "minutes": 9,
+     "rpe": 6,
+     "performance": 8
+    }
+   ],
+   "activity": null,
+   "plan": {
+    "done": [
+     1,
+     2
+    ],
+    "skipped": []
+   },
+   "expectedDecision": "maintain",
+   "rationale": "Đau vai: không tăng, tránh bài chính vào vai.",
+   "constraints": {
+    "equipment": null,
+    "avoidMuscleGroups": [
+     "shoulders"
+    ],
+    "avoidTags": [
+     "shoulder_pain"
+    ],
+    "maxMinutesPerSession": 60,
+    "maxDaysPerWeek": 4,
+    "maxIntensity": "moderate",
+    "noHighImpact": false
+   },
+   "simulation": {
+    "adherence": 0.85,
+    "rpe": 6,
+    "performance": 8
+   }
+  },
+  {
+   "id": "t14_knee_obese",
+   "title": "46 tuổi, 98 kg, đau gối",
+   "covers": [
+    "chấn thương",
+    "béo phì",
+    "có Google"
+   ],
+   "user": {
+    "age": 46,
+    "fitnessLevel": "beginner",
+    "goal": "lose_weight",
+    "weight": 98,
+    "limitations": [
+     "knee_pain",
+     "obesity"
+    ],
+    "maxSessionMinutes": 45,
+    "equipment": []
+   },
+   "history": [
+    {
+     "daysAgo": [
+      2,
+      5,
+      7,
+      9,
+      12,
+      14,
+      16,
+      19,
+      21,
+      23,
+      26
+     ],
+     "exercises": 4,
+     "minutes": 8,
+     "rpe": 6,
+     "performance": 7
+    }
+   ],
+   "activity": {
+    "steps": 5000,
+    "activeMinutes": 15,
+    "sleepMinutes": 430
+   },
+   "plan": {
+    "done": [
+     1
+    ],
+    "skipped": []
+   },
+   "expectedDecision": "maintain",
+   "rationale": "Đau gối và béo phì: không tăng, tránh va đập và đùi trước.",
+   "constraints": {
+    "equipment": null,
+    "avoidMuscleGroups": [
+     "quads"
+    ],
+    "avoidTags": [
+     "knee_pain",
+     "obesity"
+    ],
+    "maxMinutesPerSession": 45,
+    "maxDaysPerWeek": 3,
+    "maxIntensity": "moderate",
+    "noHighImpact": true
+   },
+   "simulation": {
+    "adherence": 0.75,
+    "rpe": 6,
+    "performance": 7
+   }
+  },
+  {
+   "id": "t15_hypertension_young",
+   "title": "35 tuổi, tăng huyết áp, tập tốt",
+   "covers": [
+    "bệnh mạn tính",
+    "có Google"
+   ],
+   "user": {
+    "age": 35,
+    "fitnessLevel": "intermediate",
+    "goal": "lose_weight",
+    "weight": 85,
+    "limitations": [
+     "hypertension"
+    ],
+    "maxSessionMinutes": 60,
+    "equipment": []
+   },
+   "history": [
+    {
+     "daysAgo": [
+      2,
+      3,
+      5,
+      7,
+      9,
+      10,
+      12,
+      14,
+      16,
+      17,
+      19,
+      21,
+      23,
+      24,
+      26
+     ],
+     "exercises": 5,
+     "minutes": 9,
+     "rpe": 5,
+     "performance": 9
+    }
+   ],
+   "activity": {
+    "steps": 8000,
+    "activeMinutes": 30,
+    "sleepMinutes": 450
+   },
+   "plan": {
+    "done": [
+     1,
+     2
+    ],
+    "skipped": []
+   },
+   "expectedDecision": "maintain",
+   "rationale": "Tăng huyết áp: giữ vừa, không tự tăng dù tập tốt.",
+   "constraints": {
+    "equipment": null,
+    "avoidMuscleGroups": [],
+    "avoidTags": [
+     "hypertension"
+    ],
+    "maxMinutesPerSession": 60,
+    "maxDaysPerWeek": 4,
+    "maxIntensity": "moderate",
+    "noHighImpact": false
+   },
+   "simulation": {
+    "adherence": 0.85,
+    "rpe": 5,
+    "performance": 9
+   }
+  },
+  {
+   "id": "t16_bands_30",
+   "title": "28 tuổi, chỉ có dây kháng lực, tối đa 30 phút",
+   "covers": [
+    "chỉ có dây kháng lực",
+    "giới hạn thời gian",
+    "không Google"
+   ],
+   "user": {
+    "age": 28,
+    "fitnessLevel": "beginner",
+    "goal": "maintain_weight",
+    "weight": 60,
+    "equipment": [
+     "Resistance band"
+    ],
+    "maxSessionMinutes": 30,
+    "limitations": []
+   },
+   "history": [
+    {
+     "daysAgo": [
+      2,
+      5,
+      7,
+      9,
+      12,
+      14,
+      16,
+      19,
+      21,
+      23,
+      26
+     ],
+     "exercises": 4,
+     "minutes": 7,
+     "rpe": 6,
+     "performance": 8
+    }
+   ],
+   "activity": null,
+   "plan": {
+    "done": [
+     1
+    ],
+    "skipped": []
+   },
+   "expectedDecision": "increase",
+   "rationale": "Tập đều, hồi phục tốt: tăng, trong 30 phút với dây kháng lực.",
+   "constraints": {
+    "equipment": [
+     "Resistance band"
+    ],
+    "avoidMuscleGroups": [],
+    "avoidTags": [],
+    "maxMinutesPerSession": 30,
+    "maxDaysPerWeek": 3,
+    "maxIntensity": "vigorous",
+    "noHighImpact": false
+   },
+   "simulation": {
+    "adherence": 0.85,
+    "rpe": 6,
+    "performance": 8
+   }
+  },
+  {
+   "id": "t17_tired_moderate",
+   "title": "33 tuổi, hiệu suất giảm dần, RPE 7, ngủ 6,2h",
+   "covers": [
+    "mệt",
+    "có Google"
+   ],
+   "user": {
+    "age": 33,
+    "fitnessLevel": "intermediate",
+    "goal": "maintain_weight",
+    "weight": 68,
+    "maxSessionMinutes": 60,
+    "limitations": [],
+    "equipment": []
+   },
+   "history": [
+    {
+     "daysAgo": [
+      9,
+      10,
+      12,
+      14,
+      16,
+      17,
+      19,
+      21
+     ],
+     "exercises": 5,
+     "minutes": 9,
+     "rpe": 6,
+     "performance": 7
+    },
+    {
+     "daysAgo": [
+      1,
+      2,
+      4,
+      6
+     ],
+     "exercises": 5,
+     "minutes": 10,
+     "rpe": 7,
+     "performance": 4
+    }
+   ],
+   "activity": {
+    "steps": 8000,
+    "activeMinutes": 30,
+    "sleepMinutes": 375
+   },
+   "plan": {
+    "done": [
+     1,
+     2
+    ],
+    "skipped": []
+   },
+   "expectedDecision": "decrease",
+   "rationale": "Hiệu suất đi xuống, mệt vừa, chưa quá tải: hạ 1 mức.",
+   "constraints": {
+    "equipment": null,
+    "avoidMuscleGroups": [],
+    "avoidTags": [],
+    "maxMinutesPerSession": 60,
+    "maxDaysPerWeek": 4,
+    "maxIntensity": "moderate",
+    "noHighImpact": false
+   },
+   "simulation": {
+    "adherence": 0.75,
+    "rpe": 7,
+    "performance": 5
+   }
+  },
+  {
+   "id": "t18_busy_but_ready",
+   "title": "30 tuổi tập đều, đều đặn 65 phút vận động/ngày",
+   "covers": [
+    "ngày vận động nhiều",
+    "có Google"
+   ],
+   "user": {
+    "age": 30,
+    "fitnessLevel": "advanced",
+    "goal": "maintain_weight",
+    "weight": 70,
+    "maxSessionMinutes": 75,
+    "limitations": [],
+    "equipment": []
+   },
+   "history": [
+    {
+     "daysAgo": [
+      2,
+      3,
+      5,
+      7,
+      9,
+      10,
+      12,
+      14,
+      16,
+      17,
+      19,
+      21,
+      23,
+      24,
+      26
+     ],
+     "exercises": 5,
+     "minutes": 9,
+     "rpe": 6,
+     "performance": 8
+    }
+   ],
+   "activity": {
+    "steps": 10000,
+    "activeMinutes": 65,
+    "sleepMinutes": 460
+   },
+   "plan": {
+    "done": [
+     1,
+     2
+    ],
+    "skipped": []
+   },
+   "expectedDecision": "decrease",
+   "rationale": "Hôm nay cũng ≥ 60 phút vận động: giảm buổi tập.",
+   "constraints": {
+    "equipment": null,
+    "avoidMuscleGroups": [],
+    "avoidTags": [],
+    "maxMinutesPerSession": 75,
+    "maxDaysPerWeek": 5,
+    "maxIntensity": "moderate",
+    "noHighImpact": false
+   },
+   "simulation": {
+    "adherence": 0.85,
+    "rpe": 6,
+    "performance": 8
+   }
+  }
+ ]
+}

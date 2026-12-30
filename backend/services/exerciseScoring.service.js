@@ -2,6 +2,7 @@ const UserExerciseStats = require("../models/UserExerciseStats");
 const { weightedScore } = require("./trainingState.service");
 const { exerciseScoring: CONFIG } = require("../config/adaptiveWorkout.config");
 const { MUSCLE_ALIASES } = require("../utils/muscleGroups");
+const { safetyProfile } = require("./workoutSafety");
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -110,6 +111,18 @@ function getExclusionReason(exercise, ctx) {
 
   if (avoidFor.some((tag) => limitations.includes(tag))) {
     return "limitation";
+  }
+
+  // Tuổi / giới hạn sức khỏe (config.safety): tránh bài tác động chính vào
+  // vùng đau và bài va đập cao, kể cả khi Exercise.avoidFor chưa được gán.
+  const safety = ctx.safety || safetyProfile(ctx.user);
+
+  if (safety.avoidGroups.length && primaryGroups(exercise).some((g) => safety.avoidGroups.includes(g))) {
+    return "limitation_muscle";
+  }
+
+  if (exercise.impactLevel === "high" && safety.noHighImpact) {
+    return "high_impact";
   }
 
   // Empty user.equipment = not filled in yet -> do not filter.
@@ -338,6 +351,7 @@ async function rankExercises(exercises, {
 
   const ctx = {
     user: user || {},
+    safety: safetyProfile(user || {}),
     level,
     status: state.status,
     readiness: state.readinessScore,

@@ -18,6 +18,8 @@
  *
  *   node scripts/eval_adaptive_workout.js            # writes docs/bao-cao/ket-qua/10_*.md/.json/.csv
  *   node scripts/eval_adaptive_workout.js --runs 10  # fewer latency runs
+ *   node scripts/eval_adaptive_workout.js --profiles adaptive_profiles_holdout.json --name holdout
+ *       # held-out set -> 10_danh_gia_adaptive_workout_holdout.* (does not overwrite the dev-set report)
  */
 process.env.TZ = "Asia/Ho_Chi_Minh";
 
@@ -27,12 +29,19 @@ const { performance } = require("perf_hooks");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const OUT_DIR = path.join(__dirname, "..", "..", "docs", "bao-cao", "ket-qua");
-const OUT_BASE = path.join(OUT_DIR, "10_danh_gia_adaptive_workout");
-const REVIEW_CSV = path.join(OUT_DIR, "10_adaptive_manual_review.csv");
+const argName = process.argv.indexOf("--name");
+const RUN_NAME = argName > -1 ? process.argv[argName + 1] : "";
+const SUFFIX = RUN_NAME ? `_${RUN_NAME}` : "";
+const argProfiles = process.argv.indexOf("--profiles");
+const PROFILES_FILE = argProfiles > -1 ? process.argv[argProfiles + 1] : "adaptive_profiles.json";
+const OUT_BASE = path.join(OUT_DIR, `10_danh_gia_adaptive_workout${SUFFIX}`);
+const REVIEW_CSV = path.join(OUT_DIR, `10_adaptive_manual_review${SUFFIX}.csv`);
 
 const argRuns = process.argv.indexOf("--runs");
 const LATENCY_RUNS = argRuns > -1 ? Number(process.argv[argRuns + 1]) : 50;
 const SIM_WEEKS = 4;
+// Hướng điều chỉnh: decrease (giảm 1 mức), deload (buổi nhẹ), rest (nghỉ) cùng là giảm tải.
+const DIRECTION = { increase: "up", maintain: "same", decrease: "down", deload: "down", rest: "down" };
 const REVIEW_SAMPLE = 30;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -69,7 +78,7 @@ function reseed(text) {
 // =====================================
 
 const snapshot = JSON.parse(fs.readFileSync(path.join(FIXTURES, "exercises_snapshot.json"), "utf8"));
-const { profiles } = JSON.parse(fs.readFileSync(path.join(FIXTURES, "adaptive_profiles.json"), "utf8"));
+const { profiles } = JSON.parse(fs.readFileSync(path.resolve(FIXTURES, PROFILES_FILE), "utf8"));
 const EXERCISES = snapshot.exercises;
 const EXERCISE_BY_ID = new Map(EXERCISES.map((e) => [e.exerciseId, e]));
 
@@ -541,7 +550,7 @@ function countBy(list, fn) {
 function buildMarkdown(report) {
   const s = report.summary;
   const L = [];
-  L.push("# Đánh giá Adaptive Workout trên 18 hồ sơ");
+  L.push(`# Đánh giá Adaptive Workout trên ${profiles.length} hồ sơ (${PROFILES_FILE})`);
   L.push("");
   L.push(`Sinh bởi \`backend/scripts/eval_adaptive_workout.js\` lúc ${report.generatedAt}. Kho bài tập: snapshot ${report.catalogue.count} bài (${report.catalogue.exportedAt}). Không dùng MongoDB, Math.random có seed nên chạy lại cho cùng kết quả.`);
   L.push("");
@@ -552,9 +561,10 @@ function buildMarkdown(report) {
   L.push(`| Tỷ lệ đáp ứng ràng buộc (buổi) | ${pct(s.constraintSessions.ok, s.constraintSessions.total)} (${s.constraintSessions.ok}/${s.constraintSessions.total}) | Tuần hiện tại sau điều chỉnh |`);
   L.push(`| Tỷ lệ đáp ứng ràng buộc (bài) | ${pct(s.constraintExercises.ok, s.constraintExercises.total)} (${s.constraintExercises.ok}/${s.constraintExercises.total}) | Thiết bị, nhóm cơ tránh, chống chỉ định, va đập |`);
   L.push(`| Tỷ lệ bài phù hợp | ${pct(s.suitable.ok, s.suitable.total)} (${s.suitable.ok}/${s.suitable.total}) | Đúng level, hợp mục tiêu, không chống chỉ định (luật) |`);
-  L.push(`| Tỷ lệ điều chỉnh đúng | ${pct(s.decision.ok, s.decision.total)} (${s.decision.ok}/${s.decision.total}) | So với expectedDecision |`);
+  L.push(`| Tỷ lệ điều chỉnh đúng (chính xác) | ${pct(s.decision.ok, s.decision.total)} (${s.decision.ok}/${s.decision.total}) | Trùng đúng expectedDecision |`);
+  L.push(`| Tỷ lệ điều chỉnh đúng hướng | ${pct(s.direction.ok, s.direction.total)} (${s.direction.ok}/${s.direction.total}) | Tăng / giữ / giảm tải (decrease, deload, rest cùng là giảm tải) |`);
   L.push(`| Tỷ lệ hoàn thành (**mô phỏng**) | ${pct(s.completion.completed, s.completion.scheduled)} (${s.completion.completed}/${s.completion.scheduled}) | ${SIM_WEEKS} tuần, người dùng giả lập |`);
-  L.push(`| Ra quyết định p50 / p95 | ${ms(s.latency.decision.p50)} / ${ms(s.latency.decision.p95)} ms | ${LATENCY_RUNS} lần × 18 hồ sơ |`);
+  L.push(`| Ra quyết định p50 / p95 | ${ms(s.latency.decision.p50)} / ${ms(s.latency.decision.p95)} ms | ${LATENCY_RUNS} lần × ${profiles.length} hồ sơ |`);
   L.push(`| Sinh plan + điều chỉnh p50 / p95 | ${ms(s.latency.plan.p50)} / ${ms(s.latency.plan.p95)} ms | Không gồm thời gian truy vấn DB |`);
   L.push("");
   L.push("Trong 4 tuần mô phỏng, tỷ lệ đáp ứng ràng buộc theo buổi là " +
@@ -647,6 +657,7 @@ async function main() {
       action: result.decision.action,
       decision,
       decisionOk: decision === profile.expectedDecision,
+      directionOk: DIRECTION[decision] === DIRECTION[profile.expectedDecision],
       reasons: result.decision.reasons,
       status: result.state.status,
       readiness: result.state.readinessScore,
@@ -684,6 +695,7 @@ async function main() {
       constraintExercises: sum("constraintExercises"),
       suitable: sum("suitable"),
       decision: { ok: profileRows.filter((p) => p.decisionOk).length, total: profileRows.length },
+      direction: { ok: profileRows.filter((p) => p.directionOk).length, total: profileRows.length },
       completion: profileRows.reduce(
         (acc, p) => ({ scheduled: acc.scheduled + p.completion.scheduled, completed: acc.completed + p.completion.completed }),
         { scheduled: 0, completed: 0, simulated: true },
@@ -719,7 +731,7 @@ async function main() {
       completionSim: pct(p.completion.completed, p.completion.scheduled),
     })),
   );
-  console.log(`constraint (sessions) ${pct(s.constraintSessions.ok, s.constraintSessions.total)} | constraint (exercises) ${pct(s.constraintExercises.ok, s.constraintExercises.total)} | suitable ${pct(s.suitable.ok, s.suitable.total)} | decision ${pct(s.decision.ok, s.decision.total)} | completion (simulated) ${pct(s.completion.completed, s.completion.scheduled)}`);
+  console.log(`constraint (sessions) ${pct(s.constraintSessions.ok, s.constraintSessions.total)} | constraint (exercises) ${pct(s.constraintExercises.ok, s.constraintExercises.total)} | suitable ${pct(s.suitable.ok, s.suitable.total)} | decision ${pct(s.decision.ok, s.decision.total)} | direction ${pct(s.direction.ok, s.direction.total)} | completion (simulated) ${pct(s.completion.completed, s.completion.scheduled)}`);
   console.log(`latency decision p50/p95 ${ms(s.latency.decision.p50)}/${ms(s.latency.decision.p95)} ms | plan p50/p95 ${ms(s.latency.plan.p50)}/${ms(s.latency.plan.p95)} ms`);
   console.log(`Wrote ${OUT_BASE}.md and .json${report.manualReview.written ? `, review sample ${REVIEW_CSV}` : ""}`);
 }
