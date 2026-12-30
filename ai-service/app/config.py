@@ -29,7 +29,7 @@ def _by_lang(prefix: str, defaults: Optional[Dict[str, float]] = None) -> Dict[s
     return out
 
 
-EMBED_MODEL = os.getenv("EMBED_MODEL", "intfloat/multilingual-e5-base")
+EMBED_MODEL = os.getenv("EMBED_MODEL", "BAAI/bge-m3")
 CHROMA_DIR = _path(os.getenv("CHROMA_DIR", "./chroma_db"))
 CHROMA_COLLECTION = os.getenv("CHROMA_COLLECTION", "nutrition_kb_v2")
 
@@ -84,12 +84,12 @@ ROUTER_EARLY_AMBIGUOUS = os.getenv("ROUTER_EARLY_AMBIGUOUS", "0") == "1"
 ROUTER_RECIPE_AS_KNOWLEDGE = os.getenv("ROUTER_RECIPE_AS_KNOWLEDGE", "0") == "1"
 # Cách chấm điểm: knn = trung bình top-3 câu mẫu giống nhất | lr = logistic regression trên embedding + cờ từ khóa,
 # huấn luyện từ exemplars.json lúc khởi động. Chọn theo scripts/tune_router.py
-ROUTER_CLASSIFIER = os.getenv("ROUTER_CLASSIFIER", "knn").lower()
-ROUTER_LR_C = float(os.getenv("ROUTER_LR_C", "10"))
+ROUTER_CLASSIFIER = os.getenv("ROUTER_CLASSIFIER", "lr").lower()
+ROUTER_LR_C = float(os.getenv("ROUTER_LR_C", "30"))
 ROUTER_LR_RULE_WEIGHT = float(os.getenv("ROUTER_LR_RULE_WEIGHT", "0.3"))
 ROUTER_LR_USE_LABELED = os.getenv("ROUTER_LR_USE_LABELED", "1") == "1"
 # Xác suất nhóm cao nhất dưới ngưỡng này -> ambiguous (knowledge và mixed được cộng lại vì cùng vào RAG)
-ROUTER_LR_MIN_PROB = float(os.getenv("ROUTER_LR_MIN_PROB", "0.4"))
+ROUTER_LR_MIN_PROB = float(os.getenv("ROUTER_LR_MIN_PROB", "0.0"))
 
 
 EMBED_MAX_SEQ_LEN = int(os.getenv("EMBED_MAX_SEQ_LEN", "1024"))

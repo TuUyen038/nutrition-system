@@ -97,7 +97,7 @@ chunk_profile: structured
 
 ## Tiếng Anh và tiếng Việt trong cùng một kho
 
-Model `multilingual-e5-base` cho điểm cosine của cặp tiếng Việt - tiếng Việt cao hơn cặp tiếng Việt - tiếng Anh khoảng 0.06 dù nội dung liên quan
+Model embedding (`BAAI/bge-m3`, trước đây `multilingual-e5-base`) cho điểm cosine của cặp tiếng Việt - tiếng Việt cao hơn cặp tiếng Việt - tiếng Anh khoảng 0.06 dù nội dung liên quan
 như nhau. Nếu gộp thẳng, chunk tiếng Anh gần như không bao giờ vào top-K, và một ngưỡng chung không dùng được cho cả hai ngôn ngữ. Cách xử lý:
 
 1. **Ứng viên theo từng ngôn ngữ:** lấy top-N riêng cho mỗi `lang`, rồi mới gộp.
@@ -156,7 +156,7 @@ Lỗi hay gặp trên Windows:
 - Muốn cài torch bản CPU cho nhẹ (không có GPU NVIDIA): `python -m pip install torch --index-url https://download.pytorch.org/whl/cpu` trước khi cài `requirements.txt`.
 - Thư mục model HuggingFace nằm ở `%USERPROFILE%\.cache\huggingface`; xóa thư mục model trong đó nếu tải dở bị lỗi.
 
-Lần chạy đầu tải model embedding `intfloat/multilingual-e5-base` (~1 GB) và model rerank (`BAAI/bge-reranker-v2-m3`, ~2 GB; máy yếu thì đặt
+Lần chạy đầu tải model embedding `BAAI/bge-m3` (~2,3 GB) và model rerank (`BAAI/bge-reranker-v2-m3`, ~2 GB; máy yếu thì đặt
 `RERANK_MODEL=cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`). Nếu `pip`/HuggingFace báo lỗi chứng chỉ SSL (mạng công ty có proxy), cần cấu hình
 chứng chỉ của công ty cho pip (`pip config set global.cert <file.pem>`) và cho Hugging Face (`REQUESTS_CA_BUNDLE`/`CURL_CA_BUNDLE`), hoặc cài ở mạng khác.
 
