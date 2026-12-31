@@ -51,13 +51,14 @@ def ollama_generate(model, prompt, system=None, tries=3):
             time.sleep(2 ** (i + 1))
 
 
-def gemini_generate(model, prompt, system=None, tries=5):
+def gemini_generate(model, prompt, system=None, tries=8):
     from google import genai
     from google.genai import types
     key = os.getenv("GEMINI_API_KEY")
     if not key:
         sys.exit("Thiếu GEMINI_API_KEY trong ai-service/.env")
-    client = genai.Client(api_key=key)
+    # Ép v1beta: system_instruction không được hỗ trợ ở v1 (lỗi "Developer instruction is not enabled for api version v1").
+    client = genai.Client(api_key=key, http_options=types.HttpOptions(api_version="v1beta"))
     for i in range(tries):
         try:
             r = client.models.generate_content(
@@ -65,10 +66,18 @@ def gemini_generate(model, prompt, system=None, tries=5):
                 config=types.GenerateContentConfig(system_instruction=system, temperature=0.0))
             return (r.text or "").strip()
         except Exception as exc:
+            if system and "Developer instruction" in str(exc):
+                # Phòng khi key/endpoint vẫn chặn system_instruction: gộp vào đầu prompt rồi thử lại ngay.
+                prompt, system = f"{system}\n\n{prompt}", None
+                continue
+            if "INVALID_ARGUMENT" in str(exc) or "NOT_FOUND" in str(exc) or "PERMISSION_DENIED" in str(exc) or "API_KEY_INVALID" in str(exc):
+                raise  # lỗi cấu hình, thử lại vô ích
             if i == tries - 1:
                 raise
-            print(f"  [retry {i + 1}] {type(exc).__name__}: {str(exc)[:120]}", flush=True)
-            time.sleep(2 ** (i + 1))
+            busy = "503" in str(exc) or "UNAVAILABLE" in str(exc) or "429" in str(exc)
+            wait = min(90, 10 * 2 ** i) if busy else 2 ** (i + 1)  # model quá tải: chờ lâu hơn (10, 20, 40, 80, 90 s)
+            print(f"  [retry {i + 1}, chờ {wait}s] {type(exc).__name__}: {str(exc)[:100]}", flush=True)
+            time.sleep(wait)
 
 
 def generate(provider, model, prompt, system=None):

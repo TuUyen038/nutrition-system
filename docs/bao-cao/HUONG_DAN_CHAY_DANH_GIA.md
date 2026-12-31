@@ -41,7 +41,8 @@ venv/bin/python scripts/eval_answer_quality.py --name aq_v1 --runs 2            
 ```
 
 Lần chạy thật gọi Gemini khoảng 138 lượt trả lời (thêm vài lượt kiểm tra bằng chứng) và 2 x 126 lượt chấm.
-Nếu hết quota thì chạy lại cùng lệnh thêm `--reuse-answers`, phần đã xong được giữ.
+Nếu hết quota (lỗi 429 / RESOURCE_EXHAUSTED) script tự dừng và giữ phần đã làm (câu trả lời và điểm chấm được lưu dần).
+Đợi quota hồi hoặc đổi `GEMINI_API_KEY` trong `ai-service/.env`, mở terminal mới rồi chạy lại **đúng lệnh cũ** để làm tiếp. Dùng nhiều key thì ghi rõ trong báo cáo là cùng model, khác key.
 
 ## 4. Chấm tay 30–50 câu (hai bạn chấm độc lập)
 

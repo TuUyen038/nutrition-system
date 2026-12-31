@@ -28,7 +28,7 @@ import statistics
 import sys
 import time
 from collections import Counter, defaultdict
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -144,6 +144,12 @@ def judge_one(item, provider, model):
     return {"chinh_xac": clamp(d.get("chinh_xac")), "day_du": clamp(d.get("day_du")), "ly_do": d.get("ly_do", "")}
 
 
+def stop_msg(step, exc, n_done, n_total):
+    return (f"\nDừng ở bước {step} ({type(exc).__name__}: {str(exc)[:200]}).\n"
+            f"Đã lưu {n_done}/{n_total}. Nếu là lỗi hết quota (429 / RESOURCE_EXHAUSTED): đợi quota hồi "
+            "hoặc đổi GEMINI_API_KEY trong ai-service/.env, rồi chạy lại ĐÚNG lệnh vừa rồi để làm tiếp.")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", default="aq")
@@ -159,7 +165,8 @@ def main():
     ap.add_argument("--runs", type=int, default=1)
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--limit", type=int, default=None)
-    ap.add_argument("--reuse-answers", action="store_true")
+    ap.add_argument("--reuse-answers", action="store_true", help="(giữ cho tương thích; nay luôn dùng lại phần đã sinh)")
+    ap.add_argument("--fresh-answers", action="store_true", help="bỏ câu trả lời đã lưu, sinh lại từ đầu")
     ap.add_argument("--allow-missing-refs", action="store_true", help="vẫn chấm khi còn câu chưa có đáp án chuẩn")
     args = ap.parse_args()
 
@@ -175,34 +182,76 @@ def main():
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     cache = RESULTS_DIR / f"answer_quality_answers_{args.name}.jsonl"
-    if args.reuse_answers and cache.exists():
-        answered = [json.loads(l) for l in cache.read_text(encoding="utf-8").splitlines() if l.strip()]
-        print(f"Dùng lại {len(answered)} câu trả lời từ {cache.name}")
-    else:
+    tag = f"{args.answer_provider}:{args.answer_model}"
+    # Câu trả lời được ghi dần sau mỗi lô, nên dừng giữa chừng (hết quota, mất mạng) thì chạy lại
+    # cùng lệnh là làm tiếp phần còn thiếu. --fresh-answers để sinh lại từ đầu.
+    done = {}
+    if cache.exists() and not args.fresh_answers:
+        for line in cache.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                x = json.loads(line)
+                if x.get("_answer_model", tag) == tag:
+                    done[x["question"]] = x
+    todo = [i for i in items if i["question"] not in done]
+    print(f"Câu trả lời: đã có {len(items) - len(todo)}, cần sinh {len(todo)}")
+    if todo:
         import eval_ragas  # noqa: E402  (import muộn: kéo theo embedding/retriever)
         gen_args = SimpleNamespace(collection=args.collection, top_k=args.top_k, hybrid=args.hybrid,
                                    provider=args.answer_provider, answer_model=args.answer_model,
                                    evidence=not args.no_evidence)
-        answered = eval_ragas.generate_answers(items, gen_args)
-        cache.write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in answered) + "\n", encoding="utf-8")
+        mode = "w" if args.fresh_answers or not done else "a"
+        with cache.open(mode, encoding="utf-8") as fh:
+            for start in range(0, len(todo), 5):
+                try:
+                    batch = eval_ragas.generate_answers(todo[start:start + 5], gen_args)
+                except Exception as exc:  # noqa: BLE001
+                    fh.flush()
+                    sys.exit(stop_msg("sinh câu trả lời", exc, len(done), len(items)))
+                for x in batch:
+                    x["_answer_model"] = tag
+                    done[x["question"]] = x
+                    fh.write(json.dumps(x, ensure_ascii=False) + "\n")
+                fh.flush()
+    answered = [done[i["question"]] for i in items]
 
     if args.judge_provider == "ollama":
         llm_clients.ollama_check([args.judge_model])
     runs = []
     for k in range(args.runs):
         ck = RESULTS_DIR / f"answer_quality_run_{args.name}_{k + 1}.json"
+        part = RESULTS_DIR / f"answer_quality_run_{args.name}_{k + 1}.partial.json"
         if ck.exists():
             prev = json.loads(ck.read_text(encoding="utf-8"))
             if prev.get("n") == len(answered) and prev.get("judge") == args.judge_model:
                 print(f"Lần chấm {k + 1}: dùng lại {ck.name}")
                 runs.append(prev["scores"])
                 continue
-        print(f"\n=== Lần chấm {k + 1}/{args.runs} ({args.judge_model}) ===", flush=True)
+        # Điểm đã chấm của lần này (theo câu hỏi), giữ lại khi bị dừng giữa chừng.
+        got = {}
+        if part.exists():
+            prev = json.loads(part.read_text(encoding="utf-8"))
+            if prev.get("judge") == args.judge_model:
+                got = prev["scores"]
+        print(f"\n=== Lần chấm {k + 1}/{args.runs} ({args.judge_model}): đã có {len(got)}/{len(answered)} ===", flush=True)
+        pending = [it for it in answered if it["question"] not in got]
+        failure = None
         with ThreadPoolExecutor(max_workers=args.workers) as ex:
-            scores = list(ex.map(lambda it: judge_one(it, args.judge_provider, args.judge_model), answered))
-        for i, (it, s) in enumerate(zip(answered, scores), 1):
-            print(f"[{i}] {s} | {it['question'][:70]}", flush=True)
+            futs = {ex.submit(judge_one, it, args.judge_provider, args.judge_model): it for it in pending}
+            for fut in as_completed(futs):
+                it = futs[fut]
+                try:
+                    got[it["question"]] = fut.result()
+                    print(f"[{len(got)}] {got[it['question']]} | {it['question'][:70]}", flush=True)
+                except Exception as exc:  # noqa: BLE001
+                    failure = failure or exc
+                    for f in futs:
+                        f.cancel()
+                part.write_text(json.dumps({"judge": args.judge_model, "scores": got}, ensure_ascii=False), encoding="utf-8")
+        if failure is not None:
+            sys.exit(stop_msg(f"chấm lần {k + 1}", failure, len(got), len(answered)))
+        scores = [got[it["question"]] for it in answered]
         ck.write_text(json.dumps({"n": len(answered), "judge": args.judge_model, "scores": scores}, ensure_ascii=False), encoding="utf-8")
+        part.unlink(missing_ok=True)
         runs.append(scores)
 
     per_q = []
