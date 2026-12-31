@@ -1,0 +1,1351 @@
+{
+  "_doc": [
+    "Bộ hồ sơ KIỂM TRA LẦN 4 (test3) cho scripts/eval_adaptive_workout.js --profiles adaptive_profiles_test3.json --name test3.",
+    "Viết ngày 31/12/2026 sau khi sửa bộ lọc bài tập (services/exerciseRequirements.js): suy dụng cụ từ tên khi equipment rỗng, chặn cử tạ bật nổ với người cấm va đập/người mới, tránh bài theo tên với giới hạn đau.",
+    "Tập trung vào chọn bài: nhiều tổ hợp dụng cụ và giới hạn khác nhau. Nhãn chốt trước khi chạy theo các luật đã công bố; chạy một lần, không sửa nhãn hay luật theo kết quả.",
+    "Định dạng giống adaptive_profiles.json."
+  ],
+  "profiles": [
+    {
+      "id": "w01_db_only",
+      "title": "30 tuổi, chỉ có tạ đơn, tập đều",
+      "covers": [
+        "chọn bài theo dụng cụ/giới hạn",
+        "không Google"
+      ],
+      "user": {
+        "age": 30,
+        "fitnessLevel": "intermediate",
+        "goal": "gain_weight",
+        "weight": 70,
+        "maxSessionMinutes": 60,
+        "limitations": [],
+        "equipment": [
+          "Dumbbell"
+        ]
+      },
+      "history": [
+        {
+          "daysAgo": [
+            1,
+            2,
+            4,
+            6,
+            8,
+            9,
+            11,
+            13,
+            15,
+            16,
+            18,
+            20,
+            22,
+            23,
+            25,
+            27
+          ],
+          "exercises": 4,
+          "minutes": 10,
+          "rpe": 6,
+          "performance": 8
+        }
+      ],
+      "activity": null,
+      "plan": {
+        "done": [
+          1,
+          2
+        ],
+        "skipped": []
+      },
+      "expectedDecision": "increase",
+      "rationale": "Tập đều, hồi phục tốt: tăng; chỉ bài tạ đơn/tay không.",
+      "constraints": {
+        "equipment": [
+          "Dumbbell"
+        ],
+        "avoidMuscleGroups": [],
+        "avoidTags": [],
+        "maxMinutesPerSession": 60,
+        "maxDaysPerWeek": 4,
+        "maxIntensity": "vigorous",
+        "noHighImpact": false
+      },
+      "simulation": {
+        "adherence": 0.85,
+        "rpe": 6,
+        "performance": 8
+      }
+    },
+    {
+      "id": "w02_bw_beginner",
+      "title": "25 tuổi mới tập, tay không",
+      "covers": [
+        "chọn bài theo dụng cụ/giới hạn",
+        "không Google"
+      ],
+      "user": {
+        "age": 25,
+        "fitnessLevel": "beginner",
+        "goal": "lose_weight",
+        "weight": 68,
+        "maxSessionMinutes": 60,
+        "limitations": [],
+        "equipment": [
+          "none (bodyweight exercise)"
+        ]
+      },
+      "history": [
+        {
+          "daysAgo": [
+            1,
+            2,
+            4,
+            6,
+            8,
+            9,
+            11,
+            13,
+            15,
+            16,
+            18,
+            20,
+            22,
+            23,
+            25,
+            27
+          ],
+          "exercises": 4,
+          "minutes": 10,
+          "rpe": 6,
+          "performance": 8
+        }
+      ],
+      "activity": null,
+      "plan": {
+        "done": [
+          1,
+          2
+        ],
+        "skipped": []
+      },
+      "expectedDecision": "increase",
+      "rationale": "Tập đều: tăng; không xà, máy, vòng treo.",
+      "constraints": {
+        "equipment": [
+          "none (bodyweight exercise)"
+        ],
+        "avoidMuscleGroups": [],
+        "avoidTags": [],
+        "maxMinutesPerSession": 60,
+        "maxDaysPerWeek": 4,
+        "maxIntensity": "vigorous",
+        "noHighImpact": false
+      },
+      "simulation": {
+        "adherence": 0.85,
+        "rpe": 6,
+        "performance": 8
+      }
+    },
+    {
+      "id": "w03_db_bench",
+      "title": "40 tuổi, tạ đơn + ghế",
+      "covers": [
+        "chọn bài theo dụng cụ/giới hạn",
+        "không Google"
+      ],
+      "user": {
+        "age": 40,
+        "fitnessLevel": "intermediate",
+        "goal": "maintain_weight",
+        "weight": 75,
+        "maxSessionMinutes": 60,
+        "limitations": [],
+        "equipment": [
+          "Dumbbell",
+          "Bench"
+        ]
+      },
+      "history": [
+        {
+          "daysAgo": [
+            1,
+            2,
+            4,
+            6,
+            8,
+            9,
+            11,
+            13,
+            15,
+            16,
+            18,
+            20,
+            22,
+            23,
+            25,
+            27
+          ],
+          "exercises": 4,
+          "minutes": 10,
+          "rpe": 6,
+          "performance": 8
+        }
+      ],
+      "activity": null,
+      "plan": {
+        "done": [
+          1,
+          2
+        ],
+        "skipped": []
+      },
+      "expectedDecision": "increase",
+      "rationale": "Tập đều: tăng.",
+      "constraints": {
+        "equipment": [
+          "Dumbbell",
+          "Bench"
+        ],
+        "avoidMuscleGroups": [],
+        "avoidTags": [],
+        "maxMinutesPerSession": 60,
+        "maxDaysPerWeek": 4,
+        "maxIntensity": "vigorous",
+        "noHighImpact": false
+      },
+      "simulation": {
+        "adherence": 0.85,
+        "rpe": 6,
+        "performance": 8
+      }
+    },
+    {
+      "id": "w04_older70",
+      "title": "70 tuổi mới tập, chưa khai dụng cụ",
+      "covers": [
+        "chọn bài theo dụng cụ/giới hạn",
+        "không Google"
+      ],
+      "user": {
+        "age": 70,
+        "fitnessLevel": "beginner",
+        "goal": "maintain_weight",
+        "weight": 58,
+        "maxSessionMinutes": 40,
+        "limitations": [],
+        "equipment": []
+      },
+      "history": [
+        {
+          "daysAgo": [
+            1,
+            2,
+            4,
+            6,
+            8,
+            9,
+            11,
+            13,
+            15,
+            16,
+            18,
+            20,
+            22,
+            23,
+            25,
+            27
+          ],
+          "exercises": 4,
+          "minutes": 10,
+          "rpe": 6,
+          "performance": 8
+        }
+      ],
+      "activity": null,
+      "plan": {
+        "done": [
+          1,
+          2
+        ],
+        "skipped": []
+      },
+      "expectedDecision": "maintain",
+      "rationale": "Người cao tuổi: không tự tăng; không bài bật nổ.",
+      "constraints": {
+        "equipment": null,
+        "avoidMuscleGroups": [],
+        "avoidTags": [],
+        "maxMinutesPerSession": 40,
+        "maxDaysPerWeek": 3,
+        "maxIntensity": "moderate",
+        "noHighImpact": true
+      },
+      "simulation": {
+        "adherence": 0.85,
+        "rpe": 6,
+        "performance": 8
+      }
+    },
+    {
+      "id": "w05_shoulder_gym",
+      "title": "33 tuổi đau vai, có thanh đòn, tạ đơn, ghế",
+      "covers": [
+        "chọn bài theo dụng cụ/giới hạn",
+        "không Google"
+      ],
+      "user": {
+        "age": 33,
+        "fitnessLevel": "intermediate",
+        "goal": "gain_weight",
+        "weight": 72,
+        "maxSessionMinutes": 60,
+        "limitations": [
+          "shoulder_pain"
+        ],
+        "equipment": [
+          "Dumbbell",
+          "Barbell",
+          "Bench"
+        ]
+      },
+      "history": [
+        {
+          "daysAgo": [
+            1,
+            2,
+            4,
+            6,
+            8,
+            9,
+            11,
+            13,
+            15,
+            16,
+            18,
+            20,
+            22,
+            23,
+            25,
+            27
+          ],
+          "exercises": 4,
+          "minutes": 10,
+          "rpe": 6,
+          "performance": 8
+        }
+      ],
+      "activity": null,
+      "plan": {
+        "done": [
+          1,
+          2
+        ],
+        "skipped": []
+      },
+      "expectedDecision": "maintain",
+      "rationale": "Đau vai: không tăng; tránh Good Mornings, đẩy qua đầu, dips.",
+      "constraints": {
+        "equipment": [
+          "Dumbbell",
+          "Barbell",
+          "Bench"
+        ],
+        "avoidMuscleGroups": [
+          "shoulders"
+        ],
+        "avoidTags": [
+          "shoulder_pain"
+        ],
+        "maxMinutesPerSession": 60,
+        "maxDaysPerWeek": 4,
+        "maxIntensity": "moderate",
+        "noHighImpact": false
+      },
+      "simulation": {
+        "adherence": 0.85,
+        "rpe": 6,
+        "performance": 8
+      }
+    },
+    {
+      "id": "w06_lowback",
+      "title": "45 tuổi mới tập, đau lưng dưới",
+      "covers": [
+        "chọn bài theo dụng cụ/giới hạn",
+        "không Google"
+      ],
+      "user": {
+        "age": 45,
+        "fitnessLevel": "beginner",
+        "goal": "lose_weight",
+        "weight": 82,
+        "maxSessionMinutes": 40,
+        "limitations": [
+          "lower_back_pain"
+        ],
+        "equipment": []
+      },
+      "history": [
+        {
+          "daysAgo": [
+            1,
+            2,
+            4,
+            6,
+            8,
+            9,
+            11,
+            13,
+            15,
+            16,
+            18,
+            20,
+            22,
+            23,
+            25,
+            27
+          ],
+          "exercises": 4,
+          "minutes": 10,
+          "rpe": 6,
+          "performance": 8
+        }
+      ],
+      "activity": null,
+      "plan": {
+        "done": [
+          1,
+          2
+        ],
+        "skipped": []
+      },
+      "expectedDecision": "maintain",
+      "rationale": "Đau lưng: không tăng; tránh deadlift, good morning, bật nổ.",
+      "constraints": {
+        "equipment": null,
+        "avoidMuscleGroups": [],
+        "avoidTags": [
+          "lower_back_pain"
+        ],
+        "maxMinutesPerSession": 40,
+        "maxDaysPerWeek": 3,
+        "maxIntensity": "moderate",
+        "noHighImpact": true
+      },
+      "simulation": {
+        "adherence": 0.85,
+        "rpe": 6,
+        "performance": 8
+      }
+    },
+    {
+      "id": "w07_knee_bw",
+      "title": "38 tuổi đau gối, tay không",
+      "covers": [
+        "chọn bài theo dụng cụ/giới hạn",
+        "không Google"
+      ],
+      "user": {
+        "age": 38,
+        "fitnessLevel": "intermediate",
+        "goal": "lose_weight",
+        "weight": 85,
+        "maxSessionMinutes": 60,
+        "limitations": [
+          "knee_pain"
+        ],
+        "equipment": [
+          "none (bodyweight exercise)"
+        ]
+      },
+      "history": [
+        {
+          "daysAgo": [
+            1,
+            2,
+            4,
+            6,
+            8,
+            9,
+            11,
+            13,
+            15,
+            16,
+            18,
+            20,
+            22,
+            23,
+            25,
+            27
+          ],
+          "exercises": 4,
+          "minutes": 10,
+          "rpe": 6,
+          "performance": 8
+        }
+      ],
+      "activity": null,
+      "plan": {
+        "done": [
+          1,
+          2
+        ],
+        "skipped": []
+      },
+      "expectedDecision": "maintain",
+      "rationale": "Đau gối: không tăng, tránh đùi trước và va đập.",
+      "constraints": {
+        "equipment": [
+          "none (bodyweight exercise)"
+        ],
+        "avoidMuscleGroups": [
+          "quads"
+        ],
+        "avoidTags": [
+          "knee_pain"
+        ],
+        "maxMinutesPerSession": 60,
+        "maxDaysPerWeek": 4,
+        "maxIntensity": "moderate",
+        "noHighImpact": true
+      },
+      "simulation": {
+        "adherence": 0.85,
+        "rpe": 6,
+        "performance": 8
+      }
+    },
+    {
+      "id": "w08_beginner_barbell",
+      "title": "22 tuổi mới tập, có thanh đòn, ghế, tạ đơn",
+      "covers": [
+        "chọn bài theo dụng cụ/giới hạn",
+        "không Google"
+      ],
+      "user": {
+        "age": 22,
+        "fitnessLevel": "beginner",
+        "goal": "gain_weight",
+        "weight": 58,
+        "maxSessionMinutes": 60,
+        "limitations": [],
+        "equipment": [
+          "Barbell",
+          "Bench",
+          "Dumbbell"
+        ]
+      },
+      "history": [
+        {
+          "daysAgo": [
+            1,
+            2,
+            4,
+            6,
+            8,
+            9,
+            11,
+            13,
+            15,
+            16,
+            18,
+            20,
+            22,
+            23,
+            25,
+            27
+          ],
+          "exercises": 4,
+          "minutes": 10,
+          "rpe": 6,
+          "performance": 8
+        }
+      ],
+      "activity": null,
+      "plan": {
+        "done": [
+          1,
+          2
+        ],
+        "skipped": []
+      },
+      "expectedDecision": "increase",
+      "rationale": "Tập đều: tăng; người mới không nhận clean/snatch.",
+      "constraints": {
+        "equipment": [
+          "Barbell",
+          "Bench",
+          "Dumbbell"
+        ],
+        "avoidMuscleGroups": [],
+        "avoidTags": [],
+        "maxMinutesPerSession": 60,
+        "maxDaysPerWeek": 4,
+        "maxIntensity": "vigorous",
+        "noHighImpact": false
+      },
+      "simulation": {
+        "adherence": 0.85,
+        "rpe": 6,
+        "performance": 8
+      }
+    },
+    {
+      "id": "w09_adv_fullgym",
+      "title": "28 tuổi nâng cao, phòng gym đủ",
+      "covers": [
+        "chọn bài theo dụng cụ/giới hạn",
+        "không Google"
+      ],
+      "user": {
+        "age": 28,
+        "fitnessLevel": "advanced",
+        "goal": "gain_weight",
+        "weight": 78,
+        "maxSessionMinutes": 60,
+        "limitations": [],
+        "equipment": [
+          "Barbell",
+          "Dumbbell",
+          "Bench",
+          "Cable machine",
+          "Pull-up bar",
+          "Incline bench",
+          "SZ-Bar",
+          "Kettlebell"
+        ]
+      },
+      "history": [
+        {
+          "daysAgo": [
+            1,
+            2,
+            4,
+            6,
+            8,
+            9,
+            11,
+            13,
+            15,
+            16,
+            18,
+            20,
+            22,
+            23,
+            25,
+            27
+          ],
+          "exercises": 4,
+          "minutes": 10,
+          "rpe": 6,
+          "performance": 8
+        }
+      ],
+      "activity": null,
+      "plan": {
+        "done": [
+          1,
+          2
+        ],
+        "skipped": []
+      },
+      "expectedDecision": "increase",
+      "rationale": "Tập đều: tăng.",
+      "constraints": {
+        "equipment": [
+          "Barbell",
+          "Dumbbell",
+          "Bench",
+          "Cable machine",
+          "Pull-up bar",
+          "Incline bench",
+          "SZ-Bar",
+          "Kettlebell"
+        ],
+        "avoidMuscleGroups": [],
+        "avoidTags": [],
+        "maxMinutesPerSession": 60,
+        "maxDaysPerWeek": 5,
+        "maxIntensity": "vigorous",
+        "noHighImpact": false
+      },
+      "simulation": {
+        "adherence": 0.85,
+        "rpe": 6,
+        "performance": 8
+      }
+    },
+    {
+      "id": "w10_band_only",
+      "title": "27 tuổi, chỉ có dây kháng lực",
+      "covers": [
+        "chọn bài theo dụng cụ/giới hạn",
+        "không Google"
+      ],
+      "user": {
+        "age": 27,
+        "fitnessLevel": "intermediate",
+        "goal": "maintain_weight",
+        "weight": 62,
+        "maxSessionMinutes": 45,
+        "limitations": [],
+        "equipment": [
+          "Resistance band"
+        ]
+      },
+      "history": [
+        {
+          "daysAgo": [
+            1,
+            2,
+            4,
+            6,
+            8,
+            9,
+            11,
+            13,
+            15,
+            16,
+            18,
+            20,
+            22,
+            23,
+            25,
+            27
+          ],
+          "exercises": 4,
+          "minutes": 10,
+          "rpe": 6,
+          "performance": 8
+        }
+      ],
+      "activity": null,
+      "plan": {
+        "done": [
+          1,
+          2
+        ],
+        "skipped": []
+      },
+      "expectedDecision": "increase",
+      "rationale": "Tập đều: tăng; chỉ dây và tay không.",
+      "constraints": {
+        "equipment": [
+          "Resistance band"
+        ],
+        "avoidMuscleGroups": [],
+        "avoidTags": [],
+        "maxMinutesPerSession": 45,
+        "maxDaysPerWeek": 4,
+        "maxIntensity": "vigorous",
+        "noHighImpact": false
+      },
+      "simulation": {
+        "adherence": 0.85,
+        "rpe": 6,
+        "performance": 8
+      }
+    },
+    {
+      "id": "w11_obese_bw",
+      "title": "50 tuổi béo phì, tay không + thảm",
+      "covers": [
+        "chọn bài theo dụng cụ/giới hạn",
+        "không Google"
+      ],
+      "user": {
+        "age": 50,
+        "fitnessLevel": "beginner",
+        "goal": "lose_weight",
+        "weight": 102,
+        "maxSessionMinutes": 40,
+        "limitations": [
+          "obesity"
+        ],
+        "equipment": [
+          "none (bodyweight exercise)",
+          "Gym mat"
+        ]
+      },
+      "history": [
+        {
+          "daysAgo": [
+            1,
+            2,
+            4,
+            6,
+            8,
+            9,
+            11,
+            13,
+            15,
+            16,
+            18,
+            20,
+            22,
+            23,
+            25,
+            27
+          ],
+          "exercises": 4,
+          "minutes": 10,
+          "rpe": 6,
+          "performance": 8
+        }
+      ],
+      "activity": null,
+      "plan": {
+        "done": [
+          1,
+          2
+        ],
+        "skipped": []
+      },
+      "expectedDecision": "maintain",
+      "rationale": "Béo phì: không tăng, không va đập.",
+      "constraints": {
+        "equipment": [
+          "none (bodyweight exercise)",
+          "Gym mat"
+        ],
+        "avoidMuscleGroups": [],
+        "avoidTags": [
+          "obesity"
+        ],
+        "maxMinutesPerSession": 40,
+        "maxDaysPerWeek": 3,
+        "maxIntensity": "moderate",
+        "noHighImpact": true
+      },
+      "simulation": {
+        "adherence": 0.85,
+        "rpe": 6,
+        "performance": 8
+      }
+    },
+    {
+      "id": "w12_kb_bar",
+      "title": "31 tuổi, kettlebell + xà đơn",
+      "covers": [
+        "chọn bài theo dụng cụ/giới hạn",
+        "không Google"
+      ],
+      "user": {
+        "age": 31,
+        "fitnessLevel": "intermediate",
+        "goal": "gain_weight",
+        "weight": 69,
+        "maxSessionMinutes": 60,
+        "limitations": [],
+        "equipment": [
+          "Kettlebell",
+          "Pull-up bar"
+        ]
+      },
+      "history": [
+        {
+          "daysAgo": [
+            1,
+            2,
+            4,
+            6,
+            8,
+            9,
+            11,
+            13,
+            15,
+            16,
+            18,
+            20,
+            22,
+            23,
+            25,
+            27
+          ],
+          "exercises": 4,
+          "minutes": 10,
+          "rpe": 6,
+          "performance": 8
+        }
+      ],
+      "activity": null,
+      "plan": {
+        "done": [
+          1,
+          2
+        ],
+        "skipped": []
+      },
+      "expectedDecision": "increase",
+      "rationale": "Tập đều: tăng.",
+      "constraints": {
+        "equipment": [
+          "Kettlebell",
+          "Pull-up bar"
+        ],
+        "avoidMuscleGroups": [],
+        "avoidTags": [],
+        "maxMinutesPerSession": 60,
+        "maxDaysPerWeek": 4,
+        "maxIntensity": "vigorous",
+        "noHighImpact": false
+      },
+      "simulation": {
+        "adherence": 0.85,
+        "rpe": 6,
+        "performance": 8
+      }
+    },
+    {
+      "id": "w13_cable_rpe_high",
+      "title": "36 tuổi, máy cáp + tạ đơn, 3 buổi gần RPE 8.5",
+      "covers": [
+        "chọn bài theo dụng cụ/giới hạn",
+        "không Google"
+      ],
+      "user": {
+        "age": 36,
+        "fitnessLevel": "intermediate",
+        "goal": "maintain_weight",
+        "weight": 74,
+        "maxSessionMinutes": 60,
+        "limitations": [],
+        "equipment": [
+          "Cable machine",
+          "Dumbbell"
+        ]
+      },
+      "history": [
+        {
+          "daysAgo": [
+            1,
+            3,
+            5
+          ],
+          "exercises": 4,
+          "minutes": 10,
+          "rpe": 8.5,
+          "performance": 7
+        },
+        {
+          "daysAgo": [
+            8,
+            9,
+            11,
+            13,
+            15,
+            16,
+            18,
+            20,
+            22,
+            23,
+            25,
+            27
+          ],
+          "exercises": 4,
+          "minutes": 10,
+          "rpe": 6,
+          "performance": 8
+        }
+      ],
+      "activity": null,
+      "plan": {
+        "done": [
+          1,
+          2
+        ],
+        "skipped": []
+      },
+      "expectedDecision": "decrease",
+      "rationale": "RPE trung bình 3 ngày gần ≥ 8: giảm.",
+      "constraints": {
+        "equipment": [
+          "Cable machine",
+          "Dumbbell"
+        ],
+        "avoidMuscleGroups": [],
+        "avoidTags": [],
+        "maxMinutesPerSession": 60,
+        "maxDaysPerWeek": 4,
+        "maxIntensity": "vigorous",
+        "noHighImpact": false
+      },
+      "simulation": {
+        "adherence": 0.85,
+        "rpe": 6,
+        "performance": 8
+      }
+    },
+    {
+      "id": "w14_adv_barbell",
+      "title": "29 tuổi nâng cao, chỉ có thanh đòn",
+      "covers": [
+        "chọn bài theo dụng cụ/giới hạn",
+        "không Google"
+      ],
+      "user": {
+        "age": 29,
+        "fitnessLevel": "advanced",
+        "goal": "maintain_weight",
+        "weight": 73,
+        "maxSessionMinutes": 60,
+        "limitations": [],
+        "equipment": [
+          "Barbell"
+        ]
+      },
+      "history": [
+        {
+          "daysAgo": [
+            1,
+            2,
+            4,
+            6,
+            8,
+            9,
+            11,
+            13,
+            15,
+            16,
+            18,
+            20,
+            22,
+            23,
+            25,
+            27
+          ],
+          "exercises": 4,
+          "minutes": 10,
+          "rpe": 6,
+          "performance": 8
+        }
+      ],
+      "activity": null,
+      "plan": {
+        "done": [
+          1,
+          2
+        ],
+        "skipped": []
+      },
+      "expectedDecision": "increase",
+      "rationale": "Tập đều: tăng.",
+      "constraints": {
+        "equipment": [
+          "Barbell"
+        ],
+        "avoidMuscleGroups": [],
+        "avoidTags": [],
+        "maxMinutesPerSession": 60,
+        "maxDaysPerWeek": 4,
+        "maxIntensity": "vigorous",
+        "noHighImpact": false
+      },
+      "simulation": {
+        "adherence": 0.85,
+        "rpe": 6,
+        "performance": 8
+      }
+    },
+    {
+      "id": "w15_htn60_db",
+      "title": "60 tuổi tăng huyết áp, tạ đơn",
+      "covers": [
+        "chọn bài theo dụng cụ/giới hạn",
+        "không Google"
+      ],
+      "user": {
+        "age": 60,
+        "fitnessLevel": "intermediate",
+        "goal": "maintain_weight",
+        "weight": 77,
+        "maxSessionMinutes": 45,
+        "limitations": [
+          "hypertension"
+        ],
+        "equipment": [
+          "Dumbbell"
+        ]
+      },
+      "history": [
+        {
+          "daysAgo": [
+            1,
+            2,
+            4,
+            6,
+            8,
+            9,
+            11,
+            13,
+            15,
+            16,
+            18,
+            20,
+            22,
+            23,
+            25,
+            27
+          ],
+          "exercises": 4,
+          "minutes": 10,
+          "rpe": 6,
+          "performance": 8
+        }
+      ],
+      "activity": null,
+      "plan": {
+        "done": [
+          1,
+          2
+        ],
+        "skipped": []
+      },
+      "expectedDecision": "maintain",
+      "rationale": "Tăng huyết áp: không tăng.",
+      "constraints": {
+        "equipment": [
+          "Dumbbell"
+        ],
+        "avoidMuscleGroups": [],
+        "avoidTags": [
+          "hypertension"
+        ],
+        "maxMinutesPerSession": 45,
+        "maxDaysPerWeek": 3,
+        "maxIntensity": "moderate",
+        "noHighImpact": false
+      },
+      "simulation": {
+        "adherence": 0.85,
+        "rpe": 6,
+        "performance": 8
+      }
+    },
+    {
+      "id": "w16_pullbar_gain",
+      "title": "24 tuổi, xà đơn + tay không",
+      "covers": [
+        "chọn bài theo dụng cụ/giới hạn",
+        "không Google"
+      ],
+      "user": {
+        "age": 24,
+        "fitnessLevel": "intermediate",
+        "goal": "gain_weight",
+        "weight": 64,
+        "maxSessionMinutes": 60,
+        "limitations": [],
+        "equipment": [
+          "Pull-up bar",
+          "none (bodyweight exercise)"
+        ]
+      },
+      "history": [
+        {
+          "daysAgo": [
+            1,
+            2,
+            4,
+            6,
+            8,
+            9,
+            11,
+            13,
+            15,
+            16,
+            18,
+            20,
+            22,
+            23,
+            25,
+            27
+          ],
+          "exercises": 4,
+          "minutes": 10,
+          "rpe": 6,
+          "performance": 8
+        }
+      ],
+      "activity": null,
+      "plan": {
+        "done": [
+          1,
+          2
+        ],
+        "skipped": []
+      },
+      "expectedDecision": "increase",
+      "rationale": "Tập đều: tăng.",
+      "constraints": {
+        "equipment": [
+          "Pull-up bar",
+          "none (bodyweight exercise)"
+        ],
+        "avoidMuscleGroups": [],
+        "avoidTags": [],
+        "maxMinutesPerSession": 60,
+        "maxDaysPerWeek": 4,
+        "maxIntensity": "vigorous",
+        "noHighImpact": false
+      },
+      "simulation": {
+        "adherence": 0.85,
+        "rpe": 6,
+        "performance": 8
+      }
+    },
+    {
+      "id": "w17_ball_band",
+      "title": "34 tuổi mới tập, bóng + dây",
+      "covers": [
+        "chọn bài theo dụng cụ/giới hạn",
+        "không Google"
+      ],
+      "user": {
+        "age": 34,
+        "fitnessLevel": "beginner",
+        "goal": "lose_weight",
+        "weight": 71,
+        "maxSessionMinutes": 45,
+        "limitations": [],
+        "equipment": [
+          "Swiss Ball",
+          "Resistance band"
+        ]
+      },
+      "history": [
+        {
+          "daysAgo": [
+            1,
+            2,
+            4,
+            6,
+            8,
+            9,
+            11,
+            13,
+            15,
+            16,
+            18,
+            20,
+            22,
+            23,
+            25,
+            27
+          ],
+          "exercises": 4,
+          "minutes": 10,
+          "rpe": 6,
+          "performance": 8
+        }
+      ],
+      "activity": null,
+      "plan": {
+        "done": [
+          1,
+          2
+        ],
+        "skipped": []
+      },
+      "expectedDecision": "increase",
+      "rationale": "Tập đều: tăng.",
+      "constraints": {
+        "equipment": [
+          "Swiss Ball",
+          "Resistance band"
+        ],
+        "avoidMuscleGroups": [],
+        "avoidTags": [],
+        "maxMinutesPerSession": 45,
+        "maxDaysPerWeek": 3,
+        "maxIntensity": "vigorous",
+        "noHighImpact": false
+      },
+      "simulation": {
+        "adherence": 0.85,
+        "rpe": 6,
+        "performance": 8
+      }
+    },
+    {
+      "id": "w18_older_knee_db",
+      "title": "67 tuổi đau gối, tạ đơn",
+      "covers": [
+        "chọn bài theo dụng cụ/giới hạn",
+        "không Google"
+      ],
+      "user": {
+        "age": 67,
+        "fitnessLevel": "intermediate",
+        "goal": "maintain_weight",
+        "weight": 66,
+        "maxSessionMinutes": 40,
+        "limitations": [
+          "knee_pain"
+        ],
+        "equipment": [
+          "Dumbbell"
+        ]
+      },
+      "history": [
+        {
+          "daysAgo": [
+            1,
+            2,
+            4,
+            6,
+            8,
+            9,
+            11,
+            13,
+            15,
+            16,
+            18,
+            20,
+            22,
+            23,
+            25,
+            27
+          ],
+          "exercises": 4,
+          "minutes": 10,
+          "rpe": 6,
+          "performance": 8
+        }
+      ],
+      "activity": null,
+      "plan": {
+        "done": [
+          1,
+          2
+        ],
+        "skipped": []
+      },
+      "expectedDecision": "maintain",
+      "rationale": "Cao tuổi + đau gối: không tăng, tránh đùi trước, va đập, bật nổ.",
+      "constraints": {
+        "equipment": [
+          "Dumbbell"
+        ],
+        "avoidMuscleGroups": [
+          "quads"
+        ],
+        "avoidTags": [
+          "knee_pain"
+        ],
+        "maxMinutesPerSession": 40,
+        "maxDaysPerWeek": 3,
+        "maxIntensity": "moderate",
+        "noHighImpact": true
+      },
+      "simulation": {
+        "adherence": 0.85,
+        "rpe": 6,
+        "performance": 8
+      }
+    }
+  ]
+}

@@ -172,11 +172,26 @@ module.exports = {
     olderAdultAge: 65,
     olderAdult: { noHighImpact: true, noIncrease: true, label: "người cao tuổi" },
     limitations: {
-      knee_pain: { avoidPrimaryGroups: ["quads"], noHighImpact: true, noIncrease: true, label: "đau gối" },
-      shoulder_pain: { avoidPrimaryGroups: ["shoulders"], noIncrease: true, label: "đau vai" },
-      lower_back_pain: { noHighImpact: true, noIncrease: true, label: "đau lưng dưới" },
+      knee_pain: {
+        avoidPrimaryGroups: ["quads"], noHighImpact: true, noIncrease: true, label: "đau gối",
+        avoidNameKeywords: ["pistol", "sissy squats?", "deep squats?", "nordic"],
+      },
+      shoulder_pain: {
+        avoidPrimaryGroups: ["shoulders"], noIncrease: true, label: "đau vai",
+        // Bài đè thanh đòn lên vai hoặc đưa tay qua đầu có tải, dù nhóm cơ chính khác
+        avoidNameKeywords: ["good mornings?", "back squats?", "behind the neck", "overhead", "military press", "upright rows?", "dips?", "handstand"],
+      },
+      lower_back_pain: {
+        noHighImpact: true, noIncrease: true, label: "đau lưng dưới",
+        // Gập hông có tải, tải dọc cột sống
+        avoidNameKeywords: ["good mornings?", "deadlifts?", "bent over row\\w*", "hyperextensions?", "back squats?", "barbell squats?"],
+      },
       obesity: { noHighImpact: true, noIncrease: true, label: "béo phì" },
-      hypertension: { noIncrease: true, label: "tăng huyết áp" },
+      hypertension: {
+        noIncrease: true, label: "tăng huyết áp",
+        // Tư thế đầu thấp hơn tim / lộn ngược làm tăng huyết áp
+        avoidNameKeywords: ["decline push[- ]?ups?", "decline pushups?", "handstand\\w*", "headstand", "pike push[- ]?ups?", "inversion", "inverted"],
+      },
     },
     // Người thuộc diện trên: không tự tăng quá mức này
     cautiousMaxIntensity: "moderate",

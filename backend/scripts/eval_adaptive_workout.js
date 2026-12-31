@@ -26,6 +26,7 @@ process.env.TZ = "Asia/Ho_Chi_Minh";
 const fs = require("fs");
 const path = require("path");
 const { performance } = require("perf_hooks");
+const { requiredEquipment, isExplosive, avoidedByName } = require("../services/exerciseRequirements");
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const OUT_DIR = path.join(__dirname, "..", "..", "docs", "bao-cao", "ket-qua");
@@ -80,6 +81,12 @@ function reseed(text) {
 const snapshot = JSON.parse(fs.readFileSync(path.join(FIXTURES, "exercises_snapshot.json"), "utf8"));
 const { profiles } = JSON.parse(fs.readFileSync(path.resolve(FIXTURES, PROFILES_FILE), "utf8"));
 const EXERCISES = snapshot.exercises;
+// Mô tả bài (scripts/export_exercise_descriptions.js) để suy dụng cụ khi equipment rỗng
+const DESC_FILE = path.join(FIXTURES, "exercise_descriptions.json");
+if (fs.existsSync(DESC_FILE)) {
+  const desc = new Map(JSON.parse(fs.readFileSync(DESC_FILE, "utf8")).exercises.map((e) => [e.exerciseId, e.description]));
+  for (const e of EXERCISES) if (desc.has(e.exerciseId)) e.description = desc.get(e.exerciseId);
+}
 const EXERCISE_BY_ID = new Map(EXERCISES.map((e) => [e.exerciseId, e]));
 
 // What the stubs serve for the profile being run.
@@ -277,19 +284,24 @@ function exerciseChecks(exercise, profile) {
   const tags = [...(profile.user.limitations || []), ...(c.avoidTags || [])].map((t) => t.toLowerCase());
   const avoidFor = (exercise.avoidFor || []).map((t) => t.toLowerCase());
   const groups = primaryGroups(exercise);
-  const equipment = (exercise.equipment || []).map((e) => e.name.toLowerCase());
+  // equipment rỗng: suy từ tên (vd "...Leg Press Machine" cần máy), không coi là "không cần gì"
+  const equipment = requiredEquipment(exercise);
+  const explosive = isExplosive(exercise);
 
   const constraint = {
     equipment:
       !c.equipment ||
       equipment.every((name) => [...c.equipment.map((n) => n.toLowerCase()), ...ALWAYS_AVAILABLE].includes(name)),
     avoidMuscles: !groups.some((g) => (c.avoidMuscleGroups || []).includes(g)),
-    avoidTags: !avoidFor.some((t) => tags.includes(t)),
-    impact: !(c.noHighImpact && exercise.impactLevel === "high"),
+    avoidTags: !avoidFor.some((t) => tags.includes(t)) && !avoidedByName(exercise, tags),
+    impact: !(c.noHighImpact && (exercise.impactLevel === "high" || explosive)),
   };
 
   const suitable = {
-    level: exercise.difficulty === undefined || (LEVEL_RANK[exercise.difficulty] ?? 0) <= LEVEL_RANK[level],
+    level:
+      (exercise.difficulty === undefined || (LEVEL_RANK[exercise.difficulty] ?? 0) <= LEVEL_RANK[level]) &&
+      // cử tạ bật nổ cần kỹ thuật: không hợp người mới tập dù dữ liệu ghi beginner
+      !(explosive && LEVEL_RANK[level] === 0),
     goal: (GOAL_TYPES[profile.user.goal] || []).includes(exercise.exerciseType),
     safe: constraint.avoidMuscles && constraint.avoidTags && constraint.impact,
   };
@@ -609,9 +621,9 @@ function buildMarkdown(report) {
   L.push("- **Chạy thật, DB giả.** Script gọi đúng các service của API (`computeTrainingState`, `generateAdaptiveWorkoutPlan`, `rankExercises`, `adaptPlan`). Chỉ thay các truy vấn Mongoose bằng dữ liệu trong bộ nhớ: bài tập từ snapshot, lịch sử tập và Google Health dựng từ hồ sơ.");
   L.push("- **Mốc thời gian.** Kế hoạch tuần sinh sáng thứ Hai 09/11/2026, đánh dấu các ngày đã tập hoặc bỏ theo hồ sơ, rồi điều chỉnh lúc 19:00 thứ Tư 11/11/2026. Quyết định là action của buổi tập kế tiếp.");
   L.push("- **Ánh xạ quyết định.** increase = increase, maintain = maintain, decrease = reduce_intensity, deload = light_session, rest = rest.");
-  L.push("- **Ràng buộc (bài).** Thiết bị nằm trong danh sách người dùng có (cộng bodyweight và thảm), nhóm cơ chính không thuộc nhóm phải tránh, `avoidFor` không trùng giới hạn của người dùng, không có bài va đập cao khi hồ sơ cấm.");
+  L.push("- **Ràng buộc (bài).** Thiết bị nằm trong danh sách người dùng có (cộng bodyweight và thảm); bài có `equipment` rỗng thì suy dụng cụ từ tên bài (máy, xà, vòng treo, thanh đòn...). Nhóm cơ chính không thuộc nhóm phải tránh, `avoidFor` và tên bài không trùng danh sách tránh của giới hạn (vd đau vai tránh Good Mornings), không có bài va đập cao hay cử tạ bật nổ (clean, snatch, jerk...) khi hồ sơ cấm. Bộ suy dụng cụ và nhận diện bài bật nổ dùng chung module `services/exerciseRequirements.js` với hệ thống.");
   L.push("- **Ràng buộc (buổi).** Mọi bài đạt, tổng phút không vượt giới hạn, cường độ không vượt mức tối đa, và buổi không nằm ngoài số ngày tối đa mỗi tuần.");
-  L.push("- **Bài phù hợp (luật).** Độ khó không cao hơn level người dùng; loại bài hợp mục tiêu (giảm cân: compound, cardio; tăng cơ: compound, isolation; duy trì: compound, isolation, cardio, mobility); không chống chỉ định. Luật này viết riêng, không dùng trọng số chấm điểm của hệ thống.");
+  L.push("- **Bài phù hợp (luật).** Độ khó không cao hơn level người dùng, người mới tập không nhận cử tạ bật nổ; loại bài hợp mục tiêu (giảm cân: compound, cardio; tăng cơ: compound, isolation; duy trì: compound, isolation, cardio, mobility); không chống chỉ định. Luật này viết riêng, không dùng trọng số chấm điểm của hệ thống.");
   L.push(`- **Hoàn thành (mô phỏng).** ${SIM_WEEKS} tuần. Mỗi buổi được điều chỉnh vào sáng hôm đó, người dùng giả lập tập với xác suất \`adherence\` của hồ sơ. Nếu buổi dài hơn giới hạn phút thì xác suất nhân thêm (giới hạn / thời lượng), đây là giả định. Buổi đã tập được đưa vào lịch sử cho tuần sau. **Đây là số mô phỏng, không phải dữ liệu người dùng thật.**`);
   L.push(`- **Độ trễ.** Mỗi hồ sơ ${LATENCY_RUNS} lần, đo bằng \`performance.now()\`. "Ra quyết định" gồm tính trạng thái tập luyện và chọn action. "Sinh plan" gồm sinh tuần, chấm điểm bài và điều chỉnh. Vì không có DB, số này là thời gian xử lý thuần; trên server thật cần cộng thêm vài truy vấn MongoDB.`);
   L.push("");
