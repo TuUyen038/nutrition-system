@@ -1,0 +1,31 @@
+profile,user,exerciseId,name,difficulty,exerciseType,impactLevel,primaryGroups,equipment,rule_level,rule_goal,rule_safe,rule_ok,human_ok,note
+w07_knee_bw,38t intermediate lose_weight 85kg knee_pain,57,Bear Walk 2,beginner,compound,medium,chest/shoulders/triceps/calves,none (bodyweight exercise),1,1,1,1,1,
+w09_adv_fullgym,28t advanced gain_weight 78kg,1282,Chin-up Isometric Hold,intermediate,compound,low,back,Pull-up bar,1,1,1,1,1,
+w08_beginner_barbell,22t beginner gain_weight 58kg,57,Bear Walk 2,beginner,compound,medium,chest/shoulders/triceps/calves,none (bodyweight exercise),1,1,1,1,1,
+w02_bw_beginner,25t beginner lose_weight 68kg,985,Push-up rotations,beginner,compound,medium,chest/triceps,none (bodyweight exercise),1,1,1,1,1,
+w14_adv_barbell,29t advanced maintain_weight 73kg,83,Bent Over Rowing,intermediate,compound,medium,back,Barbell,1,1,1,1,1,
+w01_db_only,30t intermediate gain_weight 70kg,989,Bulgarian split squats right,intermediate,compound,medium,quads/glutes,none (bodyweight exercise),1,1,1,1,1,
+w14_adv_barbell,29t advanced maintain_weight 73kg,1320,Bench Dips On Floor HD,beginner,compound,medium,triceps/biceps,none (bodyweight exercise),1,1,1,1,1,
+w02_bw_beginner,25t beginner lose_weight 68kg,478,Push Press,beginner,compound,medium,back,,1,1,1,1,0,"Cần tạ (mô tả: dumbbells), equipment trống"
+w09_adv_fullgym,28t advanced gain_weight 78kg,1284,Pseudo Planche Push-up,advanced,compound,medium,shoulders,none (bodyweight exercise),1,1,1,1,1,
+w18_older_knee_db,67t intermediate maintain_weight 66kg knee_pain,1091,Plank Shoulder Taps,beginner,compound,low,shoulders/glutes,Gym mat,1,1,1,1,1,
+w14_adv_barbell,29t advanced maintain_weight 73kg,1245,Front Lever,advanced,isolation,medium,back,none (bodyweight exercise),1,1,1,1,0,"Front Lever cần xà, user chỉ có thanh đòn"
+w17_ball_band,34t beginner lose_weight 71kg,691,"Upright Row, on Multi Press",beginner,compound,medium,shoulders/back,,1,1,1,1,0,"Multi Press = máy Smith, user chỉ có bóng + dây"
+w04_older70,70t beginner maintain_weight 58kg,716,Wall Slides,beginner,compound,medium,chest/triceps/back/biceps/hamstrings,none (bodyweight exercise),1,1,1,1,1,
+w15_htn60_db,60t intermediate maintain_weight 77kg hypertension,923,Lying Dumbbell Row SS Seated Shrug,beginner,compound,low,back,Dumbbell,1,1,1,1,1,
+w11_obese_bw,50t beginner lose_weight 102kg obesity,569,"Shoulder Press, on Multi Press",beginner,compound,medium,shoulders,,1,1,1,1,0,"Multi Press = máy Smith, user tay không"
+w08_beginner_barbell,22t beginner gain_weight 58kg,801,Dumbbell Push-Up,beginner,compound,medium,chest,Dumbbell,1,1,1,1,1,
+w07_knee_bw,38t intermediate lose_weight 85kg knee_pain,57,Bear Walk 2,beginner,compound,medium,chest/shoulders/triceps/calves,none (bodyweight exercise),1,1,1,1,1,
+w18_older_knee_db,67t intermediate maintain_weight 66kg knee_pain,454,Pike Push Ups,intermediate,compound,medium,chest,none (bodyweight exercise),1,1,1,1,1,
+w01_db_only,30t intermediate gain_weight 70kg,202,Dumbbell Concentration Curl,beginner,isolation,medium,biceps,Dumbbell,1,1,1,1,1,
+w15_htn60_db,60t intermediate maintain_weight 77kg hypertension,188,Decline Pushups,intermediate,compound,medium,chest,none (bodyweight exercise),1,1,1,1,0,"Tư thế đầu thấp, tránh với tăng huyết áp"
+w06_lowback,45t beginner lose_weight 82kg lower_back_pain,1395,Crossbody Leg Swings,beginner,compound,medium,hamstrings,none (bodyweight exercise),1,1,1,1,1,
+w18_older_knee_db,67t intermediate maintain_weight 66kg knee_pain,1397,Standing Pancake Good Morning,intermediate,compound,medium,hamstrings,none (bodyweight exercise),1,1,1,1,1,
+w08_beginner_barbell,22t beginner gain_weight 58kg,632,Sumo Squats,beginner,compound,medium,quads/glutes,none (bodyweight exercise),1,1,1,1,1,
+w13_cable_rpe_high,36t intermediate maintain_weight 74kg,909,Reverse Nordic Curl,intermediate,isolation,medium,quads,,1,1,1,1,1,
+w09_adv_fullgym,28t advanced gain_weight 78kg,1186,One Arm Bent Row,advanced,compound,low,back,Cable machine,1,1,1,1,1,
+w14_adv_barbell,29t advanced maintain_weight 73kg,1290,Reverse Grip Barbell Curls,beginner,isolation,medium,biceps,Barbell,1,1,1,1,1,
+w04_older70,70t beginner maintain_weight 58kg,9,2 Handed Kettlebell Swing,beginner,compound,medium,hamstrings/glutes,Kettlebell,1,1,1,1,0,"Swing bật hông, không hợp người 70 tuổi cấm va đập"
+w10_band_only,27t intermediate maintain_weight 62kg,1392,Good Morning,intermediate,compound,medium,hamstrings,none (bodyweight exercise),1,1,1,1,1,
+w16_pullbar_gain,24t intermediate gain_weight 64kg,1397,Standing Pancake Good Morning,intermediate,compound,medium,hamstrings,none (bodyweight exercise),1,1,1,1,1,
+w07_knee_bw,38t intermediate lose_weight 85kg knee_pain,1392,Good Morning,intermediate,compound,medium,hamstrings,none (bodyweight exercise),1,1,1,1,1,

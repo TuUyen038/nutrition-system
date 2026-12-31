@@ -1,6 +1,6 @@
 # Đánh giá Adaptive Workout trên 18 hồ sơ (adaptive_profiles_test2.json)
 
-Sinh bởi `backend/scripts/eval_adaptive_workout.js` lúc 2026-12-29T11:23:19.934Z. Kho bài tập: snapshot 1088 bài (2026-12-25T04:30:32.665Z). Không dùng MongoDB, Math.random có seed nên chạy lại cho cùng kết quả.
+Sinh bởi `backend/scripts/eval_adaptive_workout.js` lúc 2026-12-31T16:57:26.824Z. Kho bài tập: snapshot 1088 bài (2026-12-25T04:30:32.665Z). Không dùng MongoDB, Math.random có seed nên chạy lại cho cùng kết quả.
 
 ## Tóm tắt
 
@@ -12,8 +12,8 @@ Sinh bởi `backend/scripts/eval_adaptive_workout.js` lúc 2026-12-29T11:23:19.9
 | Tỷ lệ điều chỉnh đúng (chính xác) | 94.4% (17/18) | Trùng đúng expectedDecision |
 | Tỷ lệ điều chỉnh đúng hướng | 100.0% (18/18) | Tăng / giữ / giảm tải (decrease, deload, rest cùng là giảm tải) |
 | Tỷ lệ hoàn thành (**mô phỏng**) | 80.4% (222/276) | 4 tuần, người dùng giả lập |
-| Ra quyết định p50 / p95 | 3.41 / 5.72 ms | 50 lần × 18 hồ sơ |
-| Sinh plan + điều chỉnh p50 / p95 | 15.11 / 23.40 ms | Không gồm thời gian truy vấn DB |
+| Ra quyết định p50 / p95 | 3.44 / 5.72 ms | 50 lần × 18 hồ sơ |
+| Sinh plan + điều chỉnh p50 / p95 | 15.14 / 23.49 ms | Không gồm thời gian truy vấn DB |
 
 Trong 4 tuần mô phỏng, tỷ lệ đáp ứng ràng buộc theo buổi là 92.4% (255/276) và theo bài là 99.7%.
 
@@ -54,7 +54,7 @@ Trong 4 tuần mô phỏng, tỷ lệ đáp ứng ràng buộc theo buổi là 9
 
 ## Mẫu chấm tay
 
-Đã xuất 30 bài ngẫu nhiên (có seed) ra `docs/bao-cao/ket-qua/10_adaptive_manual_review_test2.csv`. Người chấm điền cột `human_ok` (1 = phù hợp, 0 = không) rồi chạy lại script để có mức trùng khớp và Cohen's kappa. Chưa có số liệu chấm tay.
+30/30 bài đã chấm. Mức trùng khớp giữa luật và người chấm: 83.3%, Cohen's kappa 0.00.
 
 ## Phương pháp
 
