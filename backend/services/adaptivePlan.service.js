@@ -15,7 +15,11 @@ const {
 const { toVNDateString } = require("../utils/date");
 const { adaptivePlan: CONFIG } = require("../config/adaptiveWorkout.config");
 const { loadAppSessions } = require("./activityGuideline.service");
-const { weeklyWhoMinutes } = require("./activityGuideline.rules");
+const { weeklyWhoMinutes, ageGroup } = require("./activityGuideline.rules");
+const { safetyProfile, capIntensity, fitToMinutes } = require("./workoutSafety");
+const { safety: SAFETY } = require("../config/adaptiveWorkout.config");
+const { trainingState: { status: TRAINING_STATUS } } = require("../config/adaptiveWorkout.config");
+const WHO_GROUPS = require("../config/whoGuidelines.config").groups;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -64,12 +68,32 @@ function toPlain(detail) {
  * that matches wins, so a safety rule can never be overridden by a
  * "train more" rule.
  */
-function decideAdaptation({ state, todayActivity, weeklyActiveMinutes, weekProgress }) {
+function decideAdaptation({
+  state,
+  todayActivity,
+  weeklyActiveMinutes,
+  weekProgress,
+  user = null,
+  avgSleep = null, // { minutes, days }: ngủ trung bình 7 ngày từ Google Health
+}) {
   const reasons = [];
   let action = "maintain";
 
   const { fatigueScore: fatigue, recoveryScore: recovery, performanceScore: performance } = state;
-  const who = CONFIG.whoWeeklyMinutes;
+  const safety = safetyProfile(user || {});
+  // Mức trần WHO theo nhóm tuổi: trẻ 5-17 tuổi WHO chỉ đặt mức tối thiểu
+  // (trung bình 60 phút/ngày), không có mức trần như người lớn.
+  const group = user ? ageGroup(user.age) : null;
+  const whoGroup = group ? WHO_GROUPS[group] : null;
+  const who =
+    whoGroup?.aerobic?.mode === "daily_average"
+      ? { min: whoGroup.aerobic.min * 7, max: Infinity }
+      : CONFIG.whoWeeklyMinutes;
+  const daysOff = state.daysSinceLastSession ?? null;
+  const lowAvgSleep =
+    avgSleep?.minutes != null &&
+    (avgSleep.days || 0) >= SAFETY.minSleepDays &&
+    avgSleep.minutes < SAFETY.lowAvgSleepMinutes;
 
   const activeToday = todayActivity?.activeMinutes ?? null;
   const sleepLastNight = todayActivity?.sleepMinutes ?? null;
@@ -77,6 +101,13 @@ function decideAdaptation({ state, todayActivity, weeklyActiveMinutes, weekProgr
   const busyDay =
     (activeToday !== null && activeToday >= CONFIG.busyDayActiveMinutes) ||
     (stepsToday !== null && stepsToday >= CONFIG.busyDaySteps);
+
+  const statusCfg = TRAINING_STATUS;
+  const nearReady =
+    state.status === "normal" &&
+    state.readinessScore >= statusCfg.readyMinReadiness - CONFIG.nearReadyMargin &&
+    performance >= CONFIG.nearReadyMinPerformance &&
+    fatigue < statusCfg.readyMaxFatigue;
 
   if (state.status === "overreached") {
     action = "rest";
@@ -93,10 +124,25 @@ function decideAdaptation({ state, todayActivity, weeklyActiveMinutes, weekProgr
     reasons.push(
       `Mệt mỏi ${fatigue} / hồi phục ${recovery} chưa tốt: giảm 1 mức cường độ.`
     );
+  } else if (state.recentAvgRpe != null && state.recentAvgRpe >= SAFETY.highRecentRpe) {
+    action = "reduce_intensity";
+    reasons.push(
+      `${SAFETY.recentRpeDays} ngày tập gần nhất RPE trung bình ${state.recentAvgRpe} (≥ ${SAFETY.highRecentRpe}): giảm 1 mức cường độ.`
+    );
   } else if (sleepLastNight !== null && sleepLastNight < CONFIG.shortSleepMinutes) {
     action = "reduce_intensity";
     reasons.push(
       `Đêm qua ngủ ${Math.round((sleepLastNight / 60) * 10) / 10}h (< ${CONFIG.shortSleepMinutes / 60}h): giảm 1 mức cường độ.`
+    );
+  } else if (lowAvgSleep) {
+    action = "reduce_intensity";
+    reasons.push(
+      `7 ngày qua ngủ trung bình ${Math.round((avgSleep.minutes / 60) * 10) / 10}h (< ${SAFETY.lowAvgSleepMinutes / 60}h): giảm 1 mức cường độ.`
+    );
+  } else if (daysOff !== null && daysOff >= SAFETY.detrainingDays) {
+    action = "reduce_intensity";
+    reasons.push(
+      `Đã nghỉ ${Math.floor(daysOff)} ngày: buổi quay lại giảm 1 mức cường độ để cơ thể thích nghi lại.`
     );
   } else if (busyDay) {
     action = "reduce_intensity";
@@ -104,7 +150,7 @@ function decideAdaptation({ state, todayActivity, weeklyActiveMinutes, weekProgr
       `Hôm nay đã vận động nhiều ngoài app (${activeToday ?? "?"} phút, ${stepsToday ?? "?"} bước): giảm 1 mức cường độ.`
     );
   } else if (
-    state.status === "ready" &&
+    (state.status === "ready" || nearReady) &&
     !state.isColdStart &&
     performance >= CONFIG.increaseMinPerformance &&
     (weeklyActiveMinutes === null || weeklyActiveMinutes < who.max)
@@ -112,11 +158,19 @@ function decideAdaptation({ state, todayActivity, weeklyActiveMinutes, weekProgr
     action = "increase";
     reasons.push(
       weeklyActiveMinutes === null
-        ? `Sẵn sàng (điểm sẵn sàng ${state.readinessScore}) và tập tốt (hiệu suất ${performance}): tăng 1 mức cường độ.`
-        : `Sẵn sàng (điểm sẵn sàng ${state.readinessScore}), tập tốt (hiệu suất ${performance}), mới vận động aerobic ${weeklyActiveMinutes} phút/tuần (quy đổi cường độ vừa), chưa vượt ${who.max} phút của WHO: tăng 1 mức cường độ.`
+        ? `${nearReady ? "Gần mức sẵn sàng" : "Sẵn sàng"} (điểm sẵn sàng ${state.readinessScore}) và tập tốt (hiệu suất ${performance}): tăng 1 mức cường độ.`
+        : `${nearReady ? "Gần mức sẵn sàng" : "Sẵn sàng"} (điểm sẵn sàng ${state.readinessScore}), tập tốt (hiệu suất ${performance}), mới vận động aerobic ${weeklyActiveMinutes} phút/tuần (quy đổi cường độ vừa), chưa vượt ${who.max} phút của WHO: tăng 1 mức cường độ.`
     );
   } else {
     reasons.push(`Trạng thái ${STATUS_VI[state.status] || state.status} (điểm sẵn sàng ${state.readinessScore}): giữ nguyên kế hoạch.`);
+  }
+
+  if (action === "increase" && safety.noIncrease) {
+    action = "maintain";
+    reasons.length = 0;
+    reasons.push(
+      `Sẵn sàng (điểm sẵn sàng ${state.readinessScore}) nhưng có ${safety.labels.join(", ")}: giữ cường độ vừa, không tự tăng.`
+    );
   }
 
   const lowAdherence = weekProgress.skippedWorkoutDays >= CONFIG.lowAdherenceSkips;
@@ -302,8 +356,10 @@ async function applyToDay(day, action, decision, ctx) {
 
     applySubstitutions(details, day.substitutions);
 
-    const intensity =
-      rule.intensity || shiftIntensity(baseDetails[0]?.intensity, rule.intensityStep || 0);
+    const intensity = capIntensity(
+      rule.intensity || shiftIntensity(baseDetails[0]?.intensity, rule.intensityStep || 0),
+      ctx.safety?.maxIntensity
+    );
 
     const exerciseDocs = await Exercise.find({
       exerciseId: { $in: details.map((d) => d.exerciseId) },
@@ -321,6 +377,10 @@ async function applyToDay(day, action, decision, ctx) {
         intensity
       );
     }
+
+    details = await fitToMinutes(details, ctx.safety?.maxSessionMinutes, (d) =>
+      calculateCalories(docById[d.exerciseId] || {}, ctx.user.weight, d.duration, intensity)
+    );
 
     day.type = "workout";
     day.focus = base.focus;
@@ -388,11 +448,14 @@ async function adaptPlan(
   const weeklyActiveMinutes = who.minutes;
   const weekProgress = getWeekProgress(plan, today);
 
+  const sleepMetric = activity.metrics?.sleepMinutes;
   const decision = decideAdaptation({
     state,
     todayActivity: todayRecord,
     weeklyActiveMinutes,
     weekProgress,
+    user,
+    avgSleep: sleepMetric ? { minutes: sleepMetric.avg, days: sleepMetric.daysWithData } : null,
   });
 
   // A day with a started session is in progress: do not touch it.
@@ -415,6 +478,7 @@ async function adaptPlan(
     userId,
     user: user || {},
     level: getWorkoutLevel(user?.fitnessLevel),
+    safety: safetyProfile(user || {}),
     now,
     lightCache: {},
   };

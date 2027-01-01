@@ -1,3 +1,4 @@
+const { safetyProfile, fitToMinutes } = require("./workoutSafety");
 const Exercise = require("../models/Exercise");
 const User = require("../models/User");
 const WorkoutPlan = require("../models/WorkoutPlan");
@@ -124,6 +125,7 @@ async function getExercisesByFocus(focus) {
   ].map((name) => new RegExp(`^${name}$`, "i"));
 
   let exercises = await Exercise.find({
+    isActive: { $ne: false },
     $or: [
       {
         "muscles.name_en": {
@@ -149,6 +151,7 @@ async function getExercisesByFocus(focus) {
 
   if (!exercises.length) {
     exercises = await Exercise.find({
+      isActive: { $ne: false },
       activityType: "strength_training",
     })
       .limit(20)
@@ -284,6 +287,17 @@ async function generateDayExercises({
     if (totalCalories >= dailyTargetCalories) {
       break;
     }
+  }
+
+  // Thời gian tối đa mỗi buổi người dùng đặt (User.maxSessionMinutes)
+  const fitted = await fitToMinutes(selected, safetyProfile(user || {}).maxSessionMinutes, (d) =>
+    calculateCalories(ranked.find((r) => r.exercise.exerciseId === d.exerciseId)?.exercise || {}, weight, d.duration, intensity)
+  );
+
+  if (fitted !== selected) {
+    selected.length = 0;
+    selected.push(...fitted);
+    totalCalories = fitted.reduce((t, d) => t + (d.calories || 0), 0);
   }
 
   return {

@@ -134,7 +134,7 @@ def retrieve(
     """Trả {"chunks": [...], "reranked": bool, "threshold": float, "thresholds": dict, "audiences": list|None}.
 
     Mỗi chunk có: id, text, score (điểm rerank nếu có, ngược lại cosine thô), vector_score (cosine thô),
-    rank_score (điểm dùng để xếp hạng), relevant (bool), threshold (ngưỡng áp cho chunk này),
+    rank_score (điểm dùng để xếp hạng), relevant (bool), near (bool, thấp hơn ngưỡng một chút), threshold (ngưỡng áp cho chunk này),
     cùng metadata (doc_id, title, org, year, url, lang, section, heading, h1..h5, audience_group...).
     `lang_offset=False` bỏ độ lệch theo ngôn ngữ khi xếp hạng (để so sánh trong eval).
     `audience_penalty` ghi đè SECTION_AUDIENCE_PENALTY (0 = tắt).
@@ -198,6 +198,9 @@ def retrieve(
             if use_bm25 and not c["relevant"] and bm is not None and bm <= config.BM25_RELEVANT_TOPN:
                 c["relevant"] = c["vector_score"] >= threshold - config.BM25_RELEVANT_DELTA
         c["threshold"] = threshold
+        # "Gần đủ": chỉ áp cho cosine, điểm rerank có thang khác
+        c["near"] = (not reranked and not c["relevant"] and config.RAG_NEAR_DELTA > 0
+                     and c["vector_score"] >= threshold - config.RAG_NEAR_DELTA)
 
     if reranked:
         base, per = config.RELEVANCE_THRESHOLD, {}

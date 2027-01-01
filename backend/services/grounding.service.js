@@ -8,11 +8,18 @@
  *        - đạt  -> giữ nguyên
  *        - lỗi  -> gửi danh sách lỗi cho Gemini viết lại 1 lần -> kiểm tra lại
  *        - vẫn lỗi -> dùng `fixed_answer` (đã bỏ câu có số bịa / tự gắn [Sx]) + ghi chú đã lược bỏ
- *   4. Danh sách "Nguồn tham khảo" do CODE tạo từ các [Sx] thật sự xuất hiện, LLM không tự viết nguồn.
+ *   4. Còn câu "tài liệu chưa đề cập..." -> dò lại nguồn (evidence.service.js): nói sai thì viết lại, thừa thì bỏ.
+ *   5. Danh sách "Nguồn tham khảo" do CODE tạo từ các [Sx] thật sự xuất hiện, LLM không tự viết nguồn.
  *
  * ai-service không chạy -> không chặn câu trả lời, chỉ log và trả grounding.checked = false.
  */
 const ragClient = require("./ragClient.service");
+const {
+  notCoveredSentences,
+  removeSentences,
+  reviewNotCovered,
+  buildNotCoveredRewritePrompt,
+} = require("./evidence.service");
 
 const REFERENCES_HEADER = "Nguồn tham khảo:";
 
@@ -34,6 +41,11 @@ const GROUNDED_RULES = `
      KHÔNG làm tròn, KHÔNG tự tính ra con số mới.
   4. Nguồn chỉ trả lời được một phần -> trả lời phần có trong nguồn, rồi nói rõ:
      "Tài liệu hiện có chưa đề cập đến ...". Không đoán phần còn lại.
+     Chỉ nêu phần USER ĐÃ HỎI mà nguồn thiếu. Nguồn đã trả lời đủ câu hỏi -> KHÔNG thêm câu này,
+     KHÔNG nêu đối tượng/khía cạnh user không hỏi. Đối tượng của user nằm trong nhóm nguồn nêu
+     (VD 10 tuổi thuộc nhóm 5-17 tuổi) thì coi là nguồn có đề cập.
+     Nguồn có nói một phần về ý đó -> nêu phần có, KHÔNG viết là "chưa đề cập". Chỉ liệt kê một số ý trong
+     nhiều ý của nguồn -> viết "Một số ... là", KHÔNG viết là tài liệu chưa đề cập ý khác.
   5. rag_retrieve không có kết quả -> trả lời: "Hiện kho tài liệu đã kiểm duyệt chưa có thông tin về ..."
      và KHÔNG đưa ra con số hay khuyến nghị nào.
   6. Nguồn nói về đối tượng khác (trẻ em, người cao tuổi, phụ nữ mang thai...) thì phải nêu rõ đối tượng,
@@ -168,15 +180,48 @@ const firstText = (result) =>
 /** Còn nội dung thật sau khi lược bỏ? (không chỉ là lời chào / câu nối) */
 const hasSubstance = (text = "") => text.replace(/[#*_\-\s]/g, "").length >= 40;
 
+/** Phần còn lại vẫn trả lời được: có ý kèm nguồn (có thể rất ngắn), hoặc đủ dài. */
+const stillAnswers = (text) => citedIds(text).length > 0 || hasSubstance(text);
+
+/**
+ * Kiểm tra các câu "tài liệu chưa đề cập..." trong câu trả lời đã đạt bước verify.
+ * @returns {Promise<{text, report, action}>} action: null (không có câu nào / không kiểm tra được) | kept | removed | rewritten
+ */
+async function fixNotCovered({ chat, text, report, registry, allowedContext, question, askText }) {
+  const unchanged = (action) => ({ text, report, action });
+  const review = await reviewNotCovered({ askText, question, text, sources: registry.sources });
+  if (!review) return unchanged(null);
+  const { wrong, unasked, kept } = review;
+  if (!wrong.length && !unasked.length) return unchanged("kept");
+
+  if (wrong.length) {
+    try {
+      let rewritten = firstText(await chat.sendMessage(buildNotCoveredRewritePrompt(review)));
+      // LLM vẫn lặp lại câu nói sai: bỏ hẳn, trừ khi có phần thiếu thật cần giữ
+      if (rewritten && !kept.length) rewritten = removeSentences(rewritten, notCoveredSentences(rewritten));
+      const newReport = rewritten && stillAnswers(rewritten) && (await verifySafe(rewritten, registry, allowedContext));
+      if (newReport?.passed) return { text: rewritten, report: newReport, action: "rewritten" };
+    } catch (err) {
+      console.warn("[Grounding] Rewrite not-covered failed:", err.message);
+    }
+  }
+
+  // Không viết lại được: chỉ bỏ câu sai/thừa nếu phần còn lại vẫn là một câu trả lời
+  const trimmed = removeSentences(text, [...wrong, ...unasked]);
+  return stillAnswers(trimmed) ? { text: trimmed, report, action: "removed" } : unchanged("kept");
+}
+
 /**
  * @param {Object}   p
  * @param {Object}   p.chat            phiên chat Gemini (để yêu cầu viết lại)
  * @param {string}   p.text            câu trả lời của Gemini
  * @param {SourceRegistry} p.registry
  * @param {string[]} p.allowedContext  văn bản được phép chứa số mà không cần nguồn
+ * @param {string}   p.question        câu hỏi của user (để dò lại câu "chưa đề cập")
+ * @param {Function} p.askText         (prompt) => Promise<string>, gọi LLM ngoài phiên chat; thiếu thì bỏ qua bước dò lại
  * @returns {Promise<{text: string, citations: Array, grounding: Object}>}
  */
-async function groundAnswer({ chat, text, registry, allowedContext = [] }) {
+async function groundAnswer({ chat, text, registry, allowedContext = [], question = "", askText = null }) {
   let report = await verifySafe(text, registry, allowedContext);
 
   if (!report) {
@@ -213,9 +258,17 @@ async function groundAnswer({ chat, text, registry, allowedContext = [] }) {
     if (!hasSubstance(fixed)) action = "refused";
   }
 
+  let notCovered = null;
+  if (report.passed && chat && askText) {
+    const fixed = await fixNotCovered({ chat, text, report, registry, allowedContext, question, askText });
+    ({ text, report } = fixed);
+    notCovered = fixed.action;
+  }
+
   const citations = buildCitations(text, registry);
   console.log("[Grounding]", {
     action,
+    notCovered,
     sources: registry.size,
     firstPassed: firstReport.passed,
     errors: firstReport.errors.length,
@@ -229,6 +282,7 @@ async function groundAnswer({ chat, text, registry, allowedContext = [] }) {
     grounding: {
       checked: true,
       action, // passed | regenerated | stripped | refused
+      notCovered, // câu "chưa đề cập": null | kept | removed | rewritten
       passed: report.passed,
       supportRatio: report.support_ratio,
       claims: report.claims,

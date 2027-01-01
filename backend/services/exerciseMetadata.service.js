@@ -26,7 +26,7 @@ const KEYWORDS = {
     "burpees?", "swings?", "muscle[- ]?ups?",
   ],
   advanced: [
-    "muscle[- ]?ups?", "snatch", "clean and jerk", "pistol", "handstand",
+    "muscle[- ]?ups?", "snatch(es)?", "clean and jerk", "power cleans?", "hang (power )?cleans?", "pistol", "handstand",
     "one[- ]arm", "single[- ]arm pull[- ]?up", "dragon flag", "planche",
     "front lever", "back lever", "human flag", "overhead squat",
   ],
@@ -41,6 +41,8 @@ const KEYWORDS = {
     "jumps?", "jumping", "burpees?", "box", "plyo\\w*", "sprints?", "skipping",
     "hops?", "hopping", "bounds?", "tuck", "high knees", "jack", "jacks",
     "skater", "split jumps?",
+    // Cử tạ bật nổ
+    "cleans?", "snatch(es)?", "jerks?", "thrusters?", "kipping", "muscle[- ]?ups?",
   ],
   lowImpact: ["seated", "lying", "machine", "cable", "band", "stretch", "isometric", "plank"],
 };

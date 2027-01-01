@@ -636,7 +636,11 @@ const RAG_TOOL = {
     properties: {
       query: {
         type: "string",
-        description: "Câu hỏi đầy đủ cần tìm trong kho kiến thức",
+        description:
+          "Câu hỏi đầy đủ cần tìm trong kho kiến thức, LUÔN viết bằng tiếng Việt CÓ DẤU đầy đủ. " +
+          "Nếu user gõ không dấu, viết tắt hoặc sai chính tả thì viết lại có dấu, đúng chính tả trước khi tìm " +
+          "(VD: \"nguoi cao tuoi can bao nhieu canxi\" -> \"Người cao tuổi cần bao nhiêu canxi mỗi ngày?\"). " +
+          "Giữ nguyên ý, đối tượng (trẻ em, bà bầu, người cao tuổi...) và con số của user; không thêm ý mới.",
       },
       top_k: {
         type: "number",
@@ -653,20 +657,26 @@ const toGeminiDeclaration = (tool) => ({
   parameters: tool.parameters,
 });
 
+// Tool chỉ đọc cấp thêm cho nhóm knowledge: router có thể xếp nhầm câu hỏi món ăn/thực đơn vào nhóm này
+// (VD "nay ăn gì ta", "bún bò với bún riêu cái nào ít calo hơn"). Không cấp tool ghi dữ liệu.
+const KNOWLEDGE_LOOKUP_TOOLS = new Set([
+  "search_recipes",
+  "get_recipe_detail",
+  "search_ingredients",
+  "get_daily_menu",
+]);
+
+/**
+ * Router chỉ thu hẹp nhóm tool, không quyết định thay Gemini: nhóm nào cũng có rag_retrieve,
+ * để câu hỏi kiến thức bị xếp nhầm vẫn trả lời được có nguồn.
+ */
 function getGeminiToolsForIntent(intent) {
-  let tools = CHAT_TOOLS;
+  const base =
+    intent === "knowledge"
+      ? CHAT_TOOLS.filter((tool) => KNOWLEDGE_LOOKUP_TOOLS.has(tool.name))
+      : CHAT_TOOLS;
 
-  if (intent === "knowledge") {
-    tools = [RAG_TOOL];
-  } else if (intent === "mixed") {
-    tools = [...CHAT_TOOLS, RAG_TOOL];
-  } else if (!intent || intent === "ambiguous") {
-    // Nếu router không khả dụng hoặc chưa chắc chắn, vẫn cho Gemini RAG.
-    // Nếu không, Gemini chỉ thấy DB tools và dễ gọi nhầm search_ingredients.
-    tools = [...CHAT_TOOLS, RAG_TOOL];
-  }
-
-  return [{ functionDeclarations: tools.map(toGeminiDeclaration) }];
+  return [{ functionDeclarations: [...base, RAG_TOOL].map(toGeminiDeclaration) }];
 }
 
 /**

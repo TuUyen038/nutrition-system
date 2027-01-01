@@ -74,7 +74,7 @@ async function pickExercises(rec, { userId, user, state, group }) {
     ? rules.allowedAerobicTypes({ fitnessLevel: user.fitnessLevel, status: state.status, group })
     : rec.exerciseTypes;
   const beginner = CFG.plan.beginnerLevels.includes(user.fitnessLevel || "sedentary");
-  const query = { activityType: { $in: types } };
+  const query = { isActive: { $ne: false }, activityType: { $in: types } };
   if (group === "older" || beginner || rec.intensity === "light") query.impactLevel = { $ne: "high" };
 
   const pool = await Exercise.find(query).limit(150).lean();

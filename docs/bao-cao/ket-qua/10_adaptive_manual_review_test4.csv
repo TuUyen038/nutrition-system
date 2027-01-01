@@ -1,0 +1,31 @@
+profile,user,exerciseId,name,difficulty,exerciseType,impactLevel,primaryGroups,equipment,rule_level,rule_goal,rule_safe,rule_ok,human_ok,note
+x08_band_beg,35t beginner lose_weight 80kg,1201,Dragon squat,beginner,compound,medium,quads,none (bodyweight exercise),1,1,1,1,1,
+x10_adv_db_bar,32t advanced maintain_weight 75kg,188,Decline Pushups,intermediate,compound,medium,chest,none (bodyweight exercise),1,1,1,1,1,
+x08_band_beg,35t beginner lose_weight 80kg,1201,Dragon squat,beginner,compound,medium,quads,none (bodyweight exercise),1,1,1,1,1,
+x02_mat_beginner,30t beginner lose_weight 74kg,1091,Plank Shoulder Taps,beginner,compound,low,shoulders/glutes,Gym mat,1,1,1,1,1,
+x14_ball_only,28t beginner maintain_weight 60kg,1090,Vpushup,beginner,compound,medium,chest/triceps/quads,none (bodyweight exercise),1,1,1,1,1,
+x01_bw_int,26t intermediate gain_weight 65kg,1392,Good Morning,intermediate,compound,medium,hamstrings,none (bodyweight exercise),1,1,1,1,1,
+x15_htn_older_bw,66t beginner maintain_weight 70kg hypertension,718,Wall Squat,beginner,compound,medium,quads/hamstrings,none (bodyweight exercise),1,1,1,1,1,
+x02_mat_beginner,30t beginner lose_weight 74kg,1000,Floor dips,beginner,compound,medium,triceps,none (bodyweight exercise),1,1,1,1,1,
+x09_barbell_bench_int,27t intermediate gain_weight 73kg,76,Bench Press Narrow Grip,intermediate,compound,medium,triceps,Barbell/Bench,1,1,1,1,1,
+x18_adv_bw,30t advanced lose_weight 72kg,1000,Floor dips,beginner,compound,medium,triceps,none (bodyweight exercise),1,1,1,1,1,
+x15_htn_older_bw,66t beginner maintain_weight 70kg hypertension,1086,Close-grip Press-ups,beginner,compound,medium,chest/back/biceps,none (bodyweight exercise),1,1,1,1,1,
+x18_adv_bw,30t advanced lose_weight 72kg,423,Muscle up,advanced,compound,medium,back/biceps,Pull-up bar,1,1,1,1,1,
+x05_htn_bw,45t intermediate lose_weight 88kg hypertension,139,Butterfly Reverse,beginner,isolation,medium,shoulders,,1,0,1,0,0,"Máy pec deck ngược, user tay không"
+x16_cable_only,33t intermediate gain_weight 68kg,284,Hercules Pillars,beginner,compound,low,triceps/biceps,Cable machine,1,1,1,1,1,
+x10_adv_db_bar,32t advanced maintain_weight 75kg,475,Pull-ups,intermediate,compound,medium,back,Pull-up bar,1,1,1,1,1,
+x08_band_beg,35t beginner lose_weight 80kg,1215,Reverse Snow Angel,beginner,compound,medium,back,none (bodyweight exercise),1,1,1,1,1,
+x07_lowback_db,41t intermediate gain_weight 76kg lower_back_pain,989,Bulgarian split squats right,intermediate,compound,medium,quads/glutes,none (bodyweight exercise),1,1,1,1,1,
+x18_adv_bw,30t advanced lose_weight 72kg,188,Decline Pushups,intermediate,compound,medium,chest,none (bodyweight exercise),1,1,1,1,1,
+x01_bw_int,26t intermediate gain_weight 65kg,907,Handstand Push Up,advanced,compound,medium,shoulders/triceps,,0,1,1,0,0,Quá khó với trung cấp
+x15_htn_older_bw,66t beginner maintain_weight 70kg hypertension,1324,Bodyweight lunge HD,beginner,compound,medium,quads,none (bodyweight exercise),1,1,1,1,1,
+x06_shoulder_bw,29t intermediate maintain_weight 70kg shoulder_pain,188,Decline Pushups,intermediate,compound,medium,chest,none (bodyweight exercise),1,1,1,1,0,Decline dồn tải lên vai đau
+x18_adv_bw,30t advanced lose_weight 72kg,454,Pike Push Ups,intermediate,compound,medium,chest,none (bodyweight exercise),1,1,1,1,1,
+x08_band_beg,35t beginner lose_weight 80kg,716,Wall Slides,beginner,compound,medium,chest/triceps/back/biceps/hamstrings,none (bodyweight exercise),1,1,1,1,1,
+x13_gym_rpe_high,30t intermediate gain_weight 71kg,188,Decline Pushups,intermediate,compound,medium,chest,none (bodyweight exercise),1,1,1,1,1,
+x09_barbell_bench_int,27t intermediate gain_weight 73kg,988,Bulgarian split squats left,intermediate,compound,medium,quads/glutes,none (bodyweight exercise),1,1,1,1,1,
+x15_htn_older_bw,66t beginner maintain_weight 70kg hypertension,1433,Reverse Wood Chops,beginner,compound,medium,back/glutes,none (bodyweight exercise),1,1,1,1,1,
+x04_older68_db,68t beginner maintain_weight 62kg,203,Dumbbell Goblet Squat,beginner,compound,medium,quads,Dumbbell,1,1,1,1,1,
+x10_adv_db_bar,32t advanced maintain_weight 75kg,129,Chest Press,beginner,compound,medium,chest,,1,1,1,1,0,"Bài trên máy (mô tả: ghế, tay cầm, tựa lưng)"
+x17_sz_db,25t intermediate gain_weight 63kg,1392,Good Morning,intermediate,compound,medium,hamstrings,none (bodyweight exercise),1,1,1,1,1,
+x07_lowback_db,41t intermediate gain_weight 76kg lower_back_pain,923,Lying Dumbbell Row SS Seated Shrug,beginner,compound,low,back,Dumbbell,1,1,1,1,1,

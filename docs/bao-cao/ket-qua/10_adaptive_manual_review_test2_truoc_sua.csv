@@ -1,0 +1,31 @@
+profile,user,exerciseId,name,difficulty,exerciseType,impactLevel,primaryGroups,equipment,rule_level,rule_goal,rule_safe,rule_ok,human_ok,note
+v07_skip_two_good,28t intermediate gain_weight 66kg,1515,Leg Press Toe Press,beginner,compound,medium,calves,,1,1,1,1,1,
+v09_rpe_high_3,39t intermediate lose_weight 84kg,1392,Good Morning,intermediate,compound,medium,hamstrings,none (bodyweight exercise),1,1,1,1,1,
+v08_overreach,31t advanced maintain_weight 76kg,1223,Claps over the head,beginner,isolation,medium,shoulders,none (bodyweight exercise),1,1,1,1,1,
+v02_beginner_gain,20t beginner gain_weight 56kg,341,Squats on Multipress,beginner,compound,medium,quads,,1,1,1,1,1,
+v13_back_after_30,42t intermediate lose_weight 80kg,43,Barbell Hack Squats,intermediate,compound,medium,quads,Barbell,1,1,1,1,1,
+v02_beginner_gain,20t beginner gain_weight 56kg,75,Benchpress Dumbbells,beginner,compound,medium,chest,Bench/Dumbbell,1,1,1,1,1,
+v14_teen_15,15t beginner maintain_weight 48kg,291,Hindu Squats,beginner,compound,medium,quads,,1,1,1,1,1,
+v02_beginner_gain,20t beginner gain_weight 56kg,716,Wall Slides,beginner,compound,medium,chest/triceps/back/biceps/hamstrings,none (bodyweight exercise),1,1,1,1,1,
+v08_overreach,31t advanced maintain_weight 76kg,1186,One Arm Bent Row,advanced,compound,low,back,Cable machine,1,1,1,1,1,
+v18_kettlebell_45,26t intermediate maintain_weight 64kg,821,Pullup on fingerboard,intermediate,compound,medium,back/biceps,none (bodyweight exercise),1,1,1,1,0,"Cần fingerboard/xà, user chỉ có kettlebell (dữ liệu equipment trống)"
+v13_back_after_30,42t intermediate lose_weight 80kg,901,Barbell Hip Thrust,intermediate,compound,medium,glutes,Barbell,1,1,1,1,1,
+v17_obese_htn,52t sedentary lose_weight 105kg obesity/hypertension,921,Seated Cable Rows,beginner,compound,low,back,,1,1,1,1,1,
+v04_adv_5x_perf6,29t advanced maintain_weight 72kg,909,Reverse Nordic Curl,intermediate,isolation,medium,quads,,1,1,1,1,1,
+v15_shoulder_db,34t intermediate gain_weight 70kg shoulder_pain,268,Good Mornings,intermediate,compound,medium,hamstrings,,1,1,1,1,0,"Good Mornings thường dùng thanh đòn trên vai: sai dụng cụ, tải lên vai đau"
+v10_short_night_3h,23t intermediate gain_weight 63kg,988,Bulgarian split squats left,intermediate,compound,medium,quads/glutes,none (bodyweight exercise),1,1,1,1,1,
+v07_skip_two_good,28t intermediate gain_weight 66kg,43,Barbell Hack Squats,intermediate,compound,medium,quads,Barbell,1,1,1,1,1,
+v06_ready_but_older,66t beginner maintain_weight 60kg,1087,Dumbbell Hang Power Cleans,beginner,compound,medium,hamstrings/glutes,Dumbbell,1,1,1,1,0,"Bài bật nổ (hang power clean) không hợp người 66 tuổi mới tập, cấm tác động mạnh"
+v18_kettlebell_45,26t intermediate maintain_weight 64kg,501,Ring Dips,intermediate,compound,medium,triceps,,1,1,1,1,0,"Cần vòng treo, user chỉ có kettlebell (equipment trống)"
+v02_beginner_gain,20t beginner gain_weight 56kg,341,Squats on Multipress,beginner,compound,medium,quads,,1,1,1,1,1,
+v14_teen_15,15t beginner maintain_weight 48kg,510,"Rowing, Lying on Bench",beginner,compound,low,back,,1,1,1,1,1,
+v05_int_perf7_rpe7,35t intermediate lose_weight 79kg,188,Decline Pushups,intermediate,compound,medium,chest,none (bodyweight exercise),1,1,1,1,1,
+v18_kettlebell_45,26t intermediate maintain_weight 64kg,146,Calf Press Using Leg Press Machine,beginner,compound,low,calves,,1,1,1,1,0,"Cần máy leg press, user chỉ có kettlebell (equipment trống)"
+v07_skip_two_good,28t intermediate gain_weight 66kg,84,Bent Over Rowing Reverse,intermediate,compound,medium,back,Barbell,1,1,1,1,1,
+v12_marathon_day,30t advanced maintain_weight 67kg,73,Bench Press,intermediate,compound,medium,chest,Barbell/Bench,1,1,1,1,1,
+v08_overreach,31t advanced maintain_weight 76kg,909,Reverse Nordic Curl,intermediate,isolation,medium,quads,,1,1,1,1,1,
+v14_teen_15,15t beginner maintain_weight 48kg,549,Seated Triceps Press,beginner,compound,low,triceps,Bench/Dumbbell,1,1,1,1,1,
+v04_adv_5x_perf6,29t advanced maintain_weight 72kg,913,Reverse Preacher Curl (Close Grip),beginner,isolation,medium,biceps,SZ-Bar,1,1,1,1,1,
+v10_short_night_3h,23t intermediate gain_weight 63kg,909,Reverse Nordic Curl,intermediate,isolation,medium,quads,,1,1,1,1,1,
+v16_back_bodyweight,48t beginner lose_weight 76kg lower_back_pain,1395,Crossbody Leg Swings,beginner,compound,medium,hamstrings,none (bodyweight exercise),1,1,1,1,1,
+v06_ready_but_older,66t beginner maintain_weight 60kg,1084,Dumbbell Floor Press,beginner,compound,medium,chest,Dumbbell,1,1,1,1,1,

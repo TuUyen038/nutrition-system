@@ -41,6 +41,7 @@ const startWorkout = async (req, res) => {
       planId,
       day,
       exerciseId,
+      force,
     } = req.body;
 
     if (
@@ -61,6 +62,7 @@ const startWorkout = async (req, res) => {
         planId,
         day,
         exerciseId,
+        force: force === true,
       });
 
     return res.json({
@@ -76,6 +78,8 @@ const startWorkout = async (req, res) => {
     return res.status(error.statusCode || 400).json({
       success: false,
       message: error.message,
+      ...(error.code && { code: error.code }),
+      ...(error.details && { activeSession: error.details }),
     });
   }
 };

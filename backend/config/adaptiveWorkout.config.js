@@ -77,6 +77,10 @@ module.exports = {
       tiredMinReadiness: 3.5,
       // Very high fatigue with low recovery is overreached whatever readiness says.
       overreachedFatigue: 8.5,
+      // Điểm sẵn sàng dưới tiredMinReadiness nhưng KHÔNG có dấu hiệu quá tải thật
+      // (mệt cao + hồi phục thấp) thì chỉ coi là quá tải khi dưới mức này;
+      // từ mức này đến tiredMinReadiness là "mệt" (buổi nhẹ), không nghỉ hẳn.
+      overreachedMaxReadiness: 2.5,
       overreachedMaxRecovery: 4,
     },
 
@@ -158,6 +162,54 @@ module.exports = {
   },
 
   // ---------- Step 6: adapting the current week ----------
+  // Ràng buộc an toàn theo tuổi và giới hạn sức khỏe (User.age, User.limitations).
+  // Dùng ở 3 chỗ: loại bài khi chấm điểm (exerciseScoring), quyết định điều chỉnh
+  // (adaptivePlan.decideAdaptation) và trần cường độ khi áp dụng vào ngày tập.
+  // Căn cứ: WHO 2020 (người cao tuổi và người có bệnh mạn tính tập ở cường độ vừa,
+  // tăng dần theo khả năng), ACSM (chấn thương: tránh tải trực tiếp lên vùng đau,
+  // béo phì / đau gối: tránh bài va đập cao).
+  safety: {
+    olderAdultAge: 65,
+    olderAdult: { noHighImpact: true, noIncrease: true, label: "người cao tuổi" },
+    limitations: {
+      knee_pain: {
+        avoidPrimaryGroups: ["quads"], noHighImpact: true, noIncrease: true, label: "đau gối",
+        avoidNameKeywords: ["pistol", "sissy squats?", "deep squats?", "nordic"],
+      },
+      shoulder_pain: {
+        avoidPrimaryGroups: ["shoulders"], noIncrease: true, label: "đau vai",
+        // Bài đè thanh đòn lên vai hoặc đưa tay qua đầu có tải, dù nhóm cơ chính khác
+        avoidNameKeywords: ["good mornings?", "back squats?", "behind the neck", "overhead", "military press", "upright rows?", "dips?", "handstand"],
+      },
+      lower_back_pain: {
+        noHighImpact: true, noIncrease: true, label: "đau lưng dưới",
+        // Gập hông có tải, tải dọc cột sống
+        avoidNameKeywords: ["good mornings?", "deadlifts?", "bent over row\\w*", "hyperextensions?", "back squats?", "barbell squats?"],
+      },
+      obesity: { noHighImpact: true, noIncrease: true, label: "béo phì" },
+      hypertension: {
+        noIncrease: true, label: "tăng huyết áp",
+        // Tư thế đầu thấp hơn tim / lộn ngược làm tăng huyết áp
+        avoidNameKeywords: ["decline push[- ]?ups?", "decline pushups?", "handstand\\w*", "headstand", "pike push[- ]?ups?", "inversion", "inverted"],
+      },
+    },
+    // Người thuộc diện trên: không tự tăng quá mức này
+    cautiousMaxIntensity: "moderate",
+    // Nghỉ từ số ngày này trở lên thì buổi quay lại giảm 1 mức (mất thích nghi do ngừng tập)
+    detrainingDays: 14,
+    // RPE trung bình của recentRpeDays ngày tập gần nhất (trong 7 ngày) từ mức này trở lên
+    // -> giảm 1 mức. Tính riêng, không gộp với lịch sử 28 ngày nên không bị pha loãng.
+    highRecentRpe: 8,
+    recentRpeDays: 3,
+    // Ngủ trung bình 7 ngày dưới mức này (cần ít nhất minSleepDays ngày có dữ liệu) -> giảm 1 mức.
+    // Bổ sung cho shortSleepMinutes (chỉ xét đêm qua): thiếu ngủ kéo dài cũng làm hồi phục kém.
+    lowAvgSleepMinutes: 360,
+    minSleepDays: 4,
+    // Buổi tập không ngắn hơn số bài này khi phải cắt cho vừa User.maxSessionMinutes
+    minExercisesWhenTrimming: 2,
+    minExerciseMinutes: 5,
+  },
+
   adaptivePlan: {
     // Rules are checked in this order; the first that matches wins.
     // overreached -> rest, tired -> light_session (see decideAdaptation).
@@ -183,6 +235,11 @@ module.exports = {
       max: require("./whoGuidelines.config").groups.adult.aerobic.max,
     },
     increaseMinPerformance: 7,
+    // Vùng đệm sát ngưỡng "sẵn sàng": trạng thái normal nhưng điểm sẵn sàng chỉ thiếu
+    // tối đa nearReadyMargin so với readyMinReadiness, hiệu suất >= nearReadyMinPerformance
+    // và mệt chưa cao -> vẫn tăng 1 mức (tránh xử lý quá khắt khe quanh ngưỡng 7,5).
+    nearReadyMargin: 0.2,
+    nearReadyMinPerformance: 8,
 
     // Skipped workout days this week before volume is lowered.
     lowAdherenceSkips: 2,

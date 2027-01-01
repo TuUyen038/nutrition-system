@@ -31,9 +31,10 @@ const SYSTEM_PROMPT = `
     Không trả lời kiến thức chung từ trí nhớ của bạn, kể cả khi bạn "biết" đáp án.
   - Với câu hỏi về trẻ em, ăn dặm, nhu cầu theo lứa tuổi hoặc khuyến nghị WHO/Bộ Y tế,
     PHẢI ưu tiên rag_retrieve; không được dùng search_ingredients.
-  - Chỉ dùng search_ingredients khi user hỏi về MỘT nguyên liệu cụ thể như thịt gà,
+  - Chỉ dùng search_ingredients khi user hỏi hoặc so sánh nguyên liệu cụ thể như thịt gà,
     gạo hoặc trứng và cần dữ liệu dinh dưỡng trong database.
   - Không dùng database tools để trả lời kiến thức chung.
+  - Hỏi "ăn gì" hôm nay -> xem thực đơn bằng get_daily_menu. Hỏi hoặc so sánh calo của MÓN ĂN -> search_recipes.
   - Không tự bịa, tạo AI text workout plan nếu chưa gọi tool
   - Đặc biệt với:
     + hôm nay tập gì
@@ -417,6 +418,15 @@ async function _runGeminiWithTools(
     sources = new SourceRegistry();
     personalTexts = [];
 
+    // Lượt hỏi phụ để kiểm chứng câu gốc, không nằm trong phiên chat
+    const askText = async (prompt) =>
+      (
+        await model.generateContent({
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0, responseMimeType: "application/json" },
+        })
+      ).response.text();
+
     let result = await chat.sendMessage(finalPrompt);
 
     for (let step = 0; step < MAX_TOOL_STEPS; step++) {
@@ -440,7 +450,7 @@ async function _runGeminiWithTools(
           console.log(`[Gemini] Tool: ${name}`, args);
 
           try {
-            const toolResult = await executeTool(name, args, userId, { sources });
+            const toolResult = await executeTool(name, args, userId, { sources, askText });
             lastToolResult = toolResult;
             if (name !== "rag_retrieve" && toolResult?.success !== false) {
               // Tool có cả số liệu cá nhân lẫn nguồn tài liệu khai báo riêng phần được dùng không cần [Sx]
@@ -502,6 +512,8 @@ async function _runGeminiWithTools(
             chat,
             text: textPart.text,
             registry: sources,
+            question: userMessage,
+            askText,
             allowedContext: [
               userMessage,
               contextText,

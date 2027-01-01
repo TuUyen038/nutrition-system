@@ -7,7 +7,9 @@ const { GoogleGenerativeAI } = require("@google/generative-ai");
  * Thêm key vào .env: GEMINI_API_KEY_1, GEMINI_API_KEY_2, GEMINI_API_KEY_3
  * Nếu chỉ có 1 key, dùng GEMINI_API_KEY làm fallback.
  */
+// GEMINI_CHAT_API_KEY: key riêng cho chatbot (file này chỉ chatbot dùng), thử đầu tiên.
 const API_KEYS = [
+  process.env.GEMINI_CHAT_API_KEY,
   process.env.GEMINI_API_KEY_1,
   process.env.GEMINI_API_KEY_2,
   process.env.GEMINI_API_KEY_3,
@@ -29,11 +31,17 @@ if (!API_KEYS.length) {
  * Khi một key + model bị lỗi 429/503, thử key tiếp theo với cùng model.
  * Khi hết tất cả key, hạ xuống model tiếp theo trong chain.
  */
-const MODEL_CHAIN = [
-  "gemini-2.5-flash-lite",  // primary — nhanh, rẻ
-  "gemini-2.5-flash",       // fallback 1 — mạnh hơn
-  "gemini-2.0-flash",       // fallback 2 — last resort
-];
+// Đổi được qua biến môi trường GEMINI_MODELS (phân tách bằng dấu phẩy), không cần sửa code.
+// gemini-2.5-* không còn mở cho project Google mới (404 "no longer available to new users"),
+// nên để cuối chuỗi cho các key thuộc project cũ.
+const MODEL_CHAIN = (process.env.GEMINI_MODELS || [
+  "gemini-3.5-flash",       // primary
+  "gemini-3.5-flash-lite",  // fallback 1 — quota miễn phí rộng hơn, là model đã dùng khi đánh giá RAG
+  "gemini-2.5-flash-lite",  // fallback 2 — chỉ chạy với key của project cũ
+].join(","))
+  .split(",")
+  .map((m) => m.trim())
+  .filter(Boolean);
 
 /**
  * HTTP status / error code được coi là "nên thử lại với key/model khác".
@@ -67,6 +75,8 @@ const isRetryable = (err) => {
   const status = err.status ?? err.httpStatus ?? err.code;
   if (RETRYABLE_ERRORS.has(status)) return true;
   const msg = (err.message ?? "").toUpperCase();
+  // Model không có với project/key này (404) -> thử model tiếp theo thay vì báo lỗi ngay
+  if (status === 404 || msg.includes("NOT_FOUND") || msg.includes("NO LONGER AVAILABLE")) return true;
   return (
     msg.includes("RESOURCE_EXHAUSTED") ||
     msg.includes("SERVICE_UNAVAILABLE") ||

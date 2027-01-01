@@ -16,14 +16,20 @@ const googleConnectionSchema = new mongoose.Schema(
       enum: ["google_health"],
     },
 
+    // accessToken / refreshToken are stored encrypted ("enc:v1:...",
+    // AES-256-GCM with GOOGLE_TOKEN_ENC_KEY). Always go through
+    // services/googleConnection.service.js, which encrypts on write and
+    // decrypts on read. select: false keeps them out of ad-hoc queries.
     accessToken: {
       type: String,
       required: true,
+      select: false,
     },
 
     refreshToken: {
       type: String,
       default: null,
+      select: false,
     },
 
     tokenExpiry: {

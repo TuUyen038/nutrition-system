@@ -2,6 +2,8 @@ const UserExerciseStats = require("../models/UserExerciseStats");
 const { weightedScore } = require("./trainingState.service");
 const { exerciseScoring: CONFIG } = require("../config/adaptiveWorkout.config");
 const { MUSCLE_ALIASES } = require("../utils/muscleGroups");
+const { safetyProfile } = require("./workoutSafety");
+const { requiredEquipment, isExplosive, avoidedByName } = require("./exerciseRequirements");
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -112,12 +114,36 @@ function getExclusionReason(exercise, ctx) {
     return "limitation";
   }
 
+  // Tên bài đè trực tiếp lên vùng đau (config safety.limitations[tag].avoidNameKeywords)
+  if (avoidedByName(exercise, limitations)) {
+    return "limitation";
+  }
+
+  // Tuổi / giới hạn sức khỏe (config.safety): tránh bài tác động chính vào
+  // vùng đau và bài va đập cao, kể cả khi Exercise.avoidFor chưa được gán.
+  const safety = ctx.safety || safetyProfile(ctx.user);
+
+  if (safety.avoidGroups.length && primaryGroups(exercise).some((g) => safety.avoidGroups.includes(g))) {
+    return "limitation_muscle";
+  }
+
+  if (exercise.impactLevel === "high" && safety.noHighImpact) {
+    return "high_impact";
+  }
+
+  // Cử tạ bật nổ (clean, snatch, jerk...): dữ liệu thường gắn beginner/medium
+  // nên phải chặn theo tên cho người cấm va đập cao và người mới tập.
+  if (isExplosive(exercise) && (safety.noHighImpact || (LEVEL_RANK[ctx.level] ?? 0) === 0)) {
+    return "explosive";
+  }
+
   // Empty user.equipment = not filled in yet -> do not filter.
   const owned = (ctx.user.equipment || []).map(lower);
 
   if (owned.length) {
     const available = new Set([...owned, ...CONFIG.alwaysAvailableEquipment]);
-    const needed = (exercise.equipment || []).map((e) => lower(e.name));
+    // equipment rỗng không có nghĩa là không cần gì: suy từ tên bài
+    const needed = requiredEquipment(exercise);
 
     if (needed.some((name) => !available.has(name))) {
       return "equipment";
@@ -338,6 +364,7 @@ async function rankExercises(exercises, {
 
   const ctx = {
     user: user || {},
+    safety: safetyProfile(user || {}),
     level,
     status: state.status,
     readiness: state.readinessScore,

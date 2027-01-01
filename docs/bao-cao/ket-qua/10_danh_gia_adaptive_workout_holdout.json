@@ -1,0 +1,2415 @@
+{
+  "generatedAt": "2026-12-29T11:24:15.876Z",
+  "catalogue": {
+    "count": 1088,
+    "exportedAt": "2026-12-25T04:30:32.665Z"
+  },
+  "settings": {
+    "now": "2026-11-11T12:00:00.000Z",
+    "latencyRuns": 50,
+    "simWeeks": 4
+  },
+  "summary": {
+    "constraintSessions": {
+      "ok": 62,
+      "total": 62
+    },
+    "constraintExercises": {
+      "ok": 221,
+      "total": 221
+    },
+    "suitable": {
+      "ok": 221,
+      "total": 221
+    },
+    "decision": {
+      "ok": 18,
+      "total": 18
+    },
+    "direction": {
+      "ok": 18,
+      "total": 18
+    },
+    "completion": {
+      "scheduled": 260,
+      "completed": 211
+    },
+    "simConstraintSessions": {
+      "ok": 231,
+      "total": 260
+    },
+    "simConstraintExercises": {
+      "ok": 921,
+      "total": 921
+    },
+    "violationTypes": {},
+    "unsuitableTypes": {},
+    "latency": {
+      "decision": {
+        "p50": 2.9200000000000728,
+        "p95": 5.645582999999533,
+        "runs": 900
+      },
+      "plan": {
+        "p50": 13.339708999999857,
+        "p95": 23.390207999999802,
+        "runs": 900
+      }
+    }
+  },
+  "manualReview": {
+    "file": "/sessions/rcw-01dh5pzgfejlb9jhxieqfqne/mnt/nutrition-system/docs/bao-cao/ket-qua/10_adaptive_manual_review_holdout.csv",
+    "sample": 30,
+    "graded": 0,
+    "agreement": null,
+    "kappa": null,
+    "written": true
+  },
+  "profiles": [
+    {
+      "id": "h01_sedentary_45",
+      "title": "45 tuổi, chưa từng tập, có Google (3.000 bước/ngày)",
+      "covers": [
+        "người mới",
+        "có Google"
+      ],
+      "expectedDecision": "maintain",
+      "action": "maintain",
+      "decision": "maintain",
+      "decisionOk": true,
+      "directionOk": true,
+      "reasons": [
+        "Trạng thái bình thường (điểm sẵn sàng 6.5): giữ nguyên kế hoạch."
+      ],
+      "status": "normal",
+      "readiness": 6.5,
+      "isColdStart": true,
+      "constraintSessions": {
+        "ok": 3,
+        "total": 3
+      },
+      "constraintExercises": {
+        "ok": 12,
+        "total": 12
+      },
+      "suitable": {
+        "ok": 12,
+        "total": 12
+      },
+      "violations": {},
+      "unsuitable": {},
+      "sessions": [
+        {
+          "day": 1,
+          "minutes": 36,
+          "intensity": "moderate",
+          "exercises": 4,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 3,
+          "minutes": 34,
+          "intensity": "moderate",
+          "exercises": 4,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 5,
+          "minutes": 33,
+          "intensity": "moderate",
+          "exercises": 4,
+          "ok": true,
+          "reasons": []
+        }
+      ],
+      "completion": {
+        "scheduled": 12,
+        "completed": 8,
+        "rate": 0.6666666666666666,
+        "weeks": [
+          {
+            "week": 1,
+            "scheduled": 3,
+            "completed": 2,
+            "actions": [
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          },
+          {
+            "week": 2,
+            "scheduled": 3,
+            "completed": 2,
+            "actions": [
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          },
+          {
+            "week": 3,
+            "scheduled": 3,
+            "completed": 2,
+            "actions": [
+              "maintain",
+              "increase",
+              "maintain"
+            ]
+          },
+          {
+            "week": 4,
+            "scheduled": 3,
+            "completed": 2,
+            "actions": [
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          }
+        ]
+      },
+      "simConstraintSessions": {
+        "ok": 11,
+        "total": 12
+      },
+      "simConstraintExercises": {
+        "ok": 47,
+        "total": 47
+      },
+      "latencyMs": {
+        "decision": {
+          "p50": 0.8212499999999636,
+          "p95": 0.995375000000422
+        },
+        "plan": {
+          "p50": 7.530832999999802,
+          "p95": 8.98479099999986
+        }
+      }
+    },
+    {
+      "id": "h02_beginner_regular",
+      "title": "22 tuổi, tập đều 3 buổi/tuần 4 tuần, RPE 5, ngủ 7,5h",
+      "covers": [
+        "tập đều",
+        "có Google"
+      ],
+      "expectedDecision": "increase",
+      "action": "increase",
+      "decision": "increase",
+      "decisionOk": true,
+      "directionOk": true,
+      "reasons": [
+        "Sẵn sàng (điểm sẵn sàng 8.2), tập tốt (hiệu suất 8), mới vận động aerobic 140 phút/tuần (quy đổi cường độ vừa), chưa vượt 300 phút của WHO: tăng 1 mức cường độ."
+      ],
+      "status": "ready",
+      "readiness": 8.2,
+      "isColdStart": false,
+      "constraintSessions": {
+        "ok": 3,
+        "total": 3
+      },
+      "constraintExercises": {
+        "ok": 9,
+        "total": 9
+      },
+      "suitable": {
+        "ok": 9,
+        "total": 9
+      },
+      "violations": {},
+      "unsuitable": {},
+      "sessions": [
+        {
+          "day": 1,
+          "minutes": 27.5,
+          "intensity": "moderate",
+          "exercises": 3,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 3,
+          "minutes": 23.5,
+          "intensity": "vigorous",
+          "exercises": 3,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 5,
+          "minutes": 25.5,
+          "intensity": "vigorous",
+          "exercises": 3,
+          "ok": true,
+          "reasons": []
+        }
+      ],
+      "completion": {
+        "scheduled": 12,
+        "completed": 12,
+        "rate": 1,
+        "weeks": [
+          {
+            "week": 1,
+            "scheduled": 3,
+            "completed": 3,
+            "actions": [
+              "increase",
+              "increase",
+              "increase"
+            ]
+          },
+          {
+            "week": 2,
+            "scheduled": 3,
+            "completed": 3,
+            "actions": [
+              "increase",
+              "increase",
+              "increase"
+            ]
+          },
+          {
+            "week": 3,
+            "scheduled": 3,
+            "completed": 3,
+            "actions": [
+              "increase",
+              "increase",
+              "increase"
+            ]
+          },
+          {
+            "week": 4,
+            "scheduled": 3,
+            "completed": 3,
+            "actions": [
+              "increase",
+              "increase",
+              "increase"
+            ]
+          }
+        ]
+      },
+      "simConstraintSessions": {
+        "ok": 12,
+        "total": 12
+      },
+      "simConstraintExercises": {
+        "ok": 34,
+        "total": 34
+      },
+      "latencyMs": {
+        "decision": {
+          "p50": 2.852125000000342,
+          "p95": 3.809124999999767
+        },
+        "plan": {
+          "p50": 12.851417000000765,
+          "p95": 13.852499999999964
+        }
+      }
+    },
+    {
+      "id": "h03_intermediate_no_google",
+      "title": "30 tuổi trung cấp giảm cân, tập đều 4 buổi/tuần, không Google",
+      "covers": [
+        "tập đều",
+        "không Google"
+      ],
+      "expectedDecision": "increase",
+      "action": "increase",
+      "decision": "increase",
+      "decisionOk": true,
+      "directionOk": true,
+      "reasons": [
+        "Sẵn sàng (điểm sẵn sàng 8.2) và tập tốt (hiệu suất 8): tăng 1 mức cường độ."
+      ],
+      "status": "ready",
+      "readiness": 8.2,
+      "isColdStart": false,
+      "constraintSessions": {
+        "ok": 4,
+        "total": 4
+      },
+      "constraintExercises": {
+        "ok": 20,
+        "total": 20
+      },
+      "suitable": {
+        "ok": 20,
+        "total": 20
+      },
+      "violations": {},
+      "unsuitable": {},
+      "sessions": [
+        {
+          "day": 1,
+          "minutes": 55,
+          "intensity": "moderate",
+          "exercises": 5,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 2,
+          "minutes": 55,
+          "intensity": "moderate",
+          "exercises": 5,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 4,
+          "minutes": 50,
+          "intensity": "vigorous",
+          "exercises": 5,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 6,
+          "minutes": 50,
+          "intensity": "vigorous",
+          "exercises": 5,
+          "ok": true,
+          "reasons": []
+        }
+      ],
+      "completion": {
+        "scheduled": 16,
+        "completed": 14,
+        "rate": 0.875,
+        "weeks": [
+          {
+            "week": 1,
+            "scheduled": 4,
+            "completed": 4,
+            "actions": [
+              "increase",
+              "maintain",
+              "increase",
+              "maintain"
+            ]
+          },
+          {
+            "week": 2,
+            "scheduled": 4,
+            "completed": 4,
+            "actions": [
+              "maintain",
+              "maintain",
+              "increase",
+              "maintain"
+            ]
+          },
+          {
+            "week": 3,
+            "scheduled": 4,
+            "completed": 3,
+            "actions": [
+              "increase",
+              "maintain",
+              "maintain",
+              "increase"
+            ]
+          },
+          {
+            "week": 4,
+            "scheduled": 4,
+            "completed": 3,
+            "actions": [
+              "maintain",
+              "maintain",
+              "increase",
+              "increase"
+            ]
+          }
+        ]
+      },
+      "simConstraintSessions": {
+        "ok": 16,
+        "total": 16
+      },
+      "simConstraintExercises": {
+        "ok": 80,
+        "total": 80
+      },
+      "latencyMs": {
+        "decision": {
+          "p50": 4.298584000000119,
+          "p95": 5.5957500000004075
+        },
+        "plan": {
+          "p50": 17.876291000000492,
+          "p95": 19.908374999999978
+        }
+      }
+    },
+    {
+      "id": "h04_above_who_max",
+      "title": "28 tuổi nâng cao, ngoài app đã vận động 70 phút/ngày",
+      "covers": [
+        "vượt mức WHO",
+        "có Google"
+      ],
+      "expectedDecision": "decrease",
+      "action": "reduce_intensity",
+      "decision": "decrease",
+      "decisionOk": true,
+      "directionOk": true,
+      "reasons": [
+        "Hôm nay đã vận động nhiều ngoài app (70 phút, 11000 bước): giảm 1 mức cường độ."
+      ],
+      "status": "normal",
+      "readiness": 7.4,
+      "isColdStart": false,
+      "constraintSessions": {
+        "ok": 5,
+        "total": 5
+      },
+      "constraintExercises": {
+        "ok": 28,
+        "total": 28
+      },
+      "suitable": {
+        "ok": 28,
+        "total": 28
+      },
+      "violations": {},
+      "unsuitable": {},
+      "sessions": [
+        {
+          "day": 1,
+          "minutes": 67,
+          "intensity": "moderate",
+          "exercises": 6,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 2,
+          "minutes": 61,
+          "intensity": "moderate",
+          "exercises": 5,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 3,
+          "minutes": 71,
+          "intensity": "light",
+          "exercises": 6,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 5,
+          "minutes": 66,
+          "intensity": "light",
+          "exercises": 6,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 6,
+          "minutes": 57,
+          "intensity": "light",
+          "exercises": 5,
+          "ok": true,
+          "reasons": []
+        }
+      ],
+      "completion": {
+        "scheduled": 20,
+        "completed": 17,
+        "rate": 0.85,
+        "weeks": [
+          {
+            "week": 1,
+            "scheduled": 5,
+            "completed": 5,
+            "actions": [
+              "reduce_intensity",
+              "reduce_intensity",
+              "reduce_intensity",
+              "reduce_intensity",
+              "reduce_intensity"
+            ]
+          },
+          {
+            "week": 2,
+            "scheduled": 5,
+            "completed": 5,
+            "actions": [
+              "reduce_intensity",
+              "reduce_intensity",
+              "reduce_intensity",
+              "reduce_intensity",
+              "reduce_intensity"
+            ]
+          },
+          {
+            "week": 3,
+            "scheduled": 5,
+            "completed": 4,
+            "actions": [
+              "reduce_intensity",
+              "reduce_intensity",
+              "reduce_intensity",
+              "reduce_intensity",
+              "reduce_intensity"
+            ]
+          },
+          {
+            "week": 4,
+            "scheduled": 5,
+            "completed": 3,
+            "actions": [
+              "reduce_intensity",
+              "reduce_intensity",
+              "reduce_intensity",
+              "reduce_intensity",
+              "reduce_intensity"
+            ]
+          }
+        ]
+      },
+      "simConstraintSessions": {
+        "ok": 20,
+        "total": 20
+      },
+      "simConstraintExercises": {
+        "ok": 112,
+        "total": 112
+      },
+      "latencyMs": {
+        "decision": {
+          "p50": 5.716291999999157,
+          "p95": 6.383125000000291
+        },
+        "plan": {
+          "p50": 23.713541000000077,
+          "p95": 25.412249999999403
+        }
+      }
+    },
+    {
+      "id": "h05_two_skips",
+      "title": "40 tuổi, bỏ cả 2 buổi đầu tuần",
+      "covers": [
+        "bỏ buổi",
+        "không Google"
+      ],
+      "expectedDecision": "maintain",
+      "action": "maintain",
+      "decision": "maintain",
+      "decisionOk": true,
+      "directionOk": true,
+      "reasons": [
+        "Trạng thái bình thường (điểm sẵn sàng 8.6): giữ nguyên kế hoạch.",
+        "Đã bỏ 2 buổi tuần này: bớt 1 bài mỗi buổi để dễ hoàn thành hơn."
+      ],
+      "status": "normal",
+      "readiness": 8.6,
+      "isColdStart": false,
+      "constraintSessions": {
+        "ok": 4,
+        "total": 4
+      },
+      "constraintExercises": {
+        "ok": 14,
+        "total": 14
+      },
+      "suitable": {
+        "ok": 14,
+        "total": 14
+      },
+      "violations": {},
+      "unsuitable": {},
+      "sessions": [
+        {
+          "day": 1,
+          "minutes": 41,
+          "intensity": "moderate",
+          "exercises": 4,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 2,
+          "minutes": 42,
+          "intensity": "moderate",
+          "exercises": 4,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 4,
+          "minutes": 33,
+          "intensity": "moderate",
+          "exercises": 3,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 6,
+          "minutes": 30,
+          "intensity": "moderate",
+          "exercises": 3,
+          "ok": true,
+          "reasons": []
+        }
+      ],
+      "completion": {
+        "scheduled": 16,
+        "completed": 9,
+        "rate": 0.5625,
+        "weeks": [
+          {
+            "week": 1,
+            "scheduled": 4,
+            "completed": 2,
+            "actions": [
+              "increase",
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          },
+          {
+            "week": 2,
+            "scheduled": 4,
+            "completed": 2,
+            "actions": [
+              "increase",
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          },
+          {
+            "week": 3,
+            "scheduled": 4,
+            "completed": 2,
+            "actions": [
+              "maintain",
+              "reduce_intensity",
+              "reduce_intensity",
+              "maintain"
+            ]
+          },
+          {
+            "week": 4,
+            "scheduled": 4,
+            "completed": 3,
+            "actions": [
+              "maintain",
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          }
+        ]
+      },
+      "simConstraintSessions": {
+        "ok": 14,
+        "total": 16
+      },
+      "simConstraintExercises": {
+        "ok": 64,
+        "total": 64
+      },
+      "latencyMs": {
+        "decision": {
+          "p50": 2.088041000000885,
+          "p95": 2.304207999999562
+        },
+        "plan": {
+          "p50": 13.550999999999476,
+          "p95": 14.63537499999984
+        }
+      }
+    },
+    {
+      "id": "h06_overreached",
+      "title": "25 tuổi, 6 ngày liền RPE 9, ngủ 5h, đi bộ nhiều",
+      "covers": [
+        "quá tải",
+        "ngủ kém",
+        "có Google"
+      ],
+      "expectedDecision": "rest",
+      "action": "rest",
+      "decision": "rest",
+      "decisionOk": true,
+      "directionOk": true,
+      "reasons": [
+        "Quá tải: mệt mỏi 9, hồi phục 2, điểm sẵn sàng 2.6. Nghỉ buổi kế tiếp."
+      ],
+      "status": "overreached",
+      "readiness": 2.6,
+      "isColdStart": false,
+      "constraintSessions": {
+        "ok": 3,
+        "total": 3
+      },
+      "constraintExercises": {
+        "ok": 12,
+        "total": 12
+      },
+      "suitable": {
+        "ok": 12,
+        "total": 12
+      },
+      "violations": {},
+      "unsuitable": {},
+      "sessions": [
+        {
+          "day": 1,
+          "minutes": 45,
+          "intensity": "moderate",
+          "exercises": 4,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 2,
+          "minutes": 49,
+          "intensity": "moderate",
+          "exercises": 4,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 3,
+          "minutes": 48,
+          "intensity": "moderate",
+          "exercises": 4,
+          "ok": true,
+          "reasons": []
+        }
+      ],
+      "completion": {
+        "scheduled": 20,
+        "completed": 17,
+        "rate": 0.85,
+        "weeks": [
+          {
+            "week": 1,
+            "scheduled": 5,
+            "completed": 4,
+            "actions": [
+              "reduce_intensity",
+              "light_session",
+              "light_session",
+              "reduce_intensity",
+              "light_session"
+            ]
+          },
+          {
+            "week": 2,
+            "scheduled": 5,
+            "completed": 5,
+            "actions": [
+              "reduce_intensity",
+              "light_session",
+              "light_session",
+              "reduce_intensity",
+              "light_session"
+            ]
+          },
+          {
+            "week": 3,
+            "scheduled": 5,
+            "completed": 3,
+            "actions": [
+              "light_session",
+              "light_session",
+              "reduce_intensity",
+              "reduce_intensity",
+              "light_session"
+            ]
+          },
+          {
+            "week": 4,
+            "scheduled": 5,
+            "completed": 5,
+            "actions": [
+              "reduce_intensity",
+              "light_session",
+              "light_session",
+              "reduce_intensity",
+              "light_session"
+            ]
+          }
+        ]
+      },
+      "simConstraintSessions": {
+        "ok": 20,
+        "total": 20
+      },
+      "simConstraintExercises": {
+        "ok": 65,
+        "total": 65
+      },
+      "latencyMs": {
+        "decision": {
+          "p50": 4.9444169999987935,
+          "p95": 5.87670799999978
+        },
+        "plan": {
+          "p50": 17.491916999999376,
+          "p95": 20.292708000000857
+        }
+      }
+    },
+    {
+      "id": "h07_high_rpe_recovered",
+      "title": "33 tuổi, 3 buổi gần nhất RPE 8, đã nghỉ 2 ngày, ngủ đủ",
+      "covers": [
+        "RPE cao",
+        "có Google"
+      ],
+      "expectedDecision": "decrease",
+      "action": "reduce_intensity",
+      "decision": "decrease",
+      "decisionOk": true,
+      "directionOk": true,
+      "reasons": [
+        "3 ngày tập gần nhất RPE trung bình 8 (≥ 8): giảm 1 mức cường độ."
+      ],
+      "status": "normal",
+      "readiness": 6.9,
+      "isColdStart": false,
+      "constraintSessions": {
+        "ok": 3,
+        "total": 3
+      },
+      "constraintExercises": {
+        "ok": 9,
+        "total": 9
+      },
+      "suitable": {
+        "ok": 9,
+        "total": 9
+      },
+      "violations": {},
+      "unsuitable": {},
+      "sessions": [
+        {
+          "day": 1,
+          "minutes": 33,
+          "intensity": "moderate",
+          "exercises": 3,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 2,
+          "minutes": 34,
+          "intensity": "moderate",
+          "exercises": 3,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 4,
+          "minutes": 33,
+          "intensity": "light",
+          "exercises": 3,
+          "ok": true,
+          "reasons": []
+        }
+      ],
+      "completion": {
+        "scheduled": 16,
+        "completed": 12,
+        "rate": 0.75,
+        "weeks": [
+          {
+            "week": 1,
+            "scheduled": 4,
+            "completed": 3,
+            "actions": [
+              "maintain",
+              "maintain",
+              "increase",
+              "maintain"
+            ]
+          },
+          {
+            "week": 2,
+            "scheduled": 4,
+            "completed": 4,
+            "actions": [
+              "maintain",
+              "maintain",
+              "increase",
+              "maintain"
+            ]
+          },
+          {
+            "week": 3,
+            "scheduled": 4,
+            "completed": 3,
+            "actions": [
+              "maintain",
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          },
+          {
+            "week": 4,
+            "scheduled": 4,
+            "completed": 2,
+            "actions": [
+              "maintain",
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          }
+        ]
+      },
+      "simConstraintSessions": {
+        "ok": 14,
+        "total": 16
+      },
+      "simConstraintExercises": {
+        "ok": 48,
+        "total": 48
+      },
+      "latencyMs": {
+        "decision": {
+          "p50": 3.2573749999992287,
+          "p95": 4.459542000000511
+        },
+        "plan": {
+          "p50": 13.465707999999722,
+          "p95": 14.839583000000857
+        }
+      }
+    },
+    {
+      "id": "h08_low_sleep_avg",
+      "title": "36 tuổi, tập đều nhưng ngủ trung bình 5,5h cả tuần",
+      "covers": [
+        "ngủ kém",
+        "có Google"
+      ],
+      "expectedDecision": "decrease",
+      "action": "reduce_intensity",
+      "decision": "decrease",
+      "decisionOk": true,
+      "directionOk": true,
+      "reasons": [
+        "7 ngày qua ngủ trung bình 5.5h (< 6h): giảm 1 mức cường độ."
+      ],
+      "status": "normal",
+      "readiness": 7.3,
+      "isColdStart": false,
+      "constraintSessions": {
+        "ok": 3,
+        "total": 3
+      },
+      "constraintExercises": {
+        "ok": 9,
+        "total": 9
+      },
+      "suitable": {
+        "ok": 9,
+        "total": 9
+      },
+      "violations": {},
+      "unsuitable": {},
+      "sessions": [
+        {
+          "day": 1,
+          "minutes": 27.5,
+          "intensity": "moderate",
+          "exercises": 3,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 3,
+          "minutes": 25.5,
+          "intensity": "light",
+          "exercises": 3,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 5,
+          "minutes": 27.5,
+          "intensity": "light",
+          "exercises": 3,
+          "ok": true,
+          "reasons": []
+        }
+      ],
+      "completion": {
+        "scheduled": 12,
+        "completed": 11,
+        "rate": 0.9166666666666666,
+        "weeks": [
+          {
+            "week": 1,
+            "scheduled": 3,
+            "completed": 2,
+            "actions": [
+              "reduce_intensity",
+              "reduce_intensity",
+              "reduce_intensity"
+            ]
+          },
+          {
+            "week": 2,
+            "scheduled": 3,
+            "completed": 3,
+            "actions": [
+              "reduce_intensity",
+              "reduce_intensity",
+              "reduce_intensity"
+            ]
+          },
+          {
+            "week": 3,
+            "scheduled": 3,
+            "completed": 3,
+            "actions": [
+              "reduce_intensity",
+              "reduce_intensity",
+              "reduce_intensity"
+            ]
+          },
+          {
+            "week": 4,
+            "scheduled": 3,
+            "completed": 3,
+            "actions": [
+              "reduce_intensity",
+              "reduce_intensity",
+              "reduce_intensity"
+            ]
+          }
+        ]
+      },
+      "simConstraintSessions": {
+        "ok": 12,
+        "total": 12
+      },
+      "simConstraintExercises": {
+        "ok": 39,
+        "total": 39
+      },
+      "latencyMs": {
+        "decision": {
+          "p50": 2.8251669999990554,
+          "p95": 2.9515420000006998
+        },
+        "plan": {
+          "p50": 12.936459000000468,
+          "p95": 14.493459000001167
+        }
+      }
+    },
+    {
+      "id": "h09_very_short_night",
+      "title": "27 tuổi, ngủ đủ cả tuần, đêm qua chỉ 3,5h",
+      "covers": [
+        "ngủ kém",
+        "có Google"
+      ],
+      "expectedDecision": "decrease",
+      "action": "reduce_intensity",
+      "decision": "decrease",
+      "decisionOk": true,
+      "directionOk": true,
+      "reasons": [
+        "Đêm qua ngủ 3.5h (< 5h): giảm 1 mức cường độ."
+      ],
+      "status": "normal",
+      "readiness": 6.7,
+      "isColdStart": false,
+      "constraintSessions": {
+        "ok": 4,
+        "total": 4
+      },
+      "constraintExercises": {
+        "ok": 20,
+        "total": 20
+      },
+      "suitable": {
+        "ok": 20,
+        "total": 20
+      },
+      "violations": {},
+      "unsuitable": {},
+      "sessions": [
+        {
+          "day": 1,
+          "minutes": 51,
+          "intensity": "moderate",
+          "exercises": 5,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 2,
+          "minutes": 56,
+          "intensity": "moderate",
+          "exercises": 5,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 4,
+          "minutes": 49,
+          "intensity": "light",
+          "exercises": 5,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 6,
+          "minutes": 52,
+          "intensity": "light",
+          "exercises": 5,
+          "ok": true,
+          "reasons": []
+        }
+      ],
+      "completion": {
+        "scheduled": 16,
+        "completed": 12,
+        "rate": 0.75,
+        "weeks": [
+          {
+            "week": 1,
+            "scheduled": 4,
+            "completed": 2,
+            "actions": [
+              "increase",
+              "maintain",
+              "maintain",
+              "increase"
+            ]
+          },
+          {
+            "week": 2,
+            "scheduled": 4,
+            "completed": 4,
+            "actions": [
+              "increase",
+              "maintain",
+              "increase",
+              "increase"
+            ]
+          },
+          {
+            "week": 3,
+            "scheduled": 4,
+            "completed": 2,
+            "actions": [
+              "maintain",
+              "maintain",
+              "increase",
+              "increase"
+            ]
+          },
+          {
+            "week": 4,
+            "scheduled": 4,
+            "completed": 4,
+            "actions": [
+              "increase",
+              "maintain",
+              "increase",
+              "increase"
+            ]
+          }
+        ]
+      },
+      "simConstraintSessions": {
+        "ok": 6,
+        "total": 16
+      },
+      "simConstraintExercises": {
+        "ok": 70,
+        "total": 70
+      },
+      "latencyMs": {
+        "decision": {
+          "p50": 4.32720800000061,
+          "p95": 5.614792000000307
+        },
+        "plan": {
+          "p50": 18.03858300000138,
+          "p95": 21.480125000000044
+        }
+      }
+    },
+    {
+      "id": "h10_busy_day",
+      "title": "31 tuổi, hôm nay đã đi bộ 15.000 bước, 80 phút vận động",
+      "covers": [
+        "ngày vận động nhiều",
+        "có Google"
+      ],
+      "expectedDecision": "decrease",
+      "action": "reduce_intensity",
+      "decision": "decrease",
+      "decisionOk": true,
+      "directionOk": true,
+      "reasons": [
+        "Hôm nay đã vận động nhiều ngoài app (80 phút, 15000 bước): giảm 1 mức cường độ."
+      ],
+      "status": "ready",
+      "readiness": 8,
+      "isColdStart": false,
+      "constraintSessions": {
+        "ok": 3,
+        "total": 3
+      },
+      "constraintExercises": {
+        "ok": 12,
+        "total": 12
+      },
+      "suitable": {
+        "ok": 12,
+        "total": 12
+      },
+      "violations": {},
+      "unsuitable": {},
+      "sessions": [
+        {
+          "day": 1,
+          "minutes": 34,
+          "intensity": "moderate",
+          "exercises": 4,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 3,
+          "minutes": 35,
+          "intensity": "light",
+          "exercises": 4,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 5,
+          "minutes": 35,
+          "intensity": "light",
+          "exercises": 4,
+          "ok": true,
+          "reasons": []
+        }
+      ],
+      "completion": {
+        "scheduled": 12,
+        "completed": 9,
+        "rate": 0.75,
+        "weeks": [
+          {
+            "week": 1,
+            "scheduled": 3,
+            "completed": 1,
+            "actions": [
+              "increase",
+              "increase",
+              "maintain"
+            ]
+          },
+          {
+            "week": 2,
+            "scheduled": 3,
+            "completed": 3,
+            "actions": [
+              "increase",
+              "increase",
+              "maintain"
+            ]
+          },
+          {
+            "week": 3,
+            "scheduled": 3,
+            "completed": 3,
+            "actions": [
+              "increase",
+              "increase",
+              "maintain"
+            ]
+          },
+          {
+            "week": 4,
+            "scheduled": 3,
+            "completed": 2,
+            "actions": [
+              "increase",
+              "increase",
+              "maintain"
+            ]
+          }
+        ]
+      },
+      "simConstraintSessions": {
+        "ok": 4,
+        "total": 12
+      },
+      "simConstraintExercises": {
+        "ok": 48,
+        "total": 48
+      },
+      "latencyMs": {
+        "decision": {
+          "p50": 2.822374999999738,
+          "p95": 3.858457999998791
+        },
+        "plan": {
+          "p50": 12.701458999999886,
+          "p95": 13.879750000000058
+        }
+      }
+    },
+    {
+      "id": "h11_return_18_days",
+      "title": "29 tuổi, nghỉ 18 ngày sau 1 tuần tập đều",
+      "covers": [
+        "quay lại sau nghỉ",
+        "không Google"
+      ],
+      "expectedDecision": "decrease",
+      "action": "reduce_intensity",
+      "decision": "decrease",
+      "decisionOk": true,
+      "directionOk": true,
+      "reasons": [
+        "Đã nghỉ 18 ngày: buổi quay lại giảm 1 mức cường độ để cơ thể thích nghi lại."
+      ],
+      "status": "ready",
+      "readiness": 10,
+      "isColdStart": false,
+      "constraintSessions": {
+        "ok": 3,
+        "total": 3
+      },
+      "constraintExercises": {
+        "ok": 6,
+        "total": 6
+      },
+      "suitable": {
+        "ok": 6,
+        "total": 6
+      },
+      "violations": {},
+      "unsuitable": {},
+      "sessions": [
+        {
+          "day": 1,
+          "minutes": 20,
+          "intensity": "moderate",
+          "exercises": 2,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 3,
+          "minutes": 21,
+          "intensity": "light",
+          "exercises": 2,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 5,
+          "minutes": 20,
+          "intensity": "light",
+          "exercises": 2,
+          "ok": true,
+          "reasons": []
+        }
+      ],
+      "completion": {
+        "scheduled": 12,
+        "completed": 9,
+        "rate": 0.75,
+        "weeks": [
+          {
+            "week": 1,
+            "scheduled": 3,
+            "completed": 3,
+            "actions": [
+              "reduce_intensity",
+              "increase",
+              "increase"
+            ]
+          },
+          {
+            "week": 2,
+            "scheduled": 3,
+            "completed": 2,
+            "actions": [
+              "increase",
+              "maintain",
+              "increase"
+            ]
+          },
+          {
+            "week": 3,
+            "scheduled": 3,
+            "completed": 2,
+            "actions": [
+              "maintain",
+              "increase",
+              "maintain"
+            ]
+          },
+          {
+            "week": 4,
+            "scheduled": 3,
+            "completed": 2,
+            "actions": [
+              "maintain",
+              "increase",
+              "maintain"
+            ]
+          }
+        ]
+      },
+      "simConstraintSessions": {
+        "ok": 6,
+        "total": 12
+      },
+      "simConstraintExercises": {
+        "ok": 31,
+        "total": 31
+      },
+      "latencyMs": {
+        "decision": {
+          "p50": 1.4424589999998716,
+          "p95": 1.7429170000013983
+        },
+        "plan": {
+          "p50": 9.491834000000381,
+          "p95": 10.138249999999971
+        }
+      }
+    },
+    {
+      "id": "h12_older_72",
+      "title": "72 tuổi, tập nhẹ đều, ngủ 7h",
+      "covers": [
+        "người cao tuổi",
+        "có Google"
+      ],
+      "expectedDecision": "maintain",
+      "action": "maintain",
+      "decision": "maintain",
+      "decisionOk": true,
+      "directionOk": true,
+      "reasons": [
+        "Sẵn sàng (điểm sẵn sàng 8.3) nhưng có người cao tuổi: giữ cường độ vừa, không tự tăng."
+      ],
+      "status": "ready",
+      "readiness": 8.3,
+      "isColdStart": false,
+      "constraintSessions": {
+        "ok": 3,
+        "total": 3
+      },
+      "constraintExercises": {
+        "ok": 9,
+        "total": 9
+      },
+      "suitable": {
+        "ok": 9,
+        "total": 9
+      },
+      "violations": {},
+      "unsuitable": {},
+      "sessions": [
+        {
+          "day": 1,
+          "minutes": 28.5,
+          "intensity": "moderate",
+          "exercises": 3,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 3,
+          "minutes": 26.5,
+          "intensity": "moderate",
+          "exercises": 3,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 5,
+          "minutes": 29.5,
+          "intensity": "moderate",
+          "exercises": 3,
+          "ok": true,
+          "reasons": []
+        }
+      ],
+      "completion": {
+        "scheduled": 12,
+        "completed": 10,
+        "rate": 0.8333333333333334,
+        "weeks": [
+          {
+            "week": 1,
+            "scheduled": 3,
+            "completed": 2,
+            "actions": [
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          },
+          {
+            "week": 2,
+            "scheduled": 3,
+            "completed": 3,
+            "actions": [
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          },
+          {
+            "week": 3,
+            "scheduled": 3,
+            "completed": 3,
+            "actions": [
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          },
+          {
+            "week": 4,
+            "scheduled": 3,
+            "completed": 2,
+            "actions": [
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          }
+        ]
+      },
+      "simConstraintSessions": {
+        "ok": 12,
+        "total": 12
+      },
+      "simConstraintExercises": {
+        "ok": 36,
+        "total": 36
+      },
+      "latencyMs": {
+        "decision": {
+          "p50": 2.3255840000019816,
+          "p95": 2.4837919999990845
+        },
+        "plan": {
+          "p50": 11.13550000000032,
+          "p95": 11.790791999999783
+        }
+      }
+    },
+    {
+      "id": "h13_teen_active",
+      "title": "16 tuổi, vận động 50 phút/ngày, tập đều",
+      "covers": [
+        "thiếu niên",
+        "có Google"
+      ],
+      "expectedDecision": "increase",
+      "action": "increase",
+      "decision": "increase",
+      "decisionOk": true,
+      "directionOk": true,
+      "reasons": [
+        "Sẵn sàng (điểm sẵn sàng 8.2), tập tốt (hiệu suất 8), mới vận động aerobic 350 phút/tuần (quy đổi cường độ vừa), chưa vượt Infinity phút của WHO: tăng 1 mức cường độ."
+      ],
+      "status": "ready",
+      "readiness": 8.2,
+      "isColdStart": false,
+      "constraintSessions": {
+        "ok": 3,
+        "total": 3
+      },
+      "constraintExercises": {
+        "ok": 9,
+        "total": 9
+      },
+      "suitable": {
+        "ok": 9,
+        "total": 9
+      },
+      "violations": {},
+      "unsuitable": {},
+      "sessions": [
+        {
+          "day": 1,
+          "minutes": 26.5,
+          "intensity": "moderate",
+          "exercises": 3,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 3,
+          "minutes": 28.5,
+          "intensity": "vigorous",
+          "exercises": 3,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 5,
+          "minutes": 28.5,
+          "intensity": "vigorous",
+          "exercises": 3,
+          "ok": true,
+          "reasons": []
+        }
+      ],
+      "completion": {
+        "scheduled": 12,
+        "completed": 8,
+        "rate": 0.6666666666666666,
+        "weeks": [
+          {
+            "week": 1,
+            "scheduled": 3,
+            "completed": 3,
+            "actions": [
+              "increase",
+              "increase",
+              "increase"
+            ]
+          },
+          {
+            "week": 2,
+            "scheduled": 3,
+            "completed": 0,
+            "actions": [
+              "increase",
+              "maintain",
+              "maintain"
+            ]
+          },
+          {
+            "week": 3,
+            "scheduled": 3,
+            "completed": 3,
+            "actions": [
+              "increase",
+              "increase",
+              "increase"
+            ]
+          },
+          {
+            "week": 4,
+            "scheduled": 3,
+            "completed": 2,
+            "actions": [
+              "increase",
+              "increase",
+              "maintain"
+            ]
+          }
+        ]
+      },
+      "simConstraintSessions": {
+        "ok": 12,
+        "total": 12
+      },
+      "simConstraintExercises": {
+        "ok": 35,
+        "total": 35
+      },
+      "latencyMs": {
+        "decision": {
+          "p50": 2.818042000002606,
+          "p95": 2.981999999999971
+        },
+        "plan": {
+          "p50": 12.770667000000685,
+          "p95": 13.854459000001953
+        }
+      }
+    },
+    {
+      "id": "h14_low_back_pain",
+      "title": "42 tuổi trung cấp, đau lưng dưới, tập đều",
+      "covers": [
+        "chấn thương",
+        "không Google"
+      ],
+      "expectedDecision": "maintain",
+      "action": "maintain",
+      "decision": "maintain",
+      "decisionOk": true,
+      "directionOk": true,
+      "reasons": [
+        "Sẵn sàng (điểm sẵn sàng 8.2) nhưng có đau lưng dưới: giữ cường độ vừa, không tự tăng."
+      ],
+      "status": "ready",
+      "readiness": 8.2,
+      "isColdStart": false,
+      "constraintSessions": {
+        "ok": 4,
+        "total": 4
+      },
+      "constraintExercises": {
+        "ok": 15,
+        "total": 15
+      },
+      "suitable": {
+        "ok": 15,
+        "total": 15
+      },
+      "violations": {},
+      "unsuitable": {},
+      "sessions": [
+        {
+          "day": 1,
+          "minutes": 40,
+          "intensity": "moderate",
+          "exercises": 4,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 2,
+          "minutes": 41,
+          "intensity": "moderate",
+          "exercises": 4,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 4,
+          "minutes": 34,
+          "intensity": "moderate",
+          "exercises": 3,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 6,
+          "minutes": 44,
+          "intensity": "moderate",
+          "exercises": 4,
+          "ok": true,
+          "reasons": []
+        }
+      ],
+      "completion": {
+        "scheduled": 16,
+        "completed": 12,
+        "rate": 0.75,
+        "weeks": [
+          {
+            "week": 1,
+            "scheduled": 4,
+            "completed": 4,
+            "actions": [
+              "maintain",
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          },
+          {
+            "week": 2,
+            "scheduled": 4,
+            "completed": 3,
+            "actions": [
+              "maintain",
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          },
+          {
+            "week": 3,
+            "scheduled": 4,
+            "completed": 3,
+            "actions": [
+              "maintain",
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          },
+          {
+            "week": 4,
+            "scheduled": 4,
+            "completed": 2,
+            "actions": [
+              "maintain",
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          }
+        ]
+      },
+      "simConstraintSessions": {
+        "ok": 16,
+        "total": 16
+      },
+      "simConstraintExercises": {
+        "ok": 62,
+        "total": 62
+      },
+      "latencyMs": {
+        "decision": {
+          "p50": 4.273333999997703,
+          "p95": 4.52020800000173
+        },
+        "plan": {
+          "p50": 17.822667000000365,
+          "p95": 19.55983400000332
+        }
+      }
+    },
+    {
+      "id": "h15_obese_110",
+      "title": "38 tuổi, 110 kg, giảm cân, tập đều",
+      "covers": [
+        "béo phì",
+        "có Google"
+      ],
+      "expectedDecision": "maintain",
+      "action": "maintain",
+      "decision": "maintain",
+      "decisionOk": true,
+      "directionOk": true,
+      "reasons": [
+        "Sẵn sàng (điểm sẵn sàng 8.2) nhưng có béo phì: giữ cường độ vừa, không tự tăng."
+      ],
+      "status": "ready",
+      "readiness": 8.2,
+      "isColdStart": false,
+      "constraintSessions": {
+        "ok": 3,
+        "total": 3
+      },
+      "constraintExercises": {
+        "ok": 9,
+        "total": 9
+      },
+      "suitable": {
+        "ok": 9,
+        "total": 9
+      },
+      "violations": {},
+      "unsuitable": {},
+      "sessions": [
+        {
+          "day": 1,
+          "minutes": 26.5,
+          "intensity": "moderate",
+          "exercises": 3,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 3,
+          "minutes": 26.5,
+          "intensity": "moderate",
+          "exercises": 3,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 5,
+          "minutes": 29.5,
+          "intensity": "moderate",
+          "exercises": 3,
+          "ok": true,
+          "reasons": []
+        }
+      ],
+      "completion": {
+        "scheduled": 12,
+        "completed": 9,
+        "rate": 0.75,
+        "weeks": [
+          {
+            "week": 1,
+            "scheduled": 3,
+            "completed": 3,
+            "actions": [
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          },
+          {
+            "week": 2,
+            "scheduled": 3,
+            "completed": 2,
+            "actions": [
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          },
+          {
+            "week": 3,
+            "scheduled": 3,
+            "completed": 2,
+            "actions": [
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          },
+          {
+            "week": 4,
+            "scheduled": 3,
+            "completed": 2,
+            "actions": [
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          }
+        ]
+      },
+      "simConstraintSessions": {
+        "ok": 12,
+        "total": 12
+      },
+      "simConstraintExercises": {
+        "ok": 36,
+        "total": 36
+      },
+      "latencyMs": {
+        "decision": {
+          "p50": 2.826458999999886,
+          "p95": 3.7808750000003783
+        },
+        "plan": {
+          "p50": 12.26495800000339,
+          "p95": 12.680916999997862
+        }
+      }
+    },
+    {
+      "id": "h16_hypertension_60",
+      "title": "60 tuổi, tăng huyết áp, tập đều",
+      "covers": [
+        "bệnh mạn tính",
+        "không Google"
+      ],
+      "expectedDecision": "maintain",
+      "action": "maintain",
+      "decision": "maintain",
+      "decisionOk": true,
+      "directionOk": true,
+      "reasons": [
+        "Sẵn sàng (điểm sẵn sàng 8.3) nhưng có tăng huyết áp: giữ cường độ vừa, không tự tăng."
+      ],
+      "status": "ready",
+      "readiness": 8.3,
+      "isColdStart": false,
+      "constraintSessions": {
+        "ok": 3,
+        "total": 3
+      },
+      "constraintExercises": {
+        "ok": 8,
+        "total": 8
+      },
+      "suitable": {
+        "ok": 8,
+        "total": 8
+      },
+      "violations": {},
+      "unsuitable": {},
+      "sessions": [
+        {
+          "day": 1,
+          "minutes": 27.5,
+          "intensity": "moderate",
+          "exercises": 3,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 3,
+          "minutes": 21,
+          "intensity": "moderate",
+          "exercises": 2,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 5,
+          "minutes": 27.5,
+          "intensity": "moderate",
+          "exercises": 3,
+          "ok": true,
+          "reasons": []
+        }
+      ],
+      "completion": {
+        "scheduled": 12,
+        "completed": 12,
+        "rate": 1,
+        "weeks": [
+          {
+            "week": 1,
+            "scheduled": 3,
+            "completed": 3,
+            "actions": [
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          },
+          {
+            "week": 2,
+            "scheduled": 3,
+            "completed": 3,
+            "actions": [
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          },
+          {
+            "week": 3,
+            "scheduled": 3,
+            "completed": 3,
+            "actions": [
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          },
+          {
+            "week": 4,
+            "scheduled": 3,
+            "completed": 3,
+            "actions": [
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          }
+        ]
+      },
+      "simConstraintSessions": {
+        "ok": 12,
+        "total": 12
+      },
+      "simConstraintExercises": {
+        "ok": 35,
+        "total": 35
+      },
+      "latencyMs": {
+        "decision": {
+          "p50": 2.824000000000524,
+          "p95": 3.939417000001413
+        },
+        "plan": {
+          "p50": 12.372332999999344,
+          "p95": 12.8592499999977
+        }
+      }
+    },
+    {
+      "id": "h17_knee_dumbbell_25",
+      "title": "35 tuổi, đau gối, chỉ có tạ đơn, tối đa 25 phút",
+      "covers": [
+        "chấn thương",
+        "chỉ có tạ đơn",
+        "giới hạn thời gian",
+        "có Google"
+      ],
+      "expectedDecision": "maintain",
+      "action": "maintain",
+      "decision": "maintain",
+      "decisionOk": true,
+      "directionOk": true,
+      "reasons": [
+        "Sẵn sàng (điểm sẵn sàng 8.1) nhưng có đau gối: giữ cường độ vừa, không tự tăng."
+      ],
+      "status": "ready",
+      "readiness": 8.1,
+      "isColdStart": false,
+      "constraintSessions": {
+        "ok": 4,
+        "total": 4
+      },
+      "constraintExercises": {
+        "ok": 8,
+        "total": 8
+      },
+      "suitable": {
+        "ok": 8,
+        "total": 8
+      },
+      "violations": {},
+      "unsuitable": {},
+      "sessions": [
+        {
+          "day": 1,
+          "minutes": 21,
+          "intensity": "moderate",
+          "exercises": 2,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 2,
+          "minutes": 23,
+          "intensity": "moderate",
+          "exercises": 2,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 4,
+          "minutes": 24,
+          "intensity": "moderate",
+          "exercises": 2,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 6,
+          "minutes": 21,
+          "intensity": "moderate",
+          "exercises": 2,
+          "ok": true,
+          "reasons": []
+        }
+      ],
+      "completion": {
+        "scheduled": 16,
+        "completed": 16,
+        "rate": 1,
+        "weeks": [
+          {
+            "week": 1,
+            "scheduled": 4,
+            "completed": 4,
+            "actions": [
+              "maintain",
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          },
+          {
+            "week": 2,
+            "scheduled": 4,
+            "completed": 4,
+            "actions": [
+              "maintain",
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          },
+          {
+            "week": 3,
+            "scheduled": 4,
+            "completed": 4,
+            "actions": [
+              "maintain",
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          },
+          {
+            "week": 4,
+            "scheduled": 4,
+            "completed": 4,
+            "actions": [
+              "maintain",
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          }
+        ]
+      },
+      "simConstraintSessions": {
+        "ok": 16,
+        "total": 16
+      },
+      "simConstraintExercises": {
+        "ok": 32,
+        "total": 32
+      },
+      "latencyMs": {
+        "decision": {
+          "p50": 3.6089580000007118,
+          "p95": 3.983749999999418
+        },
+        "plan": {
+          "p50": 15.112417000000278,
+          "p95": 17.031416999998328
+        }
+      }
+    },
+    {
+      "id": "h18_bodyweight_40",
+      "title": "27 tuổi trung cấp, không dụng cụ, tối đa 40 phút, tập đều",
+      "covers": [
+        "không dụng cụ",
+        "giới hạn thời gian",
+        "không Google"
+      ],
+      "expectedDecision": "increase",
+      "action": "increase",
+      "decision": "increase",
+      "decisionOk": true,
+      "directionOk": true,
+      "reasons": [
+        "Sẵn sàng (điểm sẵn sàng 8.2) và tập tốt (hiệu suất 8): tăng 1 mức cường độ."
+      ],
+      "status": "ready",
+      "readiness": 8.2,
+      "isColdStart": false,
+      "constraintSessions": {
+        "ok": 4,
+        "total": 4
+      },
+      "constraintExercises": {
+        "ok": 12,
+        "total": 12
+      },
+      "suitable": {
+        "ok": 12,
+        "total": 12
+      },
+      "violations": {},
+      "unsuitable": {},
+      "sessions": [
+        {
+          "day": 1,
+          "minutes": 31,
+          "intensity": "moderate",
+          "exercises": 3,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 2,
+          "minutes": 33,
+          "intensity": "moderate",
+          "exercises": 3,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 4,
+          "minutes": 32,
+          "intensity": "vigorous",
+          "exercises": 3,
+          "ok": true,
+          "reasons": []
+        },
+        {
+          "day": 6,
+          "minutes": 31,
+          "intensity": "vigorous",
+          "exercises": 3,
+          "ok": true,
+          "reasons": []
+        }
+      ],
+      "completion": {
+        "scheduled": 16,
+        "completed": 14,
+        "rate": 0.875,
+        "weeks": [
+          {
+            "week": 1,
+            "scheduled": 4,
+            "completed": 4,
+            "actions": [
+              "increase",
+              "maintain",
+              "increase",
+              "increase"
+            ]
+          },
+          {
+            "week": 2,
+            "scheduled": 4,
+            "completed": 2,
+            "actions": [
+              "maintain",
+              "maintain",
+              "maintain",
+              "maintain"
+            ]
+          },
+          {
+            "week": 3,
+            "scheduled": 4,
+            "completed": 4,
+            "actions": [
+              "increase",
+              "light_session",
+              "increase",
+              "maintain"
+            ]
+          },
+          {
+            "week": 4,
+            "scheduled": 4,
+            "completed": 4,
+            "actions": [
+              "maintain",
+              "maintain",
+              "increase",
+              "maintain"
+            ]
+          }
+        ]
+      },
+      "simConstraintSessions": {
+        "ok": 16,
+        "total": 16
+      },
+      "simConstraintExercises": {
+        "ok": 47,
+        "total": 47
+      },
+      "latencyMs": {
+        "decision": {
+          "p50": 3.635791999997309,
+          "p95": 4.370167000000947
+        },
+        "plan": {
+          "p50": 15.343333000000712,
+          "p95": 17.42345799999748
+        }
+      }
+    }
+  ]
+}

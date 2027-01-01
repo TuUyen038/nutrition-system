@@ -1,0 +1,7 @@
+# Chỉ cần khi chạy scripts/eval_ragas.py (cài riêng để không làm nặng môi trường chạy service)
+-r requirements.txt
+ragas>=0.2.10
+langchain-core>=0.3
+langchain-ollama>=0.2
+langchain-google-genai>=2.0   # chỉ cần khi dùng --provider gemini
+pandas>=2.0

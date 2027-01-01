@@ -1,4 +1,5 @@
 const WorkoutPlan = require("../models/WorkoutPlan");
+const { requiredEquipment } = require("./exerciseRequirements");
 const WorkoutSession = require("../models/WorkoutSession");
 const Exercise = require("../models/Exercise");
 const User = require("../models/User");
@@ -132,6 +133,7 @@ async function getCandidates(day, original, groups) {
     getExercisesByFocus(day.focus),
     names.length
       ? Exercise.find({
+          isActive: { $ne: false },
           $or: [{ "muscles.name_en": { $in: names } }, { "muscles.name": { $in: names } }],
           activityType: { $in: ["strength_training", "functional_training", "calisthenics"] },
         })
@@ -178,7 +180,7 @@ function reasonMismatch(candidate, original, reason) {
   if (rule.bodyweightOnly) {
     const free = new Set(SCORING_CONFIG.alwaysAvailableEquipment);
 
-    if ((candidate.equipment || []).some((e) => !free.has(lower(e.name)))) {
+    if (requiredEquipment(candidate).some((name) => !free.has(name))) {
       return "needs_equipment";
     }
   }
@@ -422,7 +424,10 @@ async function replaceExercise(
     throw httpError(409, "Bài mới đã có trong ngày này");
   }
 
-  const replacement = await Exercise.findOne({ exerciseId: newExerciseId }).lean();
+  const replacement = await Exercise.findOne({
+    exerciseId: newExerciseId,
+    isActive: { $ne: false },
+  }).lean();
 
   if (!replacement) throw httpError(404, `Exercise ${newExerciseId} not found`);
 

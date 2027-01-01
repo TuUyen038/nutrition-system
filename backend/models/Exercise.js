@@ -107,6 +107,19 @@ const ExerciseSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    // Soft delete: DELETE /exercises/:id sets this to false so workout plans,
+    // sessions and stats that reference the exercise keep resolving it.
+    // Documents imported before this field existed have no value and count
+    // as active, so queries use { isActive: { $ne: false } }.
+    isActive: {
+      type: Boolean,
+      default: true,
+      index: true,
+    },
+    deletedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,

@@ -29,6 +29,9 @@ const userSchema = new mongoose.Schema(
     // Workout: equipment names the user owns, as in Exercise.equipment.name
     // (e.g. "Dumbbell"). Empty = not filled in -> no equipment filter.
     equipment: { type: [String], default: [] },
+    // Workout: longest session the user can fit in (minutes). null = no limit.
+    // Plans are trimmed to it (services/workoutSafety.fitToMinutes).
+    maxSessionMinutes: { type: Number, min: 10, max: 180, default: null },
     // Legacy field. Favorites are now stored in the Favorite collection.
     // Kept temporarily so the migration script can read existing data.
     favoriteRecipes: [
@@ -47,6 +50,34 @@ const userSchema = new mongoose.Schema(
     emailVerificationOTPExpires: { type: Date, default: null, select: false },
     emailVerificationOTPLastSentAt: { type: Date, default: null, select: false },
     
+    // Snapshot of the last 7 days of Google Health data, rewritten after
+    // every sync (services/googleHealth.service.js updateUserHealthSummary).
+    // The day-by-day series stays in GoogleHealthData: this is only what
+    // the profile and quick checks need without querying that collection.
+    // Averages use only days that have the metric; null = no data.
+    healthSummary: {
+      type: new mongoose.Schema(
+        {
+          windowDays: { type: Number, default: 7 },
+          from: { type: String, default: null }, // YYYY-MM-DD (VN date)
+          to: { type: String, default: null },
+          avgSteps: { type: Number, default: null },
+          avgActiveMinutes: { type: Number, default: null },
+          // Moderate + vigorous minutes summed over the window (WHO weekly
+          // target is 150); null when no day has the level breakdown.
+          moderateVigorousMinutes: { type: Number, default: null },
+          avgSleepMinutes: { type: Number, default: null },
+          avgCaloriesBurned: { type: Number, default: null },
+          daysWithData: { type: Number, default: 0 },
+          coverage: { type: Number, default: 0 }, // 0..1
+          source: { type: String, default: null }, // google_health | google_health_mock
+          lastSyncedAt: { type: Date, default: null },
+        },
+        { _id: false },
+      ),
+      default: null,
+    },
+
     /* --- CÁC TRƯỜNG SOFT DELETE & AUDIT LOG --- */
     deletedAt: { type: Date, default: null },
     deletedBy: {
