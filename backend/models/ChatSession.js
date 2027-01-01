@@ -19,7 +19,7 @@ const messageSchema = new mongoose.Schema(
     // Nguồn gốc dữ liệu trong response
     dataSource: {
       type: String,
-      enum: ["system_db", "ai_generated", "hybrid"],
+      enum: ["system_db", "ai_generated", "hybrid", "rule"],
       default: "ai_generated",
     },
     // Có gắn disclaimer không

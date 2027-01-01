@@ -149,6 +149,31 @@ const buildResponse = (text, toolsUsed, userMessage, extra = {}) => {
   };
 };
 
+/**
+ * Phiên chat tự quản lý lịch sử, thay cho model.startChat() của @google/generative-ai 0.24.
+ * SDK cũ gửi kết quả tool với role "function", Gemini 3.x chỉ nhận role "user"/"model"
+ * (lỗi 400 "Role 'function' is not supported"). Ở đây functionResponse được gửi với role "user"
+ * và giữ nguyên các part model trả về (kể cả thoughtSignature của Gemini 3).
+ */
+function makeToolChat(model, { history = [], tools, toolConfig } = {}) {
+  const contents = [...history];
+  const toParts = (msg) =>
+    (Array.isArray(msg) ? msg : [msg]).map((p) => (typeof p === "string" ? { text: p } : p));
+  return {
+    async sendMessage(msg) {
+      const userTurn = { role: "user", parts: toParts(msg) };
+      const result = await model.generateContent({ contents: [...contents, userTurn], tools, toolConfig });
+      contents.push(userTurn);
+      const reply = result.response.candidates?.[0]?.content;
+      if (reply?.parts?.length) contents.push({ role: "model", parts: reply.parts });
+      return result;
+    },
+    async getHistory() {
+      return contents;
+    },
+  };
+}
+
 const buildRuleResponse = (text) => ({
   text,
   toolsUsed: [],
@@ -405,7 +430,7 @@ async function _runGeminiWithTools(
   });
 
   return withFallback(async (model) => {
-    const chat = model.startChat({
+    const chat = makeToolChat(model, {
       history: geminiHistory,
       tools: geminiTools,
       toolConfig: { functionCallingConfig: { mode: "AUTO" } },

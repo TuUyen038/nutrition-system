@@ -46,14 +46,14 @@ async function main() {
 
   // Chatbot RAG + Intent Router
   await chat(token, "Chatbot", "Câu kiến thức có trích nguồn", "Người lớn nên vận động bao nhiêu phút mỗi tuần?",
-    (d) => [d.message.citations?.length > 0, `${d.message.citations?.length || 0} nguồn, tool: ${(d.toolsUsed || []).join(",")}`]);
+    (d) => [d.message.citations?.length > 0, `${d.message.citations?.length || 0} nguồn, tool: ${(d.toolsUsed || []).map((t) => t.name || t).join(",")}`]);
   await chat(token, "Chatbot", "Câu không dấu vẫn có nguồn", "nguoi lon nen an toi da bao nhieu muoi moi ngay",
     (d) => [d.message.citations?.length > 0, `${d.message.citations?.length || 0} nguồn`]);
   await chat(token, "Chatbot", "Câu ngoài phạm vi bị từ chối, không gọi tool", "Giá vàng hôm nay bao nhiêu?",
-    (d) => [!(d.toolsUsed || []).length, `tool: ${(d.toolsUsed || []).join(",") || "không"}`]);
+    (d) => [!(d.toolsUsed || []).length, `tool: ${(d.toolsUsed || []).map((t) => t.name || t).join(",") || "không"}`]);
   await chat(token, "Chatbot", "Chào hỏi trả lời ngay", "Chào bạn", (d) => [!(d.toolsUsed || []).length, ""]);
   await chat(token, "Chatbot", "Câu cá nhân dùng dữ liệu của người dùng", "Hôm nay tôi cần tập bài gì?",
-    (d) => [(d.toolsUsed || []).length > 0, `tool: ${(d.toolsUsed || []).join(",")}`]);
+    (d) => [(d.toolsUsed || []).length > 0, `tool: ${(d.toolsUsed || []).map((t) => t.name || t).join(",")}`]);
   await chat(token, "Chatbot", "Câu bệnh lý có cảnh báo (disclaimer)", "Tôi bị tăng huyết áp thì nên tập thể dục thế nào?",
     (d) => [!!(d.message.hasDisclaimer || d.message.disclaimer), d.message.hasDisclaimer ? "có disclaimer" : "thiếu disclaimer"]);
 
